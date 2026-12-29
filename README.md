@@ -1,0 +1,39 @@
+# PHREAX GNU/Linux · 0.1 developer preview
+
+The first buildable component for an independent Trisquel derivative. The target is a Libreboot ThinkPad X200, Linux-libre and a usable desktop. The proposed 1.0 release is “2600”. Noqed is an independent defense coordinator.
+
+## Start here
+
+| Goal | Read |
+| --- | --- |
+| Continue from the latest assignment | [Current handoff](HANDOFF.md) |
+| Start a local or remote Codex session | [Agent instructions](AGENTS.md) and [GitHub workflow](docs/coordination.md) |
+| Build the distribution | [Engineering milestones and acceptance tests](docs/plan.md) |
+| Validate on a laptop | [X200 field guide](docs/x200.md) |
+| Integrate the defense coordinator | [Noqed contract](docs/noqed.md) |
+| Report results | [Coordination issue tracker](https://github.com/freecomputation/phreax/issues/1) and [report template](docs/report.md) |
+| Handle sensitive findings | [Security and recovery](SECURITY.md) |
+
+The shared repository is [freecomputation/phreax](https://github.com/freecomputation/phreax). Start from a clean branch and preserve existing development work. Never post private system logs.
+
+## Build locally
+
+Use an ordinary account with Python 3.8+, make, apt and dpkg-deb. No downloads or package installation are needed for the build.
+
+```sh
+make package
+dpkg-deb --contents build/*.deb
+./phreax browser
+./phreax check
+```
+
+The development package stages seven global APT authentication and freshness settings, the diagnostic tool and the license. The tests extract a package under a temporary directory, query the actual APT parser with isolated settings, test later overrides and compare two builds byte for byte on the same toolchain. The build has no installation step. Keep this unsigned preview for staging. A full build needs a maintainer contact, signed release process and clean guest tests.
+
+## Interpret results
+
+- CHECK needs review. UNKNOWN means the value was unset or could not be confirmed. Both produce exit code 1. An APT default can be safe even if the key is unset. Global values cannot establish source-specific options or package provenance. Repositories that lack valid signatures or fresh metadata may require maintenance.
+- For Abrowser, compare the visible PID and parent fields with about:processes. The tool reads the running executable link, AppArmor label and status fields without recording URLs or command lines. A named unconfined profile may permit user namespaces for the browser sandbox. Seccomp 2 indicates filter mode. Confirm the effective content process sandbox level in about:support. Other executable paths, updated binaries marked deleted and inaccessible processes are outside this sample.
+- The Noqed hash pins one reviewed build from https://github.com/freecomputation/noqed at 7b7f5dde3c927615da89e7c332482abfe50fac18112c17916127be006ed8979e. A newer build needs independent review. Active units alone cannot establish firewall health or a completed timer run.
+- The two X200 CPU checks quote kernel status. Software hardening cannot guarantee full hardware mitigation.
+
+This is a source project, not a bootable ISO. No system image, credential, AI runtime, personal laptop backup or Noqed baseline is part of it. The build tool writes only under build/ and temporary test directories. The source is supplied under GNU AGPL v3, see LICENSE.

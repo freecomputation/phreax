@@ -1,0 +1,8 @@
+// PHREAX package authentication defaults. Keep repository signatures mandatory.
+APT::Authentication::TrustCDROM "false";
+APT::Get::AllowUnauthenticated "false";
+Acquire::AllowInsecureRepositories "false";
+Acquire::AllowDowngradeToInsecureRepositories "false";
+Acquire::AllowWeakRepositories "false";
+Acquire::Check-Date "true";
+Acquire::Check-Valid-Until "true";
