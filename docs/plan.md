@@ -2,6 +2,10 @@
 
 Build a maintainable, free GNU desktop for daily use on older computers. Design for a hostile network, untrusted documents, compromised applications, removable media, package tampering, loss of a laptop and persistence across boots. Assume the operator already has legitimate local access. Document residual risks. Milestone numbers define acceptance criteria, not completion dates.
 
+## Kernel development
+
+The [GNU Linux-libre plan](kernel.md) runs alongside these milestones. K0 establishes the control, K1 covers configuration and packaging, K2 governs source changes and K3 qualifies deployment. An experimental kernel must pass K3 before promotion. Keep the supported distribution kernel as a fallback. Apply [model escalation rules](escalation.md) at each decision.
+
 ## P0 · Source preview
 
 Run `make package` and inspect the package with `dpkg-deb --contents build/*.deb`. Expect the diagnostic executable, APT configuration fragment and license. The builder also creates Debian control and conffiles metadata. No maintainer script should run during installation. Keep apt-config tests isolated from host configuration. The initial builder uses fixed timestamps. Compare bytes on identical toolchains before claiming repeatability.

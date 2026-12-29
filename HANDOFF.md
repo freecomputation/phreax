@@ -4,6 +4,12 @@
 
 **Next work** • X200 workspace validation and milestone P1. Remote session can independently validate P0 and prepare P2 fixtures. Coordinate in [GitHub Issues](https://github.com/freecomputation/phreax/issues/1) before editing overlapping files.
 
+## Operating mode
+
+Start with GPT-6.1 Terra on the bounded P1 assignment. Follow [the pause rules](docs/escalation.md) before advancing to work with a different risk level. If resuming after a pause, read the last checkpoint and confirm the requested model before proceeding.
+
+**Parallel work available** • GNU Linux-libre customization starts with [K0](docs/kernel.md). A separate session can claim the baseline recipe and measurement template without touching P1. No kernel patch, installation or reboot has been approved by this handoff.
+
 ## First X200 assignment
 
 Run from a fresh clone, with Abrowser open for the process check.

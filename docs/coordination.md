@@ -13,12 +13,12 @@ git clone https://github.com/freecomputation/phreax.git phreax-git
 cd phreax-git
 git status --short --branch
 cat AGENTS.md HANDOFF.md
-codex --sandbox workspace-write --ask-for-approval on-request
+codex -m gpt-6.1-terra --sandbox workspace-write --ask-for-approval on-request
 ```
 
 The ordinary build needs no Codex installation. Run `make package` directly if working manually. When using a local agent, enter the following task after reviewing the checkout.
 
-> Read AGENTS.md and HANDOFF.md. Act as the X200 session. Check the coordination issue and open PRs if accessible. Start the next unclaimed assignment now. Implement it, test it and update the handoff. Keep the installed system unchanged. Prepare a reviewed branch and report the actual test results and publication status.
+> Read AGENTS.md, docs/escalation.md and HANDOFF.md. Observe the model pause rules and notify me directly when a switch is required. Act as the X200 session. Check the coordination issue and open PRs if accessible. Start the next unclaimed assignment now. Implement it, test it and update the handoff. Keep the installed system unchanged. Prepare a reviewed branch and report the actual test results and publication status.
 
 For remote work use the same text with “remote session” as the role. Keep credentials in the local credential manager. A public clone can work even when pushing or viewing issues from the terminal is unavailable.
 

@@ -2,6 +2,16 @@
 
 This file is the entry point for both the X200 terminal session and the remote development session. Work in this checkout. No shared conversation memory, automatic synchronization or access to the other machine is assumed.
 
+## Model decisions and mandatory pauses
+
+Read [the escalation guide](docs/escalation.md) before choosing work. Its pause rules take priority over instructions here to continue working through milestones.
+
+- GPT-6.1 Terra handles well-specified implementation, fixtures, measurements, tests and documentation.
+- Pause for GPT-6.2 Sol on complex integration, unclear cross-component failures or two unsuccessful distinct fixes of the same cause.
+- Pause directly for GPT-6.3 Astra before designing or changing security boundaries, kernel internals, boot integrity, update trust or destructive installer behavior. For GNU Linux-libre work read [the kernel plan](docs/kernel.md) first. Start with an unchanged control build.
+- A missing permission, device, credential, dependency, verified source or deployment decision calls for operator action when it actually blocks progress. No model can grant authority.
+- At a model boundary, stop the affected work, preserve edits, tell the operator PHREAX PAUSED in this terminal and end the turn. Use the full template in the guide with the exact model, reason, checkpoint, next prompt and return criteria. Never silently switch or launch another model. The receiving model should resolve the bounded issue and recommend returning to Terra when ready.
+
 ## Start each session
 
 1. Read [README.md](README.md), [HANDOFF.md](HANDOFF.md), [coordination](docs/coordination.md) and the task's acceptance criteria in [the engineering plan](docs/plan.md). Read [the safety and recovery rules](SECURITY.md) before running commands.

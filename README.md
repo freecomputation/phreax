@@ -8,6 +8,8 @@ The first buildable component for an independent Trisquel derivative. The target
 | --- | --- |
 | Continue from the latest assignment | [Current handoff](HANDOFF.md) |
 | Start a local or remote Codex session | [Agent instructions](AGENTS.md) and [GitHub workflow](docs/coordination.md) |
+| Know when Terra should pause for Sol, Astra or the operator | [Model escalation and handoff](docs/escalation.md) |
+| Develop the GNU Linux-libre kernel | [Control build, patches, tests and rollback](docs/kernel.md) |
 | Build the distribution | [Engineering milestones and acceptance tests](docs/plan.md) |
 | Validate on a laptop | [X200 field guide](docs/x200.md) |
 | Integrate the defense coordinator | [Noqed contract](docs/noqed.md) |
