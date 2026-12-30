@@ -30,6 +30,7 @@ daily systems unchanged.
 | Develop the GNU Linux-libre kernel | [Control build, patches, tests and rollback](docs/kernel.md) |
 | Follow or resume long build jobs | [Local terminal commands](docs/forge.md) |
 | Build the distribution | [Engineering milestones and acceptance tests](docs/plan.md) |
+| Troubleshoot after login (optional) | [Pilgrim comparison and Noqed service checks](docs/x200.md#first-login-after-a-workstation-trial) |
 | Validate on a laptop | [X200 field guide](docs/x200.md) |
 | Launch isolated workers | [Castling](docs/castling.md) and [build inputs](docs/inputs.md) |
 | Integrate the defense coordinator | [Noqed contract](docs/noqed.md) |

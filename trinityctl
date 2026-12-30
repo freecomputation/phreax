@@ -101,10 +101,153 @@ def bundle_row(binary):
     return 'OK', 'Noqed matches reference build 0.5.0'
 
 
+PILGRIM_BIN = Path('/usr/bin/pilgrim')
+NOQED_BIN = Path('/usr/local/lib/noqed/noqed')
+NOQED_UNITS = ('noqed.service', 'noqed-home.service',
+               'noqed-packages.timer', 'noqed-privilege.timer')
+MAINTENANCE = ('noqed-packages.service', 'noqed-privilege.service')
+
+
+def pilgrim_copy(reference, installed=PILGRIM_BIN):
+    """Compare separate regular files without executing the supplied path."""
+    def reader(path):
+        return os.fdopen(os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK), 'rb')
+
+    try:
+        a, b = reference.lstat(), installed.lstat()
+        if not stat.S_ISREG(a.st_mode) or not stat.S_ISREG(b.st_mode) or os.path.samestat(a, b):
+            return 'CHECK', 'Use separate regular copies of Pilgrim'
+        if a.st_size != b.st_size or not 0 < a.st_size <= 32 * 1024 * 1024:
+            return 'CHECK', 'Pilgrim file sizes differ or fall outside the trial limit'
+        with reader(reference) as src, reader(installed) as dst:
+            if not (os.path.samestat(a, os.fstat(src.fileno())) and
+                    os.path.samestat(b, os.fstat(dst.fileno()))):
+                return 'CHECK', 'Pilgrim changed during inspection'
+            remaining = a.st_size
+            while remaining:
+                size = min(remaining, 65536)
+                block = src.read(size)
+                if len(block) != size or block != dst.read(size):
+                    return 'CHECK', 'Pilgrim files differ'
+                remaining -= size
+            if src.read(1) or dst.read(1):
+                return 'CHECK', 'Pilgrim changed during inspection'
+    except OSError:
+        return 'UNKNOWN', 'Could not read both Pilgrim copies'
+    return 'OK', 'Installed Pilgrim matches the retained copy'
+
+
+def desktop_verification():
+    # Preserve the MATE settings session without forwarding the entire environment.
+    keys = ('HOME', 'USER', 'DISPLAY', 'XDG_CURRENT_DESKTOP', 'DBUS_SESSION_BUS_ADDRESS',
+            'XDG_RUNTIME_DIR', 'XDG_CONFIG_HOME', 'XAUTHORITY')
+    env = {key: os.environ[key] for key in keys if os.environ.get(key)}
+    desktops = env.get('XDG_CURRENT_DESKTOP', '').lower().split(':')
+    if 'mate' not in desktops or 'DISPLAY' not in env or 'DBUS_SESSION_BUS_ADDRESS' not in env:
+        return 'UNKNOWN', 'Run inside the local MATE desktop'
+    env.update(PATH='/usr/bin:/bin', LC_ALL='C')
+    try:
+        result = subprocess.run([str(PILGRIM_BIN), 'verify', '--plain'], env=env, timeout=60,
+                                stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                                stderr=subprocess.DEVNULL)
+    except (OSError, subprocess.SubprocessError):
+        return 'UNKNOWN', 'Pilgrim verification unavailable or timed out'
+    if result.returncode == 0:
+        return 'OK', 'Pilgrim verified the workstation, themes and five live settings'
+    if result.returncode == 1:
+        return 'CHECK', 'Review pilgrim verify in a private terminal'
+    return 'UNKNOWN', 'Pilgrim verification did not complete normally'
+
+
+def maintenance_result(fields):
+    """A timer being active says nothing about the last oneshot process."""
+    state = fields.get('ActiveState')
+    result = fields.get('Result')
+    code = fields.get('ExecMainCode')
+    status = fields.get('ExecMainStatus')
+    if state == 'failed':
+        if result == 'exit-code' and code == '1' and status == '3':
+            return 'CHECK', 'completed with findings or incomplete coverage'
+        return 'CHECK', 'failed. Inspect the service journal locally'
+    if state != 'inactive':
+        return 'UNKNOWN', 'no settled result'
+    if result and result != 'success':
+        return 'CHECK', 'last result needs review'
+    if fields.get('ConditionResult') != 'yes':
+        return 'UNKNOWN', 'start conditions skipped or unavailable'
+    start = fields.get('ExecMainStartTimestampMonotonic', '')
+    end = fields.get('ExecMainExitTimestampMonotonic', '')
+    if (not all(t.isascii() and t.isdigit() and len(t) <= 20 for t in (start, end))
+            or not 0 < int(start) <= int(end) < 2**64 - 1):
+        return 'UNKNOWN', 'no completed run recorded'
+    if not result or not code or not status:
+        return 'UNKNOWN', 'incomplete exit record'
+    if code != '1' or status != '0':
+        return 'CHECK', 'unexpected exit record'
+    return 'OK', 'last recorded run exited successfully'
+
+
+def login_unit(name, query=run):
+    props = ['Id', 'LoadState', 'ActiveState']
+    if name in MAINTENANCE:
+        props += ['ConditionResult', 'Result', 'ExecMainCode', 'ExecMainStatus',
+                  'ExecMainStartTimestampMonotonic', 'ExecMainExitTimestampMonotonic']
+    else:
+        props.append('UnitFileState')
+        if name == 'noqed.service':
+            props.append('StatusText')
+    raw = query(['/usr/bin/systemctl', '--system', '--no-pager', '--no-ask-password',
+                 'show', '--all', '--property=' + ','.join(props), name])
+    missing = ('UNKNOWN', name + ' status unavailable')
+    if not raw or len(raw) > 4096:
+        return missing
+    fields = {}
+    for line in raw.splitlines():
+        key, sep, value = line.partition('=')
+        if not sep or key not in props or key in fields:
+            return missing
+        fields[key] = value
+    if fields.get('Id') != name or not fields.get('LoadState'):
+        return missing
+    if fields['LoadState'] != 'loaded':
+        if name == 'noqed-home.service' and fields['LoadState'] == 'not-found':
+            return 'UNKNOWN', name + ' optional desktop monitor absent'
+        return 'CHECK', name + ' not loaded'
+    if name in MAINTENANCE:
+        flag, description = maintenance_result(fields)
+        return flag, name + ' ' + description
+    if not fields.get('ActiveState') or not fields.get('UnitFileState'):
+        return missing
+    if fields['ActiveState'] != 'active' or fields['UnitFileState'] != 'enabled':
+        return 'CHECK', name + ' expected active and enabled'
+    if name == 'noqed.service':
+        label = fields.get('StatusText', '')
+        if label.startswith('Degraded'):
+            return 'CHECK', name + ' reports degraded monitoring'
+        if not label.startswith('Monitoring | '):
+            return 'UNKNOWN', name + ' active but monitoring unconfirmed'
+    return 'OK', name + ' active and enabled'
+
+
+def first_login_rows(reference):
+    if os.getuid() == 0 or os.geteuid() != os.getuid():
+        yield 'CHECK', 'Run from the ordinary desktop account'
+        return
+    match = pilgrim_copy(reference)
+    yield match
+    if match[0] == 'OK':
+        yield desktop_verification()
+    else:
+        yield 'UNKNOWN', 'Skipped Pilgrim verification until the copies match'
+    yield bundle_row(NOQED_BIN)
+    for name in NOQED_UNITS + MAINTENANCE:
+        yield login_unit(name)
+
+
 def rows():
     yield from apt_rows()
-    yield bundle_row(Path('/usr/local/lib/noqed/noqed'))
-    for unit in ('noqed.service', 'noqed-home.service', 'noqed-packages.timer', 'noqed-privilege.timer'):
+    yield bundle_row(NOQED_BIN)
+    for unit in NOQED_UNITS:
         value = run(['/usr/bin/systemctl', 'show', '-p', 'ActiveState', '--value', unit])
         yield ('UNKNOWN' if value is None else 'OK' if value == 'active' else 'CHECK'), unit + ' active'
     for issue in ('mds', 'spec_store_bypass'):
@@ -150,12 +293,26 @@ def main():
     commands.add_parser('browser', help='inspect visible Abrowser processes')
     bundle = commands.add_parser('verify-noqed', help='verify an offline Noqed 0.5.0 bundle')
     bundle.add_argument('file', type=Path)
+    login = commands.add_parser('first-login', help='optional Pilgrim and Noqed diagnostics after MATE login')
+    login.add_argument('reference', type=Path, help='separately retained, reviewed Pilgrim executable')
     args = parser.parse_args()
     cmd = args.command
     if cmd == 'verify-noqed':
         state, detail = bundle_row(args.file)
         print('%-8s %s' % (state, detail))
         return int(state != 'OK')
+    if cmd == 'first-login':
+        print('Trinity GNU/Linux   /   First login   /   Read only')
+        counts = {'OK': 0, 'CHECK': 0, 'UNKNOWN': 0}
+        for flag, title in first_login_rows(args.reference):
+            print('%-8s %s' % (flag, title))
+            counts[flag] += 1
+        print('Results   {OK} OK   {CHECK} CHECK   {UNKNOWN} UNKNOWN'.format(**counts))
+        if counts['CHECK']:
+            print('Review the flagged checks locally before proceeding.')
+        if counts['UNKNOWN']:
+            print('Some checks lack evidence. See the UNKNOWN rows above.')
+        return int(counts['CHECK'] + counts['UNKNOWN'] > 0)
     print('Trinity GNU/Linux   /   0.1 development   /   ' + cmd)
     review = False
     for flag, title in (rows() if cmd == 'check' else browser_rows()):

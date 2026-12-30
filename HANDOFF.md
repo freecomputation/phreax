@@ -1,14 +1,37 @@
 # Current handoff · Trinity 0.1
 
-**Phase** • P3 development. No signed release or hardware installation.
+**Phase** • P3 development. No signed release.
 
-**Next work** • Independently review the [X200 draft](docs/pilgrim.md#physical-x200)
+**Next work** • In a clean checkout of `remote/x200-first-login` run
+`python3 -B test_first_login.py -v`, then `make package stage` as an
+ordinary user. Follow the [first-login guide](docs/x200.md#first-login-after-a-workstation-trial)
+in a converted Ecne MATE guest with the original reviewed executable.
+Check the Workbench launcher, both copies of Pilgrim and the retained
+desktop settings. Keep hardware observations separate and private.
+
+## Read-only first-login report
+
+The branch starts at [the P3 checkpoint](https://github.com/freecomputation/trinity/commit/1bc53d56aaa81bec1260df332c3e01c1712899570234b3b6110b9139f2c6bcbc).
+`trinityctl first-login` compares the two Pilgrim files and invokes only
+the installed verifier after a match. It reads the existing Noqed pin
+and separates active timers from recorded job results. No conversion,
+release approval, reference changes or automatic repairs are involved.
+
+All 13 new test methods passed in Skulpt with in-memory substitutes for
+file, process, argument parsing and test framework interfaces. This was
+an isolated logic check. Native CPython, the package and staging suites,
+real systemd, MATE and hardware checks remain open for this revision.
+The local shell failed during sandbox startup before any test command ran.
+For rollback use the previous checkout. No host rollback is needed.
+
+## Continuing P3 work
+
+Independently review the [X200 draft](docs/pilgrim.md#physical-x200)
 and repeat the [guest trial](docs/pilgrim.md#convert-a-disposable-guest)
-including interruptions. The physical installation is on hold for a
-reviewed, signed release, independent key verification and tested laptop
-recovery. Leave the daily workstation unchanged. K0 and desktop image jobs remain
-paused with local checkpoints. See [local jobs](docs/forge.md). Keep P1
-and P2 review open and coordinate in
+including interruptions. Hardware release qualification still requires
+independent key verification and tested laptop recovery. Leave the daily
+workstation unchanged. K0 and desktop image jobs remain paused with
+local checkpoints. See [local jobs](docs/forge.md) and coordinate in
 [issue 1](https://github.com/freecomputation/trinity/issues/1).
 
 ## Operating mode
@@ -16,9 +39,11 @@ and P2 review open and coordinate in
 Follow [the pause rules](docs/escalation.md) and the operator's current
 instructions. On resuming, read the latest checkpoint first.
 
-**X200 claim** • [K0](docs/kernel.md), [P3](docs/plan.md) and the Castling
-prototype are in progress on `x200/p3-ecne`. Draft [#4](https://github.com/freecomputation/trinity/pull/4)
-builds on the [P2 draft](https://github.com/freecomputation/trinity/pull/3).
+**Source integration** • [P1](https://github.com/freecomputation/trinity/pull/2),
+[P2](https://github.com/freecomputation/trinity/pull/3) and
+[P3](https://github.com/freecomputation/trinity/pull/4) have merged into
+`main`. The historical boot image is preserved. Previous trial reports
+below describe the revisions tested at the time.
 The current system name is Trinity GNU/Linux. The earlier command is now
 `trinityctl`. Do not install development packages on the daily host.
 

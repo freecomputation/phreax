@@ -1,6 +1,7 @@
 .PHONY: check package stage
 check:
 	python3 -B tests.py -v
+	python3 -B test_first_login.py -v
 	python3 -B test_stage.py -v
 	python3 -B test_castling.py -v
 	python3 -B test_scribe.py -v
