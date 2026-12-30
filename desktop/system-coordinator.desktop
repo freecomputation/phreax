@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Application
-Name=Trinity System Coordinator
+Name=system-coordinator
 Comment=Observe workstation readiness and keep the private decision history
 Exec=/usr/bin/system-coordinator session
 TryExec=/usr/bin/system-coordinator

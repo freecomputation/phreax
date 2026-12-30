@@ -8,7 +8,7 @@ import unittest
 from unittest import mock
 import xml.etree.ElementTree as ET
 
-from scribe import artwork, forge
+from image_builder import artwork, forge
 
 
 class Forge(unittest.TestCase):
@@ -98,12 +98,12 @@ class Forge(unittest.TestCase):
                 self.assertIn(f'file={disk},if=none,id={disk},format=raw,readonly=on', args)
 
     def test_guest_scripts(self):
-        for name in ('kernel/control.sh', 'kernel/build-kernel.sh', 'scribe/guest/prepare.sh'):
+        for name in ('kernel/control.sh', 'kernel/build-kernel.sh', 'image_builder/guest/prepare.sh'):
             subprocess.run(['bash', '-n', forge.ROOT / name], check=True)
         subprocess.run(['dash', '-n', forge.workers.GUEST / 'init'], check=True)
 
     def test_original_scenes_are_standalone(self):
-        for kind in ('boot', 'vespers', 'night', 'halo', 'splash'):
+        for kind in ('boot', 'desktop-landscape', 'night', 'halo', 'splash'):
             svg = artwork.art(kind)
             self.assertEqual(svg, artwork.art(kind))
             self.assertNotIn(b'href', svg)

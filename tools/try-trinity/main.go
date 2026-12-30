@@ -21,9 +21,9 @@ func main() {
 	}
 }
 
-const help = `Trinity GNU/Linux    /    Offline desktop trial with Noqed
+const help = `Trinity GNU/Linux    /    Offline desktop trial with security-guardian
   try-trinity                    Open the converted Trinity workstation
-  try-trinity --from-trisquel    Start a fresh Trisquel desktop for Pilgrim
+  try-trinity --from-trisquel    Start a fresh Trisquel desktop for workstation-installer
   try-trinity --check            Check the guest files and viewer without booting
 
 One temporary disk per session. No network, host disk or folder sharing.
@@ -120,19 +120,19 @@ func run() error {
 	case "--test-boot", "--test-trisquel":
 		args = append(args, "-qmp", "unix:vm/demo.sock,server=on,wait=off")
 	default:
-		fmt.Println("Trinity GNU/Linux   /   offline guest   /   temporary session   /   Noqed checks")
+		fmt.Println("Trinity GNU/Linux   /   offline guest   /   temporary session   /   security-guardian checks")
 		fmt.Println("Allow 3-5 minutes for MATE to start. The screen may be dark for a while.")
 		fmt.Println("Ctrl+Alt+F toggles full screen. Ctrl+Alt+G releases the keyboard and pointer.")
 		fmt.Println("Guest restarts keep changes. Shutting down or closing the window discards them.")
 		if fresh {
 			fmt.Println("\nInside the guest, press Ctrl+Alt+T, then F11. Run the following command.")
 			fmt.Println("  cd /opt/trial && ./before && ./start")
-			fmt.Println("Read the proposed changes. Enter alone cancels. Retry with ./pilgrim init --trial")
+			fmt.Println("Read the proposed changes. Enter alone cancels. Retry with the guest kit in MATE Terminal.")
 			fmt.Println("Use only the disposable guest password at the guest's sudo prompt.")
 			fmt.Println("Read it privately on the host in", filepath.Join(lab, "vm/conversion/guest.pass"))
-			fmt.Println("After conversion run /opt/trial/proof in the guest, then restart the guest to try Workbench.")
+			fmt.Println("After conversion run /opt/trial/proof in the guest, then restart the guest to try the workstation-installer menu entry.")
 		} else {
-			fmt.Println("Use the MATE menu to open Trinity Workbench, or run pilgrim welcome in a guest terminal.")
+			fmt.Println("Open workstation-installer from the MATE menu to verify this guest.")
 		}
 	}
 	cmd := exec.Command("/usr/bin/systemd-run", args...)

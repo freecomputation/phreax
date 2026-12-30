@@ -2,9 +2,8 @@
 
 **Phase** • Workstation integration preview. No signed release.
 
-The [assembly](docs/integration.md) pins the system coordinator, the
-security guardian's unchanged application bundle and the independent
-kernel study. [Gilead](docs/gilead.md) replays 16 synthetic cases. The
+The [assembly](docs/integration.md) pins system-coordinator, security-guardian,
+desktop-terminal and the independent kernel study. [system-console](docs/system-console.md) replays 16 synthetic cases. The
 canonical package inputs live here. The installer consumes the exact
 workstation manifest and carries its own reviewed copy.
 
@@ -16,24 +15,33 @@ qualification.
 ```sh
 ./master-controller check
 make simulate
+./system-console fault-test all
 make package stage
 ./master-controller check --installer ../workstation-installer
 ```
 
 In the sibling installer run `GOMAXPROCS=1 make check build`. Use a
 disposable, offline Ecne MATE guest. Confirm cancellation, single warning,
-verified installation, sign-in, the Gilead menu entry, the quiet coordinator,
-Noqed status and whole-guest restoration. Preserve the installed system,
+verified installation, sign-in, the desktop-hub, desktop-terminal and
+system-console menu entries, the quiet coordinator,
+security-guardian status and whole-guest restoration. Preserve the installed system,
 all private build checkpoints and the working kernel.
 
-The remote in-memory Python checks covered nine rehearsal and display tests,
+The remote in-memory Python checks covered eleven rehearsal and display tests,
+six workspace planner tests,
 4,056 injected wire faults, seven package inventory tests and six release
 metadata tests. Separate source comparisons checked the package inputs and
 the upstream tree objects. Native commands were blocked at sandbox startup
 before execution. No new CPython, Go, dpkg, real GRUB, desktop, boot timing
 or hardware result is claimed. For source rollback use the pre-integration
-revision `edcf0509f60f9958c50b82912ad0d5379d94e8a9659e4335124f9cf9c7718940`.
+revision `00f507c49882693c496127346c5d45c7f592025f912a7b1ebb8d0b81de6a7dc4`.
 No system rollback was needed for this source work.
+
+## Earlier checkpoints
+
+The notes below use current project names for clarity. Their observations
+belong to the linked historical revisions, including the binaries and
+reference hashes used at that time. Use the matching checkout for recovery.
 
 ## Prior first-login checkpoint
 
@@ -41,14 +49,14 @@ No system rollback was needed for this source work.
 `python3 -B test_first_login.py -v`, then `make package stage` as an
 ordinary user. Follow the [first-login guide](docs/x200.md#first-login-after-a-workstation-trial)
 in a converted Ecne MATE guest with the original reviewed executable.
-Check the Workbench launcher, both copies of Pilgrim and the retained
+Check the workstation-installer launcher, both copies of workstation-installer and the retained
 desktop settings. Keep hardware observations separate and private.
 
 ## Read-only first-login report
 
 The branch starts at [the P3 checkpoint](https://github.com/freecomputation/trinity/commit/1bc53d56aaa81bec1260df332c3e01c1712899570234b3b6110b9139f2c6bcbc).
-`trinityctl first-login` compares the two Pilgrim files and invokes only
-the installed verifier after a match. It reads the existing Noqed pin
+`trinityctl first-login` compares the two workstation-installer files and invokes only
+the installed verifier after a match. It reads the existing security-guardian pin
 and separates active timers from recorded job results. No conversion,
 release approval, reference changes or automatic repairs are involved.
 
@@ -61,8 +69,8 @@ For rollback use the previous checkout. No host rollback is needed.
 
 ## Continuing P3 work
 
-Independently review the [X200 draft](docs/pilgrim.md#physical-x200)
-and repeat the [guest trial](docs/pilgrim.md#convert-a-disposable-guest)
+Independently review the [X200 draft](docs/workstation-installer.md#physical-x200)
+and repeat the [guest trial](docs/workstation-installer.md#convert-a-disposable-guest)
 including interruptions. Hardware release qualification still requires
 independent key verification and tested laptop recovery. Leave the daily
 workstation unchanged. K0 and desktop image jobs remain paused with
@@ -82,9 +90,9 @@ below describe the revisions tested at the time.
 The current system name is Trinity GNU/Linux. The earlier command is now
 `trinityctl`. Do not install development packages on the daily host.
 
-## Live Pilgrim and desktop comparison
+## Live workstation-installer and desktop comparison
 
-The [current Go draft](https://github.com/freecomputation/workstation-installer/commit/30677a99273620a26582f4c310ea8091230c2a4913f7918d4250c65a29b789f5)
+The [earlier Go draft](https://github.com/freecomputation/workstation-installer/commit/30677a99273620a26582f4c310ea8091230c2a4913f7918d4250c65a29b789f5)
 is `0.1~trial2+x200.2`. All 54 tests, the race detector, vet and nine
 terminal checks passed. A clean rebuild from the fetched Git tree reproduced
 the executable, package, recovery guide and manifest byte for byte.
@@ -94,7 +102,7 @@ scripts. The manifest is unsigned. No hardware installation was attempted.
 Two offline guest processes terminated with status 143 during the live
 trials. The cause remains unknown. Both disk images passed a read-only
 image check. Cold starts on separate copies of both disks passed the
-original and installed verifiers, all five Noqed readings and the full
+original and installed verifiers, all five security-guardian readings and the full
 preservation comparison below. A matching repeat on the first copy made
 no changes. On the second, Neofetch reported the new OS and three themes
 with unchanged kernel and MATE versions. Both recovered guests powered
@@ -103,20 +111,19 @@ run from consent through completion remains unverified on this revision.
 
 The earlier Go viewer is archived under `tools/try-trinity`. Two offline
 tests and vet passed and the rebuilt viewer matched the tested executable.
-The [comparison helper](docs/pilgrim.md#compare-the-desktop) reproduced
+The [comparison helper](docs/workstation-installer.md#compare-the-desktop) reproduced
 the six-field Neofetch baseline and stopped on a changed local copy or
 missing profile. Keep machine reports private.
 
-Run `./pilgrim-go/build/pilgrim plan --x200 --plain` in the combined
-checkout. Its read-only check returned 1. The installed Noqed pin and
+The earlier combined checkout’s read-only X200 plan returned 1. The installed security-guardian pin and
 all five settings passed. A signed, independently authenticated X200 kit
 and tested offline recovery remain outstanding. No rollback is needed
 on the laptop. Use the original powered-off snapshot for guest rollback.
 
-## Earlier Pilgrim with automatic Noqed checks
+## Earlier workstation-installer with automatic security-guardian checks
 
-Use the [standalone Go draft](https://github.com/freecomputation/workstation-installer/pull/1)
-on `x200/pilgrim-go`. In a clean Go checkout run `GOMAXPROCS=1 make candidate`.
+The [standalone Go draft](https://github.com/freecomputation/workstation-installer/pull/1)
+was tested before the current integration. See the current trial guide for commands.
 The [tested source](https://github.com/freecomputation/workstation-installer/commit/9b844dca9ee991476c042355ee9693b1c108a7d11b59540c47f71b6cf02c335e)
 passed 44 Go tests with no skips, `go vet` and nine terminal checks.
 Rebuilding from the fetched draft reproduced the executable, workstation
@@ -124,11 +131,11 @@ package, recovery guide and checksum file byte for byte. The Python preview
 in Trinity remains a backup.
 
 The offline Ecne MATE guest preserved the original state on cancellation.
-On confirmation, Pilgrim verified the separate Noqed 0.5.0 bundle and
+On confirmation, workstation-installer verified the separate security-guardian 0.5.0 bundle and
 all five runtime settings before installing the workstation package.
-No settings needed repair. The original and installed Pilgrim verified
+No settings needed repair. The original and installed workstation-installer verified
 the result before and after a cold start. The matching repeat made no
-changes. Trinity Workbench launched from its desktop entry. The wallpaper,
+changes. workstation-installer launched from its desktop entry. The wallpaper,
 synthetic development file, other packages, vendor identity, fstab and
 readable boot, APT and AppArmor files matched their original checks.
 The guest used a directly loaded control kernel. Bootloader behavior and
@@ -136,12 +143,12 @@ a real development account remain untested.
 
 Restoring the original powered-off snapshot to a fresh guest brought
 back Trisquel with its original identity and themes and a clean package
-audit. With Noqed absent from both the guest and the test disc, Pilgrim
+audit. With security-guardian absent from both the guest and the test disc, workstation-installer
 stopped before confirmation or authentication. The before and after
 checks matched. Use the entire snapshot for guest recovery.
 
-On the physical X200, `./build/pilgrim plan --x200 --plain` confirmed
-the installed Noqed reference and five settings. It returned 1 with holds
+The earlier physical X200 plan confirmed
+the installed security-guardian reference and five settings. It returned 1 with holds
 for release approval, signature and recovery. Package lock visibility
 was limited and swap protection unconfirmed. The plan made no changes.
 Use the [recovery guide](https://github.com/freecomputation/workstation-installer/blob/9b844dca9ee991476c042355ee9693b1c108a7d11b59540c47f71b6cf02c335e/RECOVERY.md)
@@ -150,11 +157,11 @@ before any physical trial. Git recovers the project source only.
 ## Earlier guest trial and boot history
 
 The operator recorded a successful QEMU desktop boot on 30 December 2026
-UTC, before the integrated Noqed trial. The [earlier build](https://github.com/freecomputation/workstation-installer/commit/9307716e25d35cfbabe5b9779ac017791bc4d2dc16bc500e65eec763c3ef9e74)
+UTC, before the integrated security-guardian trial. The [earlier build](https://github.com/freecomputation/workstation-installer/commit/9307716e25d35cfbabe5b9779ac017791bc4d2dc16bc500e65eec763c3ef9e74)
 passed 27 Go tests with no skips and `go vet`.
 
 The networkless KVM trial exercised cancellation, conversion, verification
-from MATE, a repeat with no changes and Workbench after a restart. The
+from MATE, a repeat with no changes and the installer menu entry after a restart. The
 checks compared the wallpaper settings, a synthetic Codex file, other package
 states, the vendor identity, fstab and readable boot, APT and AppArmor files.
 The disposable account held no real Codex credentials. The guest used a
@@ -174,15 +181,15 @@ In a clean Trinity export `make package stage` passed 57 tests. Repeating
 `python3 -B stage.py` reproduced the manifest. The earlier milestones below
 record their original evidence. Their job counts and to-do lists are historical.
 
-## Scribe and artwork checkpoint
+## image-builder and artwork checkpoint
 
-Run `./trinity-build status`. The two existing isolated guests were still
+Run `./image-builder status`. The two existing isolated guests were still
 running at this checkpoint. The standalone runner recognized both active
 disks. The control signature and 1,085 pinned package inputs verified offline.
 All 48 package tests passed, including eight checks of job control, guest
 commands and self-contained SVGs. The new runner still needs a complete
 fresh build and interruption drill. Its source reflects the local prototype
-with explicit disk and package validation. The original seal and Vespers
+with explicit disk and package validation. The original seal and landscape
 background rendered locally. They are not yet integrated into a desktop.
 Recovery uses the saved workspaces or a fresh checkout. No daily host
 deployment or rollback has taken place.
@@ -196,21 +203,20 @@ recovered an interrupted tool installation and restarted packaging. Compilation
 of the unchanged 6.8.0-155.155trisquel39 kernel and the separate 959-package
 desktop update are still underway. See [build inputs](docs/inputs.md).
 
-[Castling](docs/castling.md) ran two-way computation, independent digest
+[guest-launcher](docs/guest-launcher.md) ran two-way computation, independent digest
 verification and a Linux replacement under the existing X200 host. The older
 Hurd bootstrap needed its local socket server before shell command substitution.
 Word counts now consistently treat non-whitespace bytes as word content.
 The rerun passed with real KVM guests. Hurd's priority and fallback console
-warnings need review. King-host operation, replacing the host kernel and
+warnings need review. system-kernel-host operation, replacing the host kernel and
 hardware installation are outside that evidence. Quit the console to discard
 worker state. Revert the source preview with a fresh copy of the previous
 revision. No daily host rollback is needed.
 
 ## P2 offline integration
 
-Run `make package`, then `./trinityctl verify-noqed /path/to/build/noqed` on the
-[reviewed bundle](docs/noqed.md). The X200 run passed 23 tests and the bundle
-from a clean copy of the pinned revision matched. Noqed execution and upstream
+See the [current bundle contract](docs/security-guardian.md) for the renamed build. The earlier X200 run passed 23 tests and the bundle
+from a clean copy of the pinned revision matched. security-guardian execution and upstream
 tests belong in a disposable guest. Local enrollment stays a separate decision.
 The P1 stage in an older checkout may differ. Use a fresh checkout to test this
 revision or return to the previous one, preserving earlier outputs.
@@ -245,7 +251,7 @@ checkout at the prior revision. No host recovery action is required.
 ## Evidence already available
 
 - The starter build ran eight Python tests in a Linux development environment. Two package builds on the same toolchain matched. The tests exercised the real APT parser with isolated configuration, later overrides, package contents, executable permissions and synthetic Abrowser process data.
-- The independently maintained Noqed 0.5.0 reference is recorded in [the integration contract](docs/noqed.md). The reference covers source identity and a deterministic bundle. It does not prove any machine is trustworthy.
+- The independently maintained security-guardian 0.5.0 reference is recorded in [the integration contract](docs/security-guardian.md). The reference covers source identity and a deterministic bundle. It does not prove any machine is trustworthy.
 - The previous development archive is a starting point. This repository supersedes its instructions. The disposable workstation trial does not establish a bootable Trinity installer image, hardware installation or hardware recovery.
 
 ## Open decisions

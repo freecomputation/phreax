@@ -4,53 +4,100 @@
 
 # Trinity GNU/Linux
 
-**A Trisquel desktop with a built-in system console**
+**An operating system built to keep working through change**
 
-[Workstation](docs/pilgrim.md) · [Gilead](docs/gilead.md) · [Components](docs/integration.md) · [Kernel](docs/kernel.md) · [Recovery](SECURITY.md)
+[Try a simulation](#try-a-simulation) · [Components](docs/integration.md) · [Desktop](docs/desktop.md) · [Kernel](docs/kernel.md) · [Recovery](SECURITY.md)
 
 </div>
 
-Trinity brings an installed Trisquel 12 Ecne amd64 MATE desktop forward
-in place. It is designed for a Libreboot ThinkPad X200. The aim is a quiet
-desktop that handles routine work automatically and lets you rehearse a
-change before it reaches the machine.
+Trinity is an independent GNU/Linux distribution in development. Its goal
+is a computer that can explain its own condition, rehearse a change, apply
+it when the evidence supports it and recover when something fails. It is
+designed to run locally on modest hardware, starting with a Libreboot
+ThinkPad X200.
 
-**0.1 developer preview.** The current conversion trial is for a disposable
-guest. There is no signed public release, King replacement kernel or live
-fleet rollout. The proposed 1.0 release is “2600”.
+The parts fit together as **blocks** with defined jobs. **Wires** carry
+observations between them. If a wire goes quiet, the system must recognize
+the missing evidence before it lets a dependent operation proceed.
 
-## Try the system console
+**0.1 developer preview.** The current starting point is an installed
+Trisquel 12 Ecne amd64 MATE system. The workstation trial preserves the
+distribution’s package sources and working boot path. Keep conversion
+tests inside a disposable offline guest. There is no signed public release,
+production update channel or replacement host kernel.
+
+## Try a simulation
+
+From a Trinity checkout, run the following as an ordinary user with Python 3.
 
 ```sh
 ./system-console
 ```
 
-Gilead starts in rehearsal. Step one operation with Left and Right or jump
-between blocks with `b` and `B`. Disconnect a wire with `x`, then press
-`3` to compare the original and altered outcomes. Reset with `r`.
-The [console guide](docs/gilead.md) covers breakpoints, recovery, local
-inspection and security updates. For a plain offline check, run
-`make simulate`.
+Step one instruction with Left or Right. Use `b` and `B` to jump between
+blocks. Press `x` to disconnect a wire and `3` to compare the outcomes.
+Press `r` to restore the original conditions. The [console guide](docs/system-console.md)
+covers breakpoints, inspection and recovery.
 
-## Workstation
+For a reproducible test without a graphical session, run
+
+```sh
+./system-console simulate kernel-trial --wire security-guardian --at 22
+./system-console simulate fallback
+make simulate
+./system-console fault-test all
+```
+
+These are modeled operations. The first command shows a hold when security
+evidence goes missing. The second shows a failed kernel trial returning to
+the working system. Neither command touches the boot configuration.
+
+## Work on the desktop
+
+Open **desktop-hub** to plan a set of applications. Type `research + write`
+to see them together and start them with one action. **desktop-terminal**
+turns the desktop area into three optional Bash workspaces. Rehearse a
+system change beside a shell without sending the simulation to Bash.
+Read the [desktop guide](docs/desktop.md) before trying the preview.
+
+## One system, six projects
+
+| Project | Responsibility |
+| --- | --- |
+| **trinity** | Select exact revisions, integrate the workstation and test the full sequence. |
+| [system-kernel](https://github.com/freecomputation/system-kernel) | Study the GNU Linux-libre control and qualify future changes against the Trisquel recovery kernel. |
+| [system-coordinator](https://github.com/freecomputation/system-coordinator) | Decide when optional work can run, explain holds and recover a damaged private journal once. |
+| [security-guardian](https://github.com/freecomputation/security-guardian) | Monitor protection and own the machine’s security references. |
+| [workstation-installer](https://github.com/freecomputation/workstation-installer) | Check the target, prepare the package and verify an in-place conversion. |
+| [desktop-terminal](https://github.com/freecomputation/desktop-terminal) | Put Bash workspaces and an interactive rehearsal in the MATE desktop area. |
+
+GNU Linux-libre keeps its upstream version. The first deliberate source or
+effective configuration change becomes **system-kernel v0.1**. The Trisquel
+kernel remains the working default and recovery reference.
+
+Routine coordination runs in the user session. The current repair mechanism
+is limited to its own observation history. Desktop repairs, kernel trials
+and group updates can be rehearsed. The [master-controller](master-controller)
+checks the assembly and models staged updates offline. Continuous operation
+is a design goal. A full kernel replacement still requires a controlled boot.
+
+## Workstation preview
 
 > **Make sure you have backed up your files**
 
-[Pilgrim](https://github.com/freecomputation/workstation-installer) checks the
-machine and the independent [Noqed](https://github.com/freecomputation/security-guardian)
-reference, applies the workstation package and verifies the result.
-The prepared guest kit starts with `/opt/trial/pilgrim init`. The existing
-`pilgrim preview` is read-only. Use `--still` for static color or `--plain`
-for ASCII. Read the [guest and recovery guide](docs/pilgrim.md) before a
-trial and the [X200 requirements](docs/pilgrim.md#physical-x200) before
-considering hardware. The older Python preview remains available separately.
+Run `./trinityctl preview --plain` for a quick technical overview from this
+checkout. For the full package details, in the **workstation-installer**
+checkout run
 
-[King](https://github.com/freecomputation/system-kernel) keeps GNU Linux-libre
-as the source control. The first deliberate divergence becomes **King v0.1**.
-The supported Trisquel kernel remains the reference for boot and recovery.
-[Queen](https://github.com/freecomputation/system-coordinator) coordinates
-optional work using current observations and preserves a small private
-history. See [how the blocks and wires fit together](docs/integration.md).
+```sh
+make build
+./workstation-installer preview --details
+```
+
+Preview prints the stages without starting a conversion. The separate
+`plan` command reads live conditions. Only a prepared, disposable guest
+kit uses `/opt/trial/workstation-installer init`. Read the [trial guide](docs/workstation-installer.md)
+and [X200 requirements](docs/workstation-installer.md#physical-x200) first.
 
 ## Development guide
 
@@ -62,10 +109,10 @@ history. See [how the blocks and wires fit together](docs/integration.md).
 | Develop the GNU Linux-libre kernel | [Control build, patches, tests and rollback](docs/kernel.md) |
 | Follow or resume long build jobs | [Local terminal commands](docs/forge.md) |
 | Build the distribution | [Engineering milestones and acceptance tests](docs/plan.md) |
-| Troubleshoot after login (optional) | [Pilgrim comparison and Noqed service checks](docs/x200.md#first-login-after-a-workstation-trial) |
+| Troubleshoot after login (optional) | [workstation-installer comparison and security-guardian service checks](docs/x200.md#first-login-after-a-workstation-trial) |
 | Validate on a laptop | [X200 field guide](docs/x200.md) |
-| Launch isolated workers | [Castling](docs/castling.md) and [build inputs](docs/inputs.md) |
-| Integrate the defense coordinator | [Noqed contract](docs/noqed.md) |
+| Launch isolated workers | [guest-launcher](docs/guest-launcher.md) and [build inputs](docs/inputs.md) |
+| Integrate the defense coordinator | [security-guardian contract](docs/security-guardian.md) |
 | Report results | [Coordination issue tracker](https://github.com/freecomputation/trinity/issues/1) and [report template](docs/report.md) |
 | Handle sensitive findings | [Security and recovery](SECURITY.md) |
 
@@ -94,7 +141,11 @@ The development package stages seven global APT authentication and freshness set
 
 - CHECK needs review. UNKNOWN means the value was unset or could not be confirmed. Both produce exit code 1. An APT default can be safe even if the key is unset. Global values cannot establish source-specific options or package provenance. Repositories that lack valid signatures or fresh metadata may require maintenance.
 - For Abrowser, compare the visible PID and parent fields with about:processes. The tool reads the running executable link, AppArmor label and status fields without recording URLs or command lines. A named unconfined profile may permit user namespaces for the browser sandbox. Seccomp 2 indicates filter mode. Confirm the effective content process sandbox level in about:support. Other executable paths, updated binaries marked deleted and inaccessible processes are outside this sample.
-- The Noqed hash pins one reviewed build from https://github.com/freecomputation/security-guardian at 7b7f5dde3c927615da89e7c332482abfe50fac18112c17916127be006ed8979e. A newer build needs independent review. Active units alone cannot establish firewall health or a completed timer run.
+- The [security-guardian contract](docs/security-guardian.md) identifies the exact source, size and SHA-256 of the expected bundle. A newer build needs independent review. Active units alone cannot establish firewall health or a completed timer run.
 - The two X200 CPU checks quote kernel status. Software hardening cannot guarantee full hardware mitigation.
 
-This is a source project, not a bootable ISO. No system image, credential, AI runtime, personal laptop backup or Noqed baseline is part of it. The build tool writes only under build/ and temporary test directories. The source is supplied under GNU AGPL v3, see LICENSE.
+This repository contains source for the development preview. No system image, credential, AI runtime, personal laptop backup or security-guardian baseline is part of it. The build tool writes only under build/ and temporary test directories. The source is supplied under GNU AGPL v3, see LICENSE.
+
+## Trinity projects
+
+**trinity** · [workstation-installer](https://github.com/freecomputation/workstation-installer) · [desktop-terminal](https://github.com/freecomputation/desktop-terminal) · [system-kernel](https://github.com/freecomputation/system-kernel) · [system-coordinator](https://github.com/freecomputation/system-coordinator) · [security-guardian](https://github.com/freecomputation/security-guardian)

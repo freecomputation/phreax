@@ -10,13 +10,26 @@ import sys
 
 ROOT = Path(__file__).resolve().parent
 sys.dont_write_bytecode = True
-sys.path.insert(0, str(ROOT / 'gilead_core'))
+sys.path.insert(0, str(ROOT / 'console_core'))
 sys.path.insert(1, str(ROOT))
 
 from rehearsal import CASES, simulate
 from release_monitor import rollout
-from scribe import sources
+from image_builder import sources
 from tuning import unique
+
+
+EXTRAS = {
+    'desktop-terminal': ('usr/bin/desktop-terminal', '0755'),
+    'desktop/desktop-terminal.desktop': ('usr/share/applications/desktop-terminal.desktop', '0644'),
+    'terminal_core/desktop_surface.py': ('usr/lib/trinity/desktop-terminal/desktop_surface.py', '0644'),
+    'terminal_core/shell_workspace.py': ('usr/lib/trinity/desktop-terminal/shell_workspace.py', '0644'),
+    'terminal_core/surface.css': ('usr/lib/trinity/desktop-terminal/surface.css', '0644'),
+    'desktop-hub': ('usr/bin/desktop-hub', '0755'),
+    'desktop/desktop-hub.desktop': ('usr/share/applications/desktop-hub.desktop', '0644'),
+    'desktop/workspace_planner.py': ('usr/lib/trinity/desktop-hub/workspace_planner.py', '0644'),
+    'desktop/hub.css': ('usr/lib/trinity/desktop-hub/hub.css', '0644'),
+}
 
 
 def document(path):
@@ -35,20 +48,28 @@ def digest(data):
 def validate_workstation(lock, installer=None):
     verify(lock['format'] == 1 and lock['package'] == 'trinity-workstation',
            'unexpected workstation format')
+    if installer:
+        installed = installer / 'assets/system-console'
+        manifest = installed / 'workstation.lock'
+        verify(not installed.is_symlink() and not manifest.is_symlink() and manifest.is_file()
+               and (ROOT / 'workstation.lock').read_bytes() == manifest.read_bytes(),
+               'installer manifest mismatch')
     seen = set()
     sources_seen = set()
     for entry in lock['files']:
         path, source = entry['path'], entry['source']
         verify(path not in seen and source not in sources_seen, 'duplicate component')
-        if source in ('system-console', 'system-coordinator'):
+        if source in EXTRAS:
+            destination, mode = EXTRAS[source]
+        elif source in ('system-console', 'system-coordinator'):
             destination, mode = 'usr/bin/' + source, '0755'
-        elif source == 'desktop/gilead.desktop':
-            destination, mode = 'usr/share/applications/gilead.desktop', '0644'
+        elif source == 'desktop/system-console.desktop':
+            destination, mode = 'usr/share/applications/system-console.desktop', '0644'
         elif source == 'desktop/system-coordinator.desktop':
             destination, mode = 'etc/xdg/autostart/system-coordinator.desktop', '0644'
         else:
-            verify(re.fullmatch(r'gilead_core/[a-z_]+\.(py|json)', source), 'unexpected source')
-            destination = 'usr/lib/trinity/gilead/' + Path(source).name
+            verify(re.fullmatch(r'console_core/[a-z_]+\.(py|json)', source), 'unexpected source')
+            destination = 'usr/lib/trinity/system-console/' + Path(source).name
             mode = '0644'
         verify((path, entry['mode']) == (destination, mode), 'wrong destination or mode')
         item = ROOT / source
@@ -56,24 +77,29 @@ def validate_workstation(lock, installer=None):
         data = item.read_bytes()
         verify(digest(data) == entry['sha256'], 'payload mismatch for ' + source)
         if installer:
-            copy = installer / 'assets/gilead' / source
-            verify(not copy.is_symlink() and copy.read_bytes() == data, 'installer payload mismatch')
+            copy = installed / source
+            verify(not copy.parent.is_symlink() and not copy.is_symlink() and copy.is_file()
+                   and copy.read_bytes() == data, 'installer payload mismatch for ' + source)
         seen.add(path)
         sources_seen.add(source)
-    verify({'system-console', 'system-coordinator', 'desktop/gilead.desktop',
-            'desktop/system-coordinator.desktop', 'gilead_core/catalog.json'} <= sources_seen,
+    verify({'system-console', 'system-coordinator', 'desktop/system-console.desktop',
+            'desktop/system-coordinator.desktop', 'console_core/catalog.json'} <= sources_seen,
            'incomplete workstation')
-    library = {str(path.relative_to(ROOT)) for path in (ROOT / 'gilead_core').glob('*.py')}
-    verify({item for item in sources_seen if item.endswith('.py')} == library,
+    verify(set(EXTRAS) <= sources_seen, 'missing desktop component')
+    if installer:
+        present = {str(p.relative_to(installed)) for p in installed.rglob('*') if p.is_file()}
+        verify(present == sources_seen | {'workstation.lock'}, 'unexpected installer files')
+    library = {str(path.relative_to(ROOT)) for path in (ROOT / 'console_core').glob('*.py')}
+    verify({item for item in sources_seen if item.startswith('console_core/') and item.endswith('.py')} == library,
            'untracked or omitted workstation module')
     return len(seen)
 
 
-def check_king(catalog):
-    pin = document('kernel/king.lock')
+def check_kernel(catalog):
+    pin = document('kernel/system-kernel.lock')
     verify(catalog['revision'] == pin['revision'], 'kernel revision drift')
     verify(pin['control'] == catalog['control'] == 'GNU Linux-libre', 'unexpected reference')
-    verify(pin['first_king_version'] == catalog['first_version'] == '0.1'
+    verify(pin['first_version'] == catalog['first_version'] == '0.1'
            and catalog['candidate'] is None, 'unreviewed kernel divergence')
     verify(pin['reference'] == sources.VERSION == catalog['reference']
            and pin['release'] == sources.KERNEL == catalog['release'], 'Ecne reference drift')
@@ -91,7 +117,7 @@ def check_king(catalog):
         group, name = row.split()[:2]
         if group in ('K', 'KL') or name in sources.BOOTSTRAP:
             rows.append(row)
-    header = ('# Ecne K0 and bootstrap. Imported from Trinity scribe/ecne.lock.\n'
+    header = ('# Ecne K0 and bootstrap. Imported from the Trinity Ecne package lock.\n'
               '# group package version arch bytes sha256 source source-version\n')
     verify(digest((header + '\n'.join(rows) + '\n').encode('ascii')) ==
            expected['control/build.lock'], 'kernel package pin drift')
@@ -100,20 +126,31 @@ def check_king(catalog):
 
 def check(installer=None):
     count = validate_workstation(document('workstation.lock'), installer)
-    catalog = document('gilead_core/catalog.json')
-    for name in ('system-kernel', 'system-coordinator', 'security-guardian'):
+    catalog = document('console_core/catalog.json')
+    for name in ('system-kernel', 'system-coordinator', 'security-guardian', 'desktop-terminal'):
         verify(re.fullmatch('[a-f0-9]{40}|[a-f0-9]{64}', catalog[name]['revision']),
                'invalid component revision')
+    for key, required in (
+            ('desktop-terminal', {name for name in EXTRAS if 'desktop-terminal' in name
+                                  or name.startswith('terminal_core/')}),
+            ('system-coordinator', {'system-coordinator', 'decision_engine.py', 'coordinator.py',
+                                    'event_matrix.py', 'observations.py', 'records.py',
+                                    'self_repair.py', 'tuning.py'})):
+        inputs = catalog[key]['inputs']
+        verify(len(inputs) == len(required) and {entry['file'] for entry in inputs} == required,
+               'unexpected ' + key + ' inputs')
+    for entry in catalog['desktop-terminal']['inputs']:
+        verify(digest((ROOT / entry['file']).read_bytes()) == entry['sha256'], 'terminal input drift')
     for entry in catalog['system-coordinator']['inputs']:
         name = entry['file']
         verify(re.fullmatch('[a-z_]+\\.py|system-coordinator', name), 'unexpected coordinator input')
-        path = ROOT / name if name == 'system-coordinator' else ROOT / 'gilead_core' / name
+        path = ROOT / name if name == 'system-coordinator' else ROOT / 'console_core' / name
         verify(digest(path.read_bytes()) == entry['sha256'], 'coordinator input drift')
     guardian = catalog['security-guardian']
     tool = (ROOT / 'trinityctl').read_text('utf-8')
     verify(("PIN = '%s'" % guardian['sha256']) in tool
            and ('BUNDLE_BYTES = %d' % guardian['bytes']) in tool, 'security bundle drift')
-    kernel = check_king(catalog['system-kernel'])
+    kernel = check_kernel(catalog['system-kernel'])
     for case, (_, outcome) in CASES.items():
         verify(simulate(case)['outcome'] == outcome, 'unexpected simulation result')
     return count, kernel, len(CASES)

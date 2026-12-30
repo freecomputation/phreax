@@ -1,0 +1,41 @@
+{
+  "revision": "ec18e783984c5225c4e86c6be6763bfbba7fc3b52570764592331d46b2512b29",
+  "control": "GNU Linux-libre",
+  "reference": "6.8.0-155.155trisquel39",
+  "release": "6.8.0-155-generic",
+  "inputs": [
+    {
+      "file": "control/ecne.json",
+      "sha256": "2f4cec7c57dc485c5c2116eae4ce042cc71dc11a6feed195c3f3f6c114fb6da9"
+    },
+    {
+      "file": "control/linux-libre.json",
+      "sha256": "f096893d26c732bfee851ec0451c8af1c1d327a0cd052c96aa27a575e882129a"
+    },
+    {
+      "file": "control/build.lock",
+      "sha256": "b160b5f720bb4a47d8f5bc734c9aabb84a2ce43a19597e888a158c7d9660299b"
+    },
+    {
+      "file": "builder/control.sh",
+      "sha256": "d52d0090dd811f7ac2e468bd47ebddc332a835984e668c222f1415e64a636513"
+    },
+    {
+      "file": "builder/build-kernel.sh",
+      "sha256": "b2ed8b0e1f2a938eb9508886621729c38bc39d749c5c9c2f8699babed593e0d4"
+    }
+  ],
+  "source_inputs": [
+    {
+      "name": "linux_6.8.0-155.155trisquel39.dsc",
+      "bytes": 8334,
+      "sha256": "ccb5dbbc33e4f67d871351eeba87c35418c865dbb0b905fd310385794913ff5a"
+    },
+    {
+      "name": "linux_6.8.0-155.155trisquel39.tar.xz",
+      "bytes": 147267864,
+      "sha256": "40c57170ef9d2bbe500da2e02c002292560f6ad24be68d600d5a66d15a333186"
+    }
+  ],
+  "first_version": "0.1"
+}

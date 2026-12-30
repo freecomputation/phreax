@@ -7,31 +7,44 @@ branch does not change a running Trinity machine.
 
 | Block | Location | Job |
 | --- | --- | --- |
-| `system-kernel` | [King](https://github.com/freecomputation/system-kernel) | Study the Linux-libre source control and compare against the Ecne recovery build. |
-| `workstation-installer` | [Pilgrim](https://github.com/freecomputation/workstation-installer) | Prepare and verify the desktop in place. |
-| `security-guardian` | [Noqed](https://github.com/freecomputation/security-guardian) | Own security findings and independent protection. |
-| `system-coordinator` | [Queen](https://github.com/freecomputation/system-coordinator) | Coordinate optional work and record changes. |
-| `event-matrix` | [Matrix](../gilead_core/trinity_matrix.py) | Track observations, boot boundaries and expiry. |
-| `decision-engine` | [Mind](../gilead_core/mind.py) | Explain decisions and wait for stable evidence. |
-| `self-repair` | [Raphael](../gilead_core/self_repair.py) | Repair an eligible private observation history once, without a user prompt. |
-| `system-console` | [Gilead](gilead.md) | Inspect the workstation and compare simulated changes. |
-| `security-patcher` | [Ecne package inspection](../gilead_core/patches.py) | Find security updates and hand off to the existing distribution updater. |
-| `release-monitor` | [Release metadata](../gilead_core/release_monitor.py) | Observe the official release channel. |
+| `system-kernel` | [source](https://github.com/freecomputation/system-kernel) | Study the Linux-libre source control and compare against the Ecne recovery build. |
+| `workstation-installer` | [source](https://github.com/freecomputation/workstation-installer) | Prepare and verify the desktop in place. |
+| `security-guardian` | [source](https://github.com/freecomputation/security-guardian) | Own security findings and independent protection. |
+| `system-coordinator` | [source](https://github.com/freecomputation/system-coordinator) | Coordinate optional work and record changes. |
+| `event-matrix` | [observations](../console_core/event_matrix.py) | Track observations, boot boundaries and expiry. |
+| `decision-engine` | [rules](../console_core/decision_engine.py) | Explain decisions and wait for stable evidence. |
+| `self-repair` | [recovery logic](../console_core/self_repair.py) | Repair an eligible private observation history once, without a user prompt. |
+| `system-console` | [operator guide](system-console.md) | Inspect the workstation and compare simulated changes. |
+| `security-patcher` | [Ecne package inspection](../console_core/security_patcher.py) | Find security updates and hand off to the existing distribution updater. |
+| `release-monitor` | [Release metadata](../console_core/release_monitor.py) | Observe the official release channel. |
+| `grub-boot` | [simulation](../console_core/rehearsal.py) | Model the boot menu and known default. |
+| `kernel-trial` | [study](kernel.md) | Rehearse a single candidate boot. |
+| `desktop-session` | [MATE](desktop.md) | Run the desktop and optional user tools. |
+| `desktop-hub` | [workspace planner](../desktop/workspace_planner.py) | Find an application or compose several tasks in MATE. |
+| `desktop-terminal` | [source](https://github.com/freecomputation/desktop-terminal) | Offer on-demand Bash sessions and a rehearsal panel. |
+| `fault-tester` | [offline tests](../console_core/fault_tester.py) | Check each loss of evidence and explain current holds. |
+| `workstation-preview` | [technical preview](../workstation-preview) | Show the steps from a source checkout. |
+| `recovery-manager` | [simulation](../console_core/rehearsal.py) | Model recovery from a guest checkpoint. |
+| `image-builder` | [build guide](forge.md) | Prepare isolated control jobs with [image-builder](../image-builder). |
+| `guest-launcher` | [guest workers](guest-launcher.md) | Supervise isolated workers. |
+| `evidence-verifier` | [assembly code](../master-controller) | Compare the source and package records. |
 | `master-controller` | [Maintainer command](../master-controller) | Check assembly inputs and rehearse a staged rollout. |
 
 The names in the console describe responsibilities. Several blocks share
 one small Python process. Wires carry typed evidence within that process.
-No separate background service per block is needed. Existing deployment
-paths, package names, kit verification and service units retain compatibility.
+No separate background service per block is needed. The development kit uses matching
+commands, service names and file locations. Rebuild the kit as a unit.
+Previous deployments retain their own binaries and state. Never rename
+active services, copy enrollment records or replace keys to force a match.
 
 ## Reproduce the inputs
 
-The [catalog](../gilead_core/catalog.json) lists the independent source
-revisions and the exact Noqed bundle. The guardian's newer checkout name
-does not change its pinned 0.5.0 bundle. The [workstation manifest](../workstation.lock)
+The [catalog](../console_core/catalog.json) lists the independent source
+revisions and the exact security-guardian bundle. The installed program and service use the
+same name. An earlier installation needs a separate migration review. The [workstation manifest](../workstation.lock)
 contains explicit source paths, installation locations, modes and SHA-256
-values. The coordinator sources are copied without modifications at the
-recorded commit under the same project license. Keep the upstream code,
+values. The coordinator and desktop-terminal inputs are copied unchanged
+from their recorded commits under the same project license. Keep the upstream code,
 tests and license together when refreshing it.
 
 ```sh
@@ -40,17 +53,17 @@ tests and license together when refreshing it.
 make check
 ```
 
-The second command also compares the installer's copy of every console
-and coordinator input. It expects a sibling checkout of the matching
+The second command checks the installer's manifest, console, coordinator,
+desktop-hub and desktop-terminal files. It expects a sibling checkout of the matching
 installer. A byte mismatch stops the check. Use the matching installer
 to assemble the workstation. `make package` in Trinity still builds the
 independent diagnostic profile. Neither build installs anything.
 
-The [kernel lock](../kernel/king.lock) carries the Ecne recipe and input
+The [kernel lock](../kernel/system-kernel.lock) carries the Ecne recipe and input
 hashes from the independent kernel study. The two scripts under kernel/
 are compatibility copies for existing isolated K0 jobs. A change to their
 contents requires matching evidence from the kernel project. Preserve
-existing job images and recovery entries. Trinity ships no King v0.1 binary.
+existing job images and recovery entries. Trinity ships no system-kernel v0.1 binary.
 
 ## Supervised updates, in rehearsal
 

@@ -1,7 +1,7 @@
 # Local preparation jobs
 
 The primary development path is now an in-place transition from an installed
-Trisquel system. These independent, optional Scribe jobs prepare a comparison
+Trisquel system. These independent, optional image-builder jobs prepare a comparison
 desktop and the unchanged K0 kernel. Neither job installs anything on your
 computer or converts it to Trinity. You can close chat and use an ordinary
 terminal. No model, API key, service or scheduler is involved.
@@ -9,13 +9,14 @@ terminal. No model, API key, service or scheduler is involved.
 From this checkout on the build laptop, run
 
 ```sh
-./trinity-build status
-./trinity-build run
+./image-builder status
+./image-builder run
 ```
 
 Use `run live` for the Ecne desktop alone or `run kernel` for K0 alone.
-The directory for K0 is named `king` for historical reasons. Its first build
-is the control, without King patches. A running job is followed. A completed
+The K0 job uses `build/lab/vm/kernel.img`. Keep any older private images
+and job records intact. Resume them only with their matching source revision.
+A fresh build starts from the unchanged control. A running job is followed. A completed
 job is skipped. New jobs run one at a time. Keep the terminal open while
 building. You can check status separately. Progress marks count log lines
 or package events, so they do not predict time remaining.
@@ -34,9 +35,9 @@ Allow for growth and other workloads. VM allocations are 1536 and 1792 MiB.
 
 ```sh
 make package
-./trinity-build fetch
-./trinity-build verify
-./trinity-build run
+./image-builder fetch
+./image-builder verify
+./image-builder run
 ```
 
 Only `fetch` needs the network. See [the input record](inputs.md) before

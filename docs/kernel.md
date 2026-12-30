@@ -1,14 +1,14 @@
-# system-kernel · King
+# system-kernel · GNU Linux-libre study and recovery
 
 [The independent kernel project](https://github.com/freecomputation/system-kernel)
 owns source research and experiments. GNU Linux-libre is the source control.
 The first deliberate source or effective configuration divergence starts
-**King v0.1**. Record the exact parent release and digest independently of
-the King version. A rebuild timestamp or repository name does not establish
+**system-kernel v0.1**. Record the exact parent release and digest independently of
+the system-kernel version. A rebuild timestamp or repository name does not establish
 a divergence.
 
 Trisquel's packaged Linux-libre is the Ecne compatibility and recovery
-reference. Its [pinned inputs](../kernel/king.lock) are checked with
+reference. Its [pinned inputs](../kernel/system-kernel.lock) are checked with
 `./master-controller check`. The existing K0 job and its historical file
 names remain compatible. Never replace a running job's inputs.
 
@@ -25,7 +25,7 @@ Substantial kernel customization is a project goal. This is an engineering plan.
 
 Start with the supported distribution configuration. Keep a minimal reviewed configuration delta per feature. Run olddefconfig in an isolated output tree and inspect the resulting diff, including dependencies and newly introduced symbols. Do not trim a general-purpose kernel solely from currently loaded drivers. Retain a generic recovery option and avoid CPU instructions unsupported by the X200.
 
-Preserve early boot storage, encrypted root and resume paths, loopback and live media support, graphics, Wi-Fi, Ethernet, USB input and storage, audio, thermal management, power states and accessibility. Validate AppArmor, seccomp, namespaces, nftables, audit and Noqed dependencies. Do not treat a configuration symbol as proof of runtime enforcement.
+Preserve early boot storage, encrypted root and resume paths, loopback and live media support, graphics, Wi-Fi, Ethernet, USB input and storage, audio, thermal management, power states and accessibility. Validate AppArmor, seccomp, namespaces, nftables, audit and security-guardian dependencies. Do not treat a configuration symbol as proof of runtime enforcement.
 
 Sol handles distribution packaging, ABI or dependency conflicts and nontrivial build failures. Use distinct package names and version identifiers so candidate modules never replace the fallback. Verify package transactions, initramfs contents, module loading and removal in a disposable guest. Follow the escalation guide for decisions affecting security or boot design.
 

@@ -48,7 +48,7 @@ class Profile(unittest.TestCase):
         b = build.build(self.work / 'second')
         self.assertEqual(a.read_bytes(), b.read_bytes())
 
-    def test_offline_noqed(self):
+    def test_offline_guardian(self):
         path = self.work / 'bundle'
         check = app['bundle_row']
         self.assertEqual(check(path)[0], 'UNKNOWN')
@@ -66,7 +66,7 @@ class Profile(unittest.TestCase):
             link.symlink_to(path)
             self.assertEqual(check(link)[0], 'CHECK')
 
-    def test_noqed_command_does_not_execute_or_echo_inputs(self):
+    def test_guardian_command_does_not_execute_or_echo_inputs(self):
         path = self.work / 'private-name'
         path.write_bytes(b'#!/bin/sh\\necho secret\\n')
         path.chmod(0o755)
@@ -75,7 +75,7 @@ class Profile(unittest.TestCase):
                 path.unlink()
             if kind == 'fifo':
                 os.mkfifo(path)
-            result = subprocess.run([build.ROOT / 'trinityctl', 'verify-noqed', path],
+            result = subprocess.run([build.ROOT / 'trinityctl', 'verify-security-guardian', path],
                                     capture_output=True, text=True, timeout=5)
             self.assertEqual(result.returncode, 1)
             self.assertTrue(result.stdout.startswith(state))

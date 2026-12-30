@@ -1,0 +1,67 @@
+#!/bin/busybox sh
+# PID 1 of image-builder's disposable initramfs. Never install in the target root.
+set -eu
+test "$$" = 1
+export PATH=/bin:/usr/bin:/usr/sbin:/sbin
+/bin/busybox --install -s /bin
+mount -t devtmpfs devtmpfs /dev
+exec </dev/console >/dev/console 2>&1
+shutdown() {
+    trap - EXIT
+    sync
+    echo "Trinity guest exit $1"
+    poweroff -f
+    sleep 5
+}
+trap 'shutdown $?' EXIT
+mount -t proc proc /proc
+mount -t sysfs sys /sys
+grep -Eq '(^| )trinity\.builder=1( |$)' /proc/cmdline
+test "$(cat /sys/block/vda/serial)" = trinity-workspace
+test "$(cat /sys/block/vdb/serial)" = trinity-squash
+test "$(cat /sys/block/vdc/serial)" = trinity-medium
+test "$(cat /sys/block/vdd/serial)" = trinity-scratch
+test "$(cat /sys/block/vdb/ro)" = 1
+test "$(cat /sys/block/vdc/ro)" = 1
+mkdir -p /dev/pts /dev/shm /base /seed /work
+mount -t devpts devpts /dev/pts
+mount -t tmpfs tmpfs /dev/shm
+mount -t ext4 -o ro,noload /dev/vdc /seed
+mount -t squashfs -o ro /dev/vdb /base
+mount -t ext4 /dev/vda /work
+mkswap /dev/vdd >/dev/null
+swapon /dev/vdd
+mount --bind /dev /base/dev
+mount --bind /seed /base/media
+mount --bind /work /base/mnt
+export LC_ALL=C TERM=dumb DEBIAN_FRONTEND=noninteractive
+dir=/work/target
+if ! test -d "$dir"; then
+    echo 'Extracting the signed control'
+    tmp=$(mktemp -d /work/extract.XXXXXX)
+    chroot /base /media/unsquashfs -no-progress -processors 2 -d "/mnt/${tmp##*/}/root" /dev/vdb
+    mv "$tmp/root" "$dir"
+    rmdir "$tmp"
+    sync
+fi
+grep -q '^ID=trisquel' "$dir/etc/os-release"
+mkdir -p /work/artifacts
+mount --bind /dev "$dir/dev"
+mount --bind /dev/pts "$dir/dev/pts"
+mount --bind /dev/shm "$dir/dev/shm"
+mount --bind /sys "$dir/sys"
+mount --bind /proc "$dir/proc"
+mount --bind /seed "$dir/mnt"
+mount --bind /work/artifacts "$dir/media"
+mount -t tmpfs tmpfs "$dir/run"
+mount -t tmpfs tmpfs "$dir/tmp"
+mkdir -p "$dir/run/lock"
+echo 'Starting Trinity build task'
+chroot "$dir" /bin/bash -euo pipefail /mnt/task.sh
+for p in run tmp media mnt proc sys dev/pts dev/shm dev; do
+    umount "$dir/$p"
+done
+sync
+umount /base/mnt
+umount /work
+echo 'Trinity guest complete'

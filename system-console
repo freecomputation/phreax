@@ -1,5 +1,5 @@
 #!/usr/bin/python3 -I
-"""Gilead, the system console for Trinity GNU/Linux."""
+"""system-console, the system console for Trinity GNU/Linux."""
 
 import argparse
 import json
@@ -7,11 +7,11 @@ from pathlib import Path
 import sys
 
 HERE = Path(__file__).resolve().parent
-CORE = HERE.parent / 'lib/trinity/gilead' if HERE.name == 'bin' else HERE / 'gilead_core'
+CORE = HERE.parent / 'lib/trinity/system-console' if HERE.name == 'bin' else HERE / 'console_core'
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(CORE))
 
-from mind import MESSAGES
+from decision_engine import MESSAGES
 from rehearsal import CASES, simulate
 from wires import WIRES, injection
 
@@ -24,7 +24,7 @@ def show_trace(result, as_json):
     if as_json:
         emit(result)
         return
-    print('GILEAD   REHEARSAL ONLY   ' + CASES[result['case']][0])
+    print('system-console   REHEARSAL ONLY   ' + CASES[result['case']][0])
     for step in result['steps']:
         print('%03d  %-21s %-8s %s' % (step['index'] + 1, step['block'],
                                         step['kind'], step['operation']))
@@ -38,7 +38,7 @@ def show_trace(result, as_json):
 
 def exercise(args, parser):
     if args.case == 'all':
-        if args.wire or args.at or args.value or args.duration:
+        if any(v is not None for v in (args.wire, args.at, args.value, args.duration)):
             parser.error('select a single case before editing its wires')
         cases = []
         for name, (title, expected) in CASES.items():
@@ -54,11 +54,11 @@ def exercise(args, parser):
         return 0 if all(case['matches'] for case in cases) else 1
     base = simulate(args.case)
     edit = None
-    if args.wire is not None or args.at is not None or args.value or args.duration is not None:
+    if args.wire is not None or args.at is not None or args.value is not None or args.duration is not None:
         if not args.wire or not args.at or not 1 <= args.at <= len(base['steps']):
             parser.error('provide --wire NAME and --at INSTRUCTION within this case')
         try:
-            edit = injection(args.wire, args.at - 1, args.value or 'disconnected', args.duration)
+            edit = injection(args.wire, args.at - 1, 'disconnected' if args.value is None else args.value, args.duration)
         except ValueError:
             parser.error('incompatible wire value or duration')
     result = simulate(args.case, edit) if edit else base
@@ -67,7 +67,7 @@ def exercise(args, parser):
 
 
 def packages(args):
-    from patches import open_manager, report_lines, scan
+    from security_patcher import open_manager, report_lines, scan
     before = scan()
     if not args.open:
         if args.json:
@@ -97,16 +97,42 @@ def main():
     lab.add_argument('--at', type=int, help='one-based instruction number')
     lab.add_argument('--value', help='disconnected, stale or a value accepted by that wire')
     lab.add_argument('--duration', type=int, help='how many instructions the change lasts')
-    patch = sub.add_parser('patches', help='review Ecne security candidates')
+    patch = sub.add_parser('security-patcher', help='review Ecne security candidates')
     patch.add_argument('--open', action='store_true', help='open the graphical distribution updater')
     status = sub.add_parser('status', help='inspect current system observations')
     releases = sub.add_parser('release-monitor', help='explicit online check of public release metadata')
-    for command in (lab, patch, status, releases):
+    why = sub.add_parser('explain', help='explain optional work using one read-only sample')
+    faults = sub.add_parser('fault-test', help='rehearse loss and expiry of each wire at every step')
+    faults.add_argument('case', choices=list(CASES) + ['all'], nargs='?', default='all')
+    for command in (lab, patch, status, releases, why, faults):
         command.add_argument('--json', action='store_true')
     args = parser.parse_args()
+    if args.command == 'explain':
+        from fault_tester import explain, explanation_lines
+        from observations import observe
+        report = explain(observe())
+        if args.json:
+            emit(report)
+        else:
+            print('\n'.join(explanation_lines(report)))
+        return 0
+    if args.command == 'fault-test':
+        from fault_tester import exercise_faults
+        try:
+            report = exercise_faults(args.case)
+        except ValueError as error:
+            print('Fault test failed    ' + str(error), file=sys.stderr)
+            return 1
+        if args.json:
+            emit(report)
+        else:
+            for row in report['cases']:
+                print('PASS   %-24s %5d checks' % (row['case'], row['tests']))
+            print('%d simulated faults. No systems changed.' % report['tests'])
+        return 0
     if args.command == 'simulate':
         return exercise(args, parser)
-    if args.command == 'patches':
+    if args.command == 'security-patcher':
         if args.open and args.json:
             parser.error('the graphical updater requires an interactive invocation')
         if args.open and not (sys.stdin.isatty() and sys.stdout.isatty()):
@@ -147,5 +173,5 @@ if __name__ == '__main__':
     except KeyboardInterrupt:
         sys.exit(130)
     except (OSError, ValueError, ImportError):
-        print('Gilead could not access the requested local component.', file=sys.stderr)
+        print('system-console could not access the requested local component.', file=sys.stderr)
         sys.exit(2)

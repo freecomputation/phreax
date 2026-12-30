@@ -21,9 +21,9 @@ Add `make stage` after the package checks. Produce `build/stage/root/` and `buil
 
 Done when the negative fixtures pass, a repeated build is identical on the same toolchain and a fresh clone can reproduce the instructions.
 
-## P2 · Noqed integration
+## P2 · security-guardian integration
 
-Follow [the integration contract](noqed.md). Test missing, matching and mismatched bundles offline. Stage enrollment instructions in a separate reviewed change. Extend the payload allowlist deliberately if adding files. Require zero pre-enrolled identities and no use of a logged-in builder as the target user.
+Follow [the integration contract](security-guardian.md). Test missing, matching and mismatched bundles offline. Stage enrollment instructions in a separate reviewed change. Extend the payload allowlist deliberately if adding files. Require zero pre-enrolled identities and no use of a logged-in builder as the target user.
 
 ## P3 · Clean Trisquel build
 
@@ -36,7 +36,7 @@ Follow [the integration contract](noqed.md). Test missing, matching and mismatch
 ## P4 · Defense and usability
 
 - Offer fresh disk encryption at install and review swap, resume and lost-device recovery. Never clone an encrypted container across machines.
-- Exercise Noqed and distribution kernel settings together. Test restart and recovery after a conflicting policy. Never silence a warning simply to reduce its count.
+- Exercise security-guardian and distribution kernel settings together. Test restart and recovery after a conflicting policy. Never silence a warning simply to reduce its count.
 - Preserve browser sandboxing. Prototype AppArmor policy in a guest, test normal workflows, assess denials and document rollback before enforcement. Never force all profiles into enforce mode.
 - Keep networking usable. Test the optional inbound filter, name resolution, service discovery, VPN and file sharing. Document the effect of the chosen profile on each. Keep USB enrollment per machine and preserve keyboard recovery.
 - Run [the X200 matrix](x200.md) after guest tests. Record cold boot, suspend, idle memory, CPU, disk activity, battery and responsiveness against a comparable upstream installation. Do not claim performance gains without measurements.

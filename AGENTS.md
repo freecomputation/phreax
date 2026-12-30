@@ -23,18 +23,18 @@ Read [the escalation guide](docs/escalation.md) before choosing work. Its pause 
 
 ## Who can verify what
 
-- **X200 session** owns actual hardware observations, usability and resource measurements. Use [the field guide](docs/x200.md). Run the staged build locally. Preserve existing Noqed, AppArmor, boot settings and the operator's data. Share only sanitized findings.
+- **X200 session** owns actual hardware observations, usability and resource measurements. Use [the field guide](docs/x200.md). Run the staged build locally. Preserve existing security-guardian, AppArmor, boot settings and the operator's data. Share only sanitized findings.
 - **Remote session** owns independent code review, clean builds, packaging and isolated guest tests when available. Never report a remote check as X200 evidence.
 - **Both sessions** may implement the next milestone if it is unclaimed. A verified commit and its test results are the common reference. If two branches overlap, compare approaches with the same tests and coordinate before integrating.
 - **Maintainer** controls releases, signing keys, repository access, deployment and acceptance of changes to machine-specific trust records.
 
 ## Project invariants
 
-- Use Trinity GNU/Linux for the distribution and `trinityctl` for its command. Use Noqed for the independent defensive software and `noqed` for its command. Keep the upstream source separate.
+- Use Trinity GNU/Linux for the distribution and `trinityctl` for its command. Use the lowercase component and command names in [the assembly guide](docs/integration.md), including `security-guardian`. Keep the upstream source separate.
 - Target an independent distribution of the GNU operating system, derived from Trisquel with GNU Linux-libre. The reference machine is a Libreboot ThinkPad X200. Retain ordinary browsing, printing, networking, media, removable devices and suspend. Measure performance on old hardware.
 - Preserve user control. Provide auditable settings, explicit opt-ins for disruptive changes, recovery steps, accessible terminal output, no mandatory telemetry, and no runtime dependency on AI or its credentials.
 - Prefer simple Python 3 standard library and distribution tools. Distinguish missing evidence from failure. Keep diagnostic output bounded and free of raw application content, shell history and identifiers.
-- Keep build and installation separate. Never copy a live filesystem into an image. Do not ship enrolled Noqed state, personal files, unique keys or credentials. Never weaken signature checks, sandboxing, firewall rules or baseline verification to make a test pass.
+- Keep build and installation separate. Never copy a live filesystem into an image. Do not ship enrolled security-guardian state, personal files, unique keys or credentials. Never weaken signature checks, sandboxing, firewall rules or baseline verification to make a test pass.
 - Keep project work inside the checkout and disposable build environments. Avoid persistent root sessions. No implicit changes to the daily-use host, service restarts, disk writes outside staging, automatic rebaselining or firmware flashes. A request to build does not authorize deployment.
 
 ## End each session

@@ -2,15 +2,19 @@
 check:
 	python3 -B tests.py -v
 	python3 -B test_first_login.py -v
-	python3 -B test_gilead.py -v
-	python3 -B test_patches.py -v
+	python3 -B test_system_console.py -v
+	python3 -B test_workspace_planner.py -v
+	./desktop-hub --help
+	./desktop-terminal --help
+	python3 -B test_security_patcher.py -v
 	python3 -B test_release_monitor.py -v
+	python3 -B test_assembly.py -v
 	./master-controller check
 	python3 -B test_stage.py -v
-	python3 -B test_castling.py -v
-	python3 -B test_scribe.py -v
+	python3 -B test_guest_launcher.py -v
+	python3 -B test_image_builder.py -v
 	python3 -B test_forge.py -v
-	python3 -B test_pilgrim.py -v
+	python3 -B test_workstation_preview.py -v
 package: check
 	python3 -B build.py
 
@@ -24,4 +28,4 @@ console:
 	./system-console
 
 benchmark:
-	python3 -I tools/benchmark-gilead.py
+	python3 -I tools/benchmark-system-console.py

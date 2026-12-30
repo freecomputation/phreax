@@ -8,8 +8,8 @@ import stat
 import subprocess
 import sys
 
-PIN = '1ef3f44c95287537959861605bb93fd1591f8f01a7f617c48da418efb776ae6e'
-BUNDLE_BYTES = 319705
+PIN = '99cf3827da424e333154429d428c395e5dc62f7cd36f82975fe9536b6848da81'
+BUNDLE_BYTES = 322629
 KEYS = {
     'APT::Authentication::TrustCDROM': False,
     'APT::Get::AllowUnauthenticated': False,
@@ -85,30 +85,30 @@ def bundle_row(binary):
     try:
         info = binary.lstat()
         if not stat.S_ISREG(info.st_mode):
-            return 'CHECK', 'Noqed bundle must be a regular file'
+            return 'CHECK', 'security-guardian bundle must be a regular file'
         if info.st_size != BUNDLE_BYTES:
-            return 'CHECK', 'Noqed bundle differs from reference 0.5.0'
+            return 'CHECK', 'security-guardian bundle differs from reference 0.5.0'
         fd = os.open(binary, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
         with os.fdopen(fd, 'rb') as source:
             opened = os.fstat(fd)
             if not os.path.samestat(info, opened) or not stat.S_ISREG(opened.st_mode):
-                return 'CHECK', 'Noqed bundle changed during inspection'
+                return 'CHECK', 'security-guardian bundle changed during inspection'
             digest = hashlib.sha256(source.read(info.st_size + 1)).hexdigest()
     except OSError:
-        return 'UNKNOWN', 'Noqed bundle unavailable'
+        return 'UNKNOWN', 'security-guardian bundle unavailable'
     if digest != PIN:
-        return 'CHECK', 'Noqed bundle differs from reference 0.5.0'
-    return 'OK', 'Noqed matches reference build 0.5.0'
+        return 'CHECK', 'security-guardian bundle differs from reference 0.5.0'
+    return 'OK', 'security-guardian matches reference build 0.5.0'
 
 
-PILGRIM_BIN = Path('/usr/bin/pilgrim')
-NOQED_BIN = Path('/usr/local/lib/noqed/noqed')
-NOQED_UNITS = ('noqed.service', 'noqed-home.service',
-               'noqed-packages.timer', 'noqed-privilege.timer')
-MAINTENANCE = ('noqed-packages.service', 'noqed-privilege.service')
+INSTALLER_BIN = Path('/usr/bin/workstation-installer')
+GUARDIAN_BIN = Path('/usr/local/lib/security-guardian/security-guardian')
+GUARDIAN_UNITS = ('security-guardian.service', 'security-guardian-home.service',
+               'security-guardian-packages.timer', 'security-guardian-privilege.timer')
+MAINTENANCE = ('security-guardian-packages.service', 'security-guardian-privilege.service')
 
 
-def pilgrim_copy(reference, installed=PILGRIM_BIN):
+def installer_copy(reference, installed=INSTALLER_BIN):
     """Compare separate regular files without executing the supplied path."""
     def reader(path):
         return os.fdopen(os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK), 'rb')
@@ -116,25 +116,25 @@ def pilgrim_copy(reference, installed=PILGRIM_BIN):
     try:
         a, b = reference.lstat(), installed.lstat()
         if not stat.S_ISREG(a.st_mode) or not stat.S_ISREG(b.st_mode) or os.path.samestat(a, b):
-            return 'CHECK', 'Use separate regular copies of Pilgrim'
+            return 'CHECK', 'Use separate regular copies of workstation-installer'
         if a.st_size != b.st_size or not 0 < a.st_size <= 32 * 1024 * 1024:
-            return 'CHECK', 'Pilgrim file sizes differ or fall outside the trial limit'
+            return 'CHECK', 'workstation-installer file sizes differ or fall outside the trial limit'
         with reader(reference) as src, reader(installed) as dst:
             if not (os.path.samestat(a, os.fstat(src.fileno())) and
                     os.path.samestat(b, os.fstat(dst.fileno()))):
-                return 'CHECK', 'Pilgrim changed during inspection'
+                return 'CHECK', 'workstation-installer changed during inspection'
             remaining = a.st_size
             while remaining:
                 size = min(remaining, 65536)
                 block = src.read(size)
                 if len(block) != size or block != dst.read(size):
-                    return 'CHECK', 'Pilgrim files differ'
+                    return 'CHECK', 'workstation-installer files differ'
                 remaining -= size
             if src.read(1) or dst.read(1):
-                return 'CHECK', 'Pilgrim changed during inspection'
+                return 'CHECK', 'workstation-installer changed during inspection'
     except OSError:
-        return 'UNKNOWN', 'Could not read both Pilgrim copies'
-    return 'OK', 'Installed Pilgrim matches the retained copy'
+        return 'UNKNOWN', 'Could not read both workstation-installer copies'
+    return 'OK', 'Installed workstation-installer matches the retained copy'
 
 
 def desktop_verification():
@@ -147,16 +147,16 @@ def desktop_verification():
         return 'UNKNOWN', 'Run inside the local MATE desktop'
     env.update(PATH='/usr/bin:/bin', LC_ALL='C')
     try:
-        result = subprocess.run([str(PILGRIM_BIN), 'verify', '--plain'], env=env, timeout=60,
+        result = subprocess.run([str(INSTALLER_BIN), 'verify', '--plain'], env=env, timeout=60,
                                 stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
                                 stderr=subprocess.DEVNULL)
     except (OSError, subprocess.SubprocessError):
-        return 'UNKNOWN', 'Pilgrim verification unavailable or timed out'
+        return 'UNKNOWN', 'workstation-installer verification unavailable or timed out'
     if result.returncode == 0:
-        return 'OK', 'Pilgrim verified the workstation, themes and five live settings'
+        return 'OK', 'workstation-installer verified the workstation, themes and five live settings'
     if result.returncode == 1:
-        return 'CHECK', 'Review pilgrim verify in a private terminal'
-    return 'UNKNOWN', 'Pilgrim verification did not complete normally'
+        return 'CHECK', 'Review workstation-installer verify in a private terminal'
+    return 'UNKNOWN', 'workstation-installer verification did not complete normally'
 
 
 def maintenance_result(fields):
@@ -194,7 +194,7 @@ def login_unit(name, query=run):
                   'ExecMainStartTimestampMonotonic', 'ExecMainExitTimestampMonotonic']
     else:
         props.append('UnitFileState')
-        if name == 'noqed.service':
+        if name == 'security-guardian.service':
             props.append('StatusText')
     raw = query(['/usr/bin/systemctl', '--system', '--no-pager', '--no-ask-password',
                  'show', '--all', '--property=' + ','.join(props), name])
@@ -210,7 +210,7 @@ def login_unit(name, query=run):
     if fields.get('Id') != name or not fields.get('LoadState'):
         return missing
     if fields['LoadState'] != 'loaded':
-        if name == 'noqed-home.service' and fields['LoadState'] == 'not-found':
+        if name == 'security-guardian-home.service' and fields['LoadState'] == 'not-found':
             return 'UNKNOWN', name + ' optional desktop monitor absent'
         return 'CHECK', name + ' not loaded'
     if name in MAINTENANCE:
@@ -220,7 +220,7 @@ def login_unit(name, query=run):
         return missing
     if fields['ActiveState'] != 'active' or fields['UnitFileState'] != 'enabled':
         return 'CHECK', name + ' expected active and enabled'
-    if name == 'noqed.service':
+    if name == 'security-guardian.service':
         label = fields.get('StatusText', '')
         if label.startswith('Degraded'):
             return 'CHECK', name + ' reports degraded monitoring'
@@ -233,21 +233,21 @@ def first_login_rows(reference):
     if os.getuid() == 0 or os.geteuid() != os.getuid():
         yield 'CHECK', 'Run from the ordinary desktop account'
         return
-    match = pilgrim_copy(reference)
+    match = installer_copy(reference)
     yield match
     if match[0] == 'OK':
         yield desktop_verification()
     else:
-        yield 'UNKNOWN', 'Skipped Pilgrim verification until the copies match'
-    yield bundle_row(NOQED_BIN)
-    for name in NOQED_UNITS + MAINTENANCE:
+        yield 'UNKNOWN', 'Skipped workstation-installer verification until the copies match'
+    yield bundle_row(GUARDIAN_BIN)
+    for name in GUARDIAN_UNITS + MAINTENANCE:
         yield login_unit(name)
 
 
 def rows():
     yield from apt_rows()
-    yield bundle_row(NOQED_BIN)
-    for unit in NOQED_UNITS:
+    yield bundle_row(GUARDIAN_BIN)
+    for unit in GUARDIAN_UNITS:
         value = run(['/usr/bin/systemctl', 'show', '-p', 'ActiveState', '--value', unit])
         yield ('UNKNOWN' if value is None else 'OK' if value == 'active' else 'CHECK'), unit + ' active'
     for issue in ('mds', 'spec_store_bypass'):
@@ -260,44 +260,44 @@ def rows():
     yield from browser_rows()
 
 
-PILGRIM = {
+PREVIEW = {
     'plan': 'inspect an existing Trisquel installation without changing it',
-    'preview': 'rehearse the Pilgrim display with no changes',
+    'preview': 'show the workstation steps without making changes',
 }
 
 
 def journey():
     if os.geteuid() == 0 or os.getuid() != os.geteuid():
-        print('Run Pilgrim from your ordinary desktop account.', file=sys.stderr)
+        print('Run workstation-preview from your ordinary desktop account.', file=sys.stderr)
         return 1
     root = Path(__file__).resolve().parent
     if root == Path('/usr/bin'):
         root = Path('/usr/lib/trinity')
-    if not (root / 'pilgrimlib' / 'cli.py').is_file():
-        print('Pilgrim needs the full Trinity source or workstation package.', file=sys.stderr)
+    if not (root / 'workstation_preview' / 'cli.py').is_file():
+        print('This preview needs the full Trinity source checkout.', file=sys.stderr)
         return 1
     sys.dont_write_bytecode = True
     sys.path.insert(0, str(root))
-    from pilgrimlib.cli import main as pilot
+    from workstation_preview.cli import main as pilot
     return pilot(sys.argv[1:])
 
 
 def main():
-    if len(sys.argv) > 1 and sys.argv[1] in PILGRIM:
+    if len(sys.argv) > 1 and sys.argv[1] in PREVIEW:
         return journey()
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest='command', required=True)
-    for cmd, help_text in PILGRIM.items():
+    for cmd, help_text in PREVIEW.items():
         commands.add_parser(cmd, help=help_text)
-    commands.add_parser('check', help='check local settings and installed Noqed')
+    commands.add_parser('check', help='check local settings and installed security-guardian')
     commands.add_parser('browser', help='inspect visible Abrowser processes')
-    bundle = commands.add_parser('verify-noqed', help='verify an offline Noqed 0.5.0 bundle')
+    bundle = commands.add_parser('verify-security-guardian', help='verify an offline security-guardian 0.5.0 bundle')
     bundle.add_argument('file', type=Path)
-    login = commands.add_parser('first-login', help='optional Pilgrim and Noqed diagnostics after MATE login')
-    login.add_argument('reference', type=Path, help='separately retained, reviewed Pilgrim executable')
+    login = commands.add_parser('first-login', help='optional workstation-installer and security-guardian diagnostics after MATE login')
+    login.add_argument('reference', type=Path, help='separately retained, reviewed workstation-installer executable')
     args = parser.parse_args()
     cmd = args.command
-    if cmd == 'verify-noqed':
+    if cmd == 'verify-security-guardian':
         state, detail = bundle_row(args.file)
         print('%-8s %s' % (state, detail))
         return int(state != 'OK')

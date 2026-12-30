@@ -17,7 +17,7 @@ Depends: apt, python3 (>= 3.8)
 Section: admin
 Priority: optional
 Description: Trinity GNU/Linux package authentication defaults and local diagnostics
- Development profile for a clean Trisquel build. Noqed is independently managed.
+ Development profile for a clean Trisquel build. security-guardian is independently managed.
 """
 
 
