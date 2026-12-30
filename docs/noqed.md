@@ -7,6 +7,7 @@
 | Upstream version | 0.5.0 |
 | GitHub revision | [7b7f5dde3c927615da89e7c332482abfe50fac18112c17916127be006ed8979e](https://github.com/freecomputation/noqed/commit/7b7f5dde3c927615da89e7c332482abfe50fac18112c17916127be006ed8979e) |
 | Expected bundle SHA-256 | `1ef3f44c95287537959861605bb93fd1591f8f01a7f617c48da418efb776ae6e` |
+| Bundle size | 319705 bytes |
 | Installed path | `/usr/local/lib/noqed/noqed` |
 | Coordinator and desktop monitor | `noqed.service` and `noqed-home.service` |
 | Maintenance timers | `noqed-privilege.timer` and `noqed-packages.timer` |
@@ -19,6 +20,12 @@ Use a disposable copy of trusted sources at the reviewed revision. A local check
 python3 -I contrib/bundle.py
 sha256sum build/noqed
 ```
+
+From the PHREAX checkout, run `./phreax verify-noqed /path/to/build/noqed`.
+This offline check reads a single regular file. OK requires the pinned size and
+digest. CHECK means a difference or unsupported file type. UNKNOWN means
+the file is missing or inaccessible. The command returns zero only on OK.
+The installed check uses the same comparison at the installed path.
 
 Compare with the pinned digest before executing the bundle. On a mismatch stop the integration step. Confirm the source revision, packaging method and toolchain. Never promote the observed hash automatically. Keep a test fixture for an absent binary and a different digest so tests work without downloads.
 
