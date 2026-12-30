@@ -2,13 +2,12 @@
 
 **Phase** • P3 development. No signed release or hardware installation.
 
-**Next work** • The operator has made an in-place conversion of existing
-Trisquel 12 Ecne systems the primary route to Trinity. Start with a read-only
-hardware and package assessment. Prove each opt-in stage and rollback in a
-disposable guest before any hardware change. Preserve existing software, user
-data, backgrounds, security controls and boot choices. The image and unchanged
-K0 jobs remain independent comparison builds. See [local jobs](docs/forge.md).
-Keep independent P1 and P2 review open and coordinate in
+**Next work** • Independently repeat the [Pilgrim trial](docs/pilgrim.md)
+in a disposable, offline Trisquel 12 Ecne amd64 MATE guest. Check the
+interrupted states and whole-guest recovery before considering wider tests.
+Leave the daily workstation unchanged. K0 and desktop image jobs remain
+paused with local checkpoints. See [local jobs](docs/forge.md). Keep P1
+and P2 review open and coordinate in
 [issue 1](https://github.com/freecomputation/trinity/issues/1).
 
 ## Operating mode
@@ -21,19 +20,35 @@ builds on the [P2 draft](https://github.com/freecomputation/trinity/pull/3).
 The current system name is Trinity GNU/Linux. The earlier command is now
 `trinityctl`. Do not install development packages on the daily host.
 
-## Pilgrim assessment
+## Go Pilgrim workstation trial
 
-Pilgrim now runs from the distribution tree or its independent repository.
-Run `./pilgrim plan` and `./pilgrim preview --still` as an ordinary user.
-Nine new synthetic tests cover hardware holds, incomplete evidence, privacy
-and terminal behavior. The X200 read-only check recognized Ecne, external
-power, MATE, KVM and LUKS in the visible root and home chains. The package
-audit passed. Package locks and swap protection remain unconfirmed.
+Use the [standalone Go draft](https://github.com/freecomputation/pilgrim/pull/1)
+on `x200/pilgrim-go`. The [tested source](https://github.com/freecomputation/pilgrim/commit/9307716e25d35cfbabe5b9779ac017791bc4d2dc16bc500e65eec763c3ef9e74)
+passed 27 Go tests with no skips and `go vet`. An offline build from a
+clean export reproduced the guest executable byte for byte. The Python
+preview in this tree is a backup. Start in the Go checkout with
+`GOMAXPROCS=1 make check build` and `./build/pilgrim preview`.
 
-A dedicated isolated Trisquel test disk was extracted successfully from the
-signed control. Guest poweroff added one kernel line after PID 1's success
-marker. The local job reader now accepts that trailer. Test actual login,
-install, rerun, interruption and rollback next. Leave the daily host untouched.
+The networkless KVM trial exercised cancellation, conversion, verification
+from MATE, a repeat with no changes and Workbench after a restart. The
+checks compared the wallpaper settings, a synthetic Codex file, other package
+states, the vendor identity, fstab and readable boot, APT and AppArmor files.
+The disposable account held no real Codex credentials. The guest used a
+directly loaded control kernel. Codex authentication, bootloader behavior
+and hardware deployment remain untested.
+
+An initial guest exposed an Essential package warning during diversion. The
+current path registers the diversion without renaming the original link.
+A simulated interruption after registration resumed successfully. Verification
+rejected an altered asset mode. Restoring one theme setting required no
+reinstall or sudo. Package removal left a diversion and appearance settings.
+Recovery used a fresh copy of the powered-off snapshot and passed the
+original identity, theme, diversion and package checks. Restore the whole
+guest for rollback. Do not install the trial on hardware.
+
+In a clean Trinity export `make package stage` passed 57 tests. Repeating
+`python3 -B stage.py` reproduced the manifest. The earlier milestones below
+record their original evidence. Their job counts and to-do lists are historical.
 
 ## Scribe and artwork checkpoint
 
@@ -107,7 +122,7 @@ checkout at the prior revision. No host recovery action is required.
 
 - The starter build ran eight Python tests in a Linux development environment. Two package builds on the same toolchain matched. The tests exercised the real APT parser with isolated configuration, later overrides, package contents, executable permissions and synthetic Abrowser process data.
 - The independently maintained Noqed 0.5.0 reference is recorded in [the integration contract](docs/noqed.md). The reference covers source identity and a deterministic bundle. It does not prove any machine is trustworthy.
-- The previous development archive is a starting point. This repository supersedes its instructions. No evidence yet establishes a bootable Trinity image, a fresh installation on the X200 or a successful rollback.
+- The previous development archive is a starting point. This repository supersedes its instructions. The disposable workstation trial does not establish a bootable Trinity installer image, hardware installation or hardware recovery.
 
 ## Open decisions
 

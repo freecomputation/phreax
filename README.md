@@ -1,15 +1,18 @@
 # Trinity GNU/Linux · 0.1 developer preview
 
-The primary route to Trinity is a staged, reversible conversion of an existing Trisquel 12 Ecne amd64 installation. This source preview is under development. The target is a Libreboot ThinkPad X200, Linux-libre and a usable desktop. The proposed 1.0 release is “2600”. Noqed is an independent defense coordinator.
+Trinity is being built to convert an existing Trisquel 12 Ecne amd64 installation in place. The current trial runs in a disposable guest. Recovery uses a whole-guest snapshot. The target is a Libreboot ThinkPad X200, Linux-libre and a usable desktop. The proposed 1.0 release is “2600”. Noqed is an independent defense coordinator.
 
 The project command is `trinityctl`. This keeps it distinct from the existing, unrelated `trinity` package. King is the planned Linux-libre host. The other two roles belong to separate GNU/Linux and GNU/Hurd guests. See [the architecture](docs/architecture.md).
 
 ## Pilgrim
 
-[The Pilgrim installer](https://github.com/freecomputation/pilgrim) is under
-development. Run `./pilgrim plan` for a local hardware and package report,
-then `./pilgrim preview` to rehearse its terminal display. Both commands are
-read-only. See the [installation and recovery guide](docs/pilgrim.md).
+[The Go installer](https://github.com/freecomputation/pilgrim/pull/1) can
+convert an offline Ecne MATE guest and verify the result after a restart.
+In the standalone Go checkout, run `GOMAXPROCS=1 make check build`, then
+`./build/pilgrim plan` and `./build/pilgrim preview` as your desktop user.
+The plan and full-screen rehearsal are read-only. The older Python preview
+in this repository remains a backup. Follow the [trial and recovery
+guide](docs/pilgrim.md) before testing in a VM. Keep daily systems unchanged.
 
 ## Start here
 
