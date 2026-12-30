@@ -7,6 +7,21 @@ desktop-terminal and the independent kernel study. [system-console](docs/system-
 canonical package inputs live here. The installer consumes the exact
 workstation manifest and carries its own reviewed copy.
 
+## Active milestone
+
+Run `./boot-lab check` first in an ordinary Linux desktop session.
+The [GRUB to MATE trial](docs/boot-lab.md) is open. A shell startup
+failure in the remote session prevented a native build and QEMU launch.
+The remote simulation passed all 16 cases and 4,056 fault checks.
+Two isolated tests checked boot arguments and synthetic boot sectors.
+Host file handling and actual boots still require Linux.
+
+Keep the next change focused on the first failed step. Report the exact
+blocker before expanding scope. Record the source revisions, verification
+command, observed result and first missing item. Review the installer
+only if the failure involves its code or pinned payload. Finish with
+a kit-free boot and recovery check before moving to the next milestone.
+
 ## Validation and recovery
 
 Run the following as an ordinary user from a clean checkout before guest

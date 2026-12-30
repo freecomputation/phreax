@@ -26,6 +26,9 @@ distribution’s package sources and working boot path. Keep conversion
 tests inside a disposable offline guest. There is no signed public release,
 production update channel or replacement host kernel.
 
+For the [GRUB to MATE guest test](docs/boot-lab.md), start with `./boot-lab check`.
+It reports missing prerequisites before building the trial kit.
+
 ## Try a simulation
 
 From a Trinity checkout, run the following as an ordinary user with Python 3.

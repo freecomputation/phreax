@@ -1,5 +1,6 @@
 .PHONY: check package stage simulate console benchmark
 check:
+	python3 -B test_boot_lab.py -v
 	python3 -B tests.py -v
 	python3 -B test_first_login.py -v
 	python3 -B test_system_console.py -v

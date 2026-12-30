@@ -14,7 +14,7 @@ sys.path.insert(0, str(ROOT / 'console_core'))
 from wires import BLOCKS, WIRES
 
 PROGRAMS = {'system-console', 'system-coordinator', 'desktop-terminal', 'desktop-hub'}
-TOOLS = {'trinityctl', 'workstation-preview', 'image-builder', 'guest-launcher', 'master-controller'}
+TOOLS = {'trinityctl', 'workstation-preview', 'image-builder', 'boot-lab', 'guest-launcher', 'master-controller'}
 
 
 class AssemblyTests(unittest.TestCase):

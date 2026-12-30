@@ -1,0 +1,198 @@
+#!/usr/bin/python3 -I
+"""Boot an offline Ecne control or test a fresh copy with the Trinity kit."""
+
+import argparse
+import fcntl
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+import stat
+import subprocess
+import sys
+import tempfile
+
+sys.dont_write_bytecode = True
+ROOT = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT))
+
+from build import output_parent
+from image_builder import forge, sources
+
+LAB = ROOT / 'build/boot-lab'
+CONTROL = LAB / 'control.img'
+TRIAL = LAB / 'trial.img'
+INSTALLER = ROOT.parent / 'workstation-installer'
+GUARDIAN = ROOT.parent / 'security-guardian'
+SIZE = 24 * 1024**3
+ACTIONS = ('check', 'install', 'baseline', 'test', 'resume', 'restore')
+QEMU = '/usr/bin/qemu-system-x86_64'
+
+
+def launch_args(action):
+    """Use firmware boot and fixed regular-file paths relative to the private lab."""
+    if action not in ACTIONS[1:]:
+        raise ValueError('select a guest operation')
+    install = action == 'install'
+    drive = 'trial.img' if action in ('test', 'resume') else 'control.img'
+    order = 'order=c,once=d,menu=on,strict=on' if install else 'order=c,menu=on,strict=on'
+    args = [QEMU, '-no-user-config', '-name', 'Trinity test - ' + action,
+            '-accel', 'kvm', '-cpu', 'host', '-m', '2048', '-smp', '2',
+            '-display', 'gtk,gl=off', '-nic', 'none', '-serial', 'none',
+            '-parallel', 'none', '-monitor', 'none',
+            '-sandbox', 'on,obsolete=deny,elevateprivileges=deny,spawn=deny,resourcecontrol=deny',
+            '-boot', order, '-drive', 'file=' + drive + ',format=raw,if=virtio']
+    if action in ('baseline', 'restore'):
+        args.append('-snapshot')
+    if install or action == 'test':
+        disc = '../depot/' + sources.ISO.filename if install else 'kit.iso'
+        args.extend(['-drive', 'file=' + disc + ',media=cdrom,format=raw,readonly=on'])
+    return args
+
+
+def requirements(action):
+    errors = []
+    if not os.access(QEMU, os.X_OK):
+        errors.append('install qemu-system-x86 and qemu-system-gui')
+    if not os.access('/dev/kvm', os.R_OK | os.W_OK):
+        errors.append('this regular account needs working KVM access')
+    if not os.environ.get('DISPLAY') and not os.environ.get('WAYLAND_DISPLAY'):
+        errors.append('run in a graphical login')
+    if action == 'install':
+        if not sources.KEYRING.is_file() or not shutil.which('gpgv'):
+            errors.append('missing Trisquel keyring or gpgv')
+    if action in ('check', 'test'):
+        for name in ('make', 'go', 'dpkg-deb', 'xorriso', 'cp'):
+            if not shutil.which(name):
+                errors.append('missing tool ' + name)
+        for repo in (INSTALLER, GUARDIAN):
+            if not (repo / 'Makefile').is_file():
+                errors.append('missing sibling checkout ' + repo.name)
+        if not CONTROL.exists():
+            errors.append('no control disk yet. See ./boot-lab install in docs/boot-lab.md')
+        if os.path.lexists(TRIAL) or os.path.lexists(LAB / 'kit.iso'):
+            errors.append('existing trial preserved. Use resume or a fresh checkout')
+    return errors
+
+
+def validate_mbr(sector):
+    if (len(sector) != 512 or sector[510:] != b'\x55\xaa'
+            or not any(sector[:440]) or not any(sector[450:510:16])):
+        raise ValueError('no partitioned BIOS boot disk. Keep the image for inspection')
+
+
+def check_disk(path):
+    info = forge.regular(path)
+    if info.st_size != SIZE or stat.S_IMODE(info.st_mode) != 0o600 or forge.busy(path):
+        raise ValueError('unexpected, shared or busy lab disk')
+    with path.open('rb') as f:
+        validate_mbr(f.read(512))
+
+
+def create_control(fetch):
+    if os.path.lexists(CONTROL) or os.path.lexists(TRIAL):
+        raise ValueError('existing lab preserved. Never install over a disk')
+    if fetch:
+        with output_parent(forge.DEPOT), tempfile.TemporaryDirectory(dir=forge.DEPOT) as tmp:
+            for item in (sources.SIGNATURE, sources.ISO):
+                if not os.path.lexists(forge.DEPOT / item.filename):
+                    checked = sources.download(item, sources.ISO_MIRROR, Path(tmp))
+                    os.link(checked, forge.DEPOT / item.filename)
+    signature = sources.SIGNATURE.verify(forge.DEPOT)
+    image = sources.ISO.verify(forge.DEPOT)
+    sources.signer([signature, image], sources.IMAGE_SIGNER)
+    with CONTROL.open('xb') as disk:
+        disk.truncate(SIZE)
+
+
+def prepare_kit():
+    """Only after host preflight. No protected guest state enters the kit."""
+    env = dict(os.environ, GOMAXPROCS='1')
+    for cwd, args in (
+            (ROOT, ['./master-controller', 'check', '--installer', str(INSTALLER)]),
+            (ROOT, ['make', 'check']),
+            (INSTALLER, ['make', 'check', 'build']),
+            (GUARDIAN, ['make', 'bundle'])):
+        print('TEST   ' + cwd.name + '   ' + ' '.join(args[:2]), flush=True)
+        subprocess.run(args, cwd=cwd, check=True, env=env)
+    pin = json.loads((ROOT / 'console_core/catalog.json').read_text())['security-guardian']
+    with tempfile.TemporaryDirectory(dir=LAB) as tmp:
+        scratch = Path(tmp)
+        media = scratch / 'media'
+        media.mkdir()
+        for repo in (INSTALLER, GUARDIAN):
+            src = repo / 'build' / repo.name
+            info = forge.regular(src)
+            if not 0 < info.st_size <= 32 * 1024**2 or not os.access(src, os.X_OK):
+                raise ValueError('unexpected local build for ' + repo.name)
+            target = media / repo.name
+            shutil.copyfile(src, target)
+            target.chmod(0o555)
+            digest = hashlib.sha256(target.read_bytes()).hexdigest()
+            if repo == GUARDIAN and (info.st_size != pin['bytes'] or digest != pin['sha256']):
+                raise ValueError('security-guardian differs from the pinned bundle')
+            print('KIT    ' + repo.name + '   ' + digest, flush=True)
+        kit = scratch / 'kit.iso'
+        subprocess.run(['xorriso', '-as', 'mkisofs', '-r', '-J', '-V', 'TRINITY_KIT',
+                        '-o', kit, media], check=True, env=sources.ENV)
+        copy = scratch / 'trial.img'
+        check_disk(CONTROL)
+        before = CONTROL.stat()
+        subprocess.run(['cp', '--sparse=always', '--reflink=auto', '--', CONTROL, copy],
+                       check=True, env=sources.ENV)
+        if CONTROL.stat().st_mtime_ns != before.st_mtime_ns or forge.busy(CONTROL):
+            raise ValueError('control changed during copy')
+        copy.chmod(0o600)
+        check_disk(copy)
+        if os.path.lexists(TRIAL) or os.path.lexists(LAB / 'kit.iso'):
+            raise ValueError('existing trial preserved')
+        os.link(copy, TRIAL)
+        os.link(kit, LAB / 'kit.iso')
+
+
+def run(action, fetch=False):
+    if os.getuid() == 0 or os.getuid() != os.geteuid() or os.getgid() != os.getegid():
+        raise ValueError('run as the ordinary desktop user')
+    errors = requirements(action)
+    if errors:
+        raise ValueError('\nHOLD   '.join(errors))
+    os.umask(0o077)
+    with output_parent(ROOT / 'build'), output_parent(LAB) as directory:
+        if os.fstat(directory).st_mode & 0o077:
+            raise ValueError('the lab directory must be private')
+        fcntl.flock(directory, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        if action == 'install':
+            create_control(fetch)
+        else:
+            check_disk(TRIAL if action == 'resume' else CONTROL)
+        if action == 'check':
+            print('Prerequisites found. No guest started. Run ./boot-lab baseline before test.')
+            return
+        if action == 'test':
+            prepare_kit()
+            check_disk(TRIAL)
+            forge.regular(LAB / 'kit.iso')
+            print('Inside the disposable guest only, follow docs/boot-lab.md.', flush=True)
+        subprocess.run(launch_args(action), cwd=LAB, check=True,
+                       env=dict(os.environ, TMPDIR=str(LAB)))
+        print('Guest closed. Inspect the boot, session and recovery results before claiming a pass.')
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('action', nargs='?', choices=ACTIONS, default='check')
+    parser.add_argument('--fetch', action='store_true', help='obtain missing pinned ISO inputs for install')
+    args = parser.parse_args()
+    if args.fetch and args.action != 'install':
+        parser.error('--fetch applies only to install')
+    try:
+        run(args.action, args.fetch)
+    except (OSError, ValueError, subprocess.CalledProcessError) as exc:
+        print('HOLD   ' + str(exc), file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())
