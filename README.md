@@ -58,8 +58,8 @@ the working system. Neither command touches the boot configuration.
 ## Work on the desktop
 
 Try a live foreground Bash workspace as your usual user in MATE on X11.
-A shell opens beside the ridge observatory. The preview leaves panel and
-login settings alone. Shell commands are real.
+A shell opens beside the [ridge observatory](https://github.com/freecomputation/desktop-terminal/blob/78da99235b77d679636803fa7332cad7e4a1e84c837cf776bf9340ea3eb204af/docs/observatory.svg).
+The preview leaves panel and login settings alone. Shell commands are real.
 
 ```sh
 ./desktop-terminal --preview blue

@@ -15,8 +15,8 @@ X11 for a foreground shell. Use `exit` to end each shell. The separate
 See the [desktop guide](docs/desktop.md) for the panel, return stack,
 login installation and rollback. Neither preview runs a conversion.
 
-In-memory checks covered 21 terminal model tests, 13 workspace planner
-tests and 13 desktop profile tests. GTK, VTE, MATE and Marco still require
+In-memory checks covered 22 terminal model tests, 13 workspace planner
+tests and 15 desktop profile tests. GTK, VTE, MATE and Marco still require
 native verification on a disposable desktop.
 
 ## Active milestone

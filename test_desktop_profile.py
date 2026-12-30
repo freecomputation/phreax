@@ -5,7 +5,9 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / 'desktop'))
-from desktop_profile import PANEL_ID, Profile, compact, launch_entry, palette, variant
+sys.path.insert(0, str(Path(__file__).resolve().parent / 'terminal_core'))
+from desktop_profile import PANEL_ID, TERMINAL_KEYS, Profile, compact, launch_entry, palette, variant
+from shell_workspace import INK, PAPER, ansi_colors
 
 
 class Value:
@@ -45,7 +47,7 @@ class Memory:
         return True
 
     get_boolean = get_int = get_strv = get_string
-    set_int = set_strv = set_string
+    set_boolean = set_int = set_strv = set_string
 
 
 class NoIO(Profile):
@@ -53,6 +55,7 @@ class NoIO(Profile):
         self.state = {}
         self.general = Memory({'object-id-list': ['clock', 'windows']})
         self.bottom = 'test'
+        self.default_terminal = None
         self.store = Memory({'gtk-theme': 'original', 'size': 46})
         self.keys = {'gtk': (self.store, 'gtk-theme'), 'size/test': (self.store, 'size')}
         self.objects = {}
@@ -174,6 +177,40 @@ class ProfileTests(unittest.TestCase):
         base.set_string('type', 'color')
         profile.restore()
         self.assertEqual(base.get_string('type'), 'color')
+
+    def test_color_change_preserves_command_profile_and_later_edits(self):
+        profile = NoIO()
+        profile.default_terminal = 'main'
+        terminal = Memory({'use-theme-colors': True, 'bold-color-same-as-fg': True})
+        terminal.values = {'custom-command': '/bin/bash', 'palette': 'old'}
+        other = Memory()
+        for key in TERMINAL_KEYS:
+            profile.keys['terminal/main/' + key] = (terminal, key)
+            profile.keys['terminal/other/' + key] = (other, key)
+        for selection in ('blue', 'white'):
+            profile.stage(profile.workspace_changes(selection))
+            profile.keep()
+            self.assertEqual(terminal.get_string('foreground-color'), INK[selection])
+            self.assertEqual(terminal.get_string('background-color'), PAPER[selection])
+            self.assertEqual(terminal.get_string('palette').split(':'), ansi_colors(selection))
+            self.assertEqual(terminal.values['use-theme-colors'], False)
+            self.assertNotIn('bold-color-same-as-fg', terminal.values)
+        self.assertFalse(other.values)
+        terminal.set_string('foreground-color', 'chosen later')
+        profile.restore()
+        self.assertEqual(terminal.values, {'foreground-color': 'chosen later',
+                                           'palette': 'old', 'custom-command': '/bin/bash'})
+
+    def test_terminal_is_optional_and_locked_colors_skip_the_whole_group(self):
+        profile = NoIO()
+        self.assertFalse(profile.terminal_changes('black'))
+        terminal = Memory()
+        profile.default_terminal = 'main'
+        for key in TERMINAL_KEYS:
+            profile.keys['terminal/main/' + key] = (terminal, key)
+        terminal.locked.add('palette')
+        self.assertFalse(profile.terminal_changes('black'))
+        self.assertEqual(profile.workspace_changes('black'), {'size/test': 32})
 
     def test_height_respects_compact_and_accessible_panels(self):
         self.assertEqual([compact(i) for i in (24, 32, 36, 46, 64)], [24, 32, 32, 32, 64])

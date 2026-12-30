@@ -96,8 +96,9 @@ commands below inspect the dependencies and preview the native desktop.
 ./desktop-hub --preview blue
 ```
 
-The 30-second trial changes GTK, Marco, icons and eligible panel height
-and shows a temporary hub launcher on a writable bottom panel when possible.
+The 30-second trial changes GTK, Marco, icons, the default MATE Terminal
+colors and eligible panel height. It shows a temporary hub launcher on
+a writable bottom panel when possible.
 A custom panel background temporarily follows the theme. Its underlying
 image, color and opacity stay untouched.
 **Ctrl+Shift+R** restores these settings early. **Ctrl+Shift+K** keeps
@@ -105,6 +106,13 @@ the colors and height only. The temporary launcher leaves in either case.
 The timer never kills a shell. Exit the last preview shell to finish.
 The hub's **theme** control offers the same palettes for an installed
 desktop. Cached theme files can remain after a preview.
+
+Desktop Bash and MATE Terminal use the same 16 ANSI colors. If available
+and writable, the default MATE Terminal profile receives the foreground,
+background, palette and matching text color switches. Its command, font,
+scrollback, shortcuts and other profiles stay untouched. Ctrl+Shift+T in
+the wallpaper changes only the wallpaper shell. The separate foreground
+`desktop-terminal --preview` never applies a MATE profile.
 
 The bottom panel keeps its window list, tray and clock. During the trial and
 at MATE login the terminal offers three numbered controls to the XEmbed
@@ -155,4 +163,4 @@ In a disposable MATE session, test all palettes at 1280 × 800 and on a
 smaller display. Check focus, panel applets, output privacy, branching
 after changing directories, window restoration, monitor removal, suspend
 and the next login. Confirm trial expiry and restoration preserve unrelated
-user changes. Keep hardware observations separate from model tests.
+user changes and a later edit to the default terminal profile. Keep hardware observations separate from model tests.
