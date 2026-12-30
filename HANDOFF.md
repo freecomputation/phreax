@@ -2,7 +2,7 @@
 
 **Phase** • Source preview. No release ISO, installed distribution, update server or signing infrastructure exists here yet.
 
-**Next work** • X200 workspace validation and milestone P1. Remote session can independently validate P0 and prepare P2 fixtures. Coordinate in [GitHub Issues](https://github.com/freecomputation/phreax/issues/1) before editing overlapping files.
+**Next work** • Independent P1 review and X200 validation. P2 offline fixtures can proceed on a separate branch after coordination. Coordinate in [GitHub Issues](https://github.com/freecomputation/phreax/issues/1) before editing overlapping files.
 
 ## Operating mode
 
@@ -10,25 +10,32 @@ Start with GPT-6.1 Terra on the bounded P1 assignment. Follow [the pause rules](
 
 **Parallel work available** • GNU Linux-libre customization starts with [K0](docs/kernel.md). A separate session can claim the baseline recipe and measurement template without touching P1. No kernel patch, installation or reboot has been approved by this handoff.
 
-## First X200 assignment
+## P1 staging implementation
 
-Run from a fresh clone, with Abrowser open for the process check.
+The [P1 claim](https://github.com/freecomputation/phreax/issues/1#issuecomment-8203946960)
+covers branch `x200/p1-stage`. Run `make package` and `make stage` as a
+regular user. Review `build/stage/manifest.json` and the three files under
+`build/stage/root/`. Run `make stage` again to check that identical output is
+accepted in place. Compare the manifest with one from a clean checkout at
+the same revision.
 
-```sh
-git status --short --branch
-git log -1 --oneline
-make package
-dpkg-deb --contents build/phreax-profile_0.1~dev1_all.deb
-./phreax browser
-./phreax check
-```
+On the development host, all 21 tests passed. The profile checksum matched
+the P0 package. The suite covered malformed archive inputs, existing paths,
+interruption, competing publishers and failure recovery. No tests were skipped.
+Actual X200 behavior, package installation and power loss durability remain
+outside that evidence.
 
-A diagnostic exit of 1 means review the evidence. Keep output local. Record only test counts, relevant component versions, categorical results and build hash. See [X200 checks](docs/x200.md).
+For X200 diagnostics, open Abrowser and run `./phreax browser` and
+`./phreax check`. An exit of 1 calls for evidence review. Keep raw output
+local. Retain any work in the earlier extracted preview and compare it
+manually before bringing changes into this checkout.
 
-1. Work on a separate branch. Implement `make stage` and its negative tests per [P1](docs/plan.md#p1--inspectable-staging). Do not install the development package.
-2. Repeat the build in a fresh directory and compare the manifests. Record the tool versions for discrepancies. Do not remove a user's existing build directory to do this.
-3. Prepare the P1 pull request and handoff. If P2 is free, proceed with the offline Noqed integration test. If it is claimed, work on the independent X200 test matrix.
-4. Retain any work in the earlier extracted preview. Compare changes manually. Never copy it over this checkout wholesale.
+The next reviewer should start with `git status --short --branch`, then run
+`make stage` in a clean checkout of the P1 revision. On the X200, follow the
+[field guide](docs/x200.md) and record sanitized results separately. Follow
+[the staging recovery instructions](docs/staging.md#interruption-and-recovery)
+if the stage conflicts with an existing tree. To roll back, use a fresh
+checkout at the prior revision. No host recovery action is required.
 
 ## Evidence already available
 

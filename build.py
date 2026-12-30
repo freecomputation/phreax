@@ -1,4 +1,5 @@
 """Build a reproducible package using only explicit source files."""
+from contextlib import contextmanager
 import hashlib
 import os
 from pathlib import Path
@@ -18,6 +19,30 @@ Priority: optional
 Description: PHREAX GNU/Linux package authentication defaults and local diagnostics
  Development profile for a clean Trisquel build. Noqed is independently managed.
 """
+
+
+DIR_FLAGS = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
+
+
+@contextmanager
+def output_parent(out):
+    """Open a developer-controlled output directory under a trusted parent."""
+    base = os.open(out.parent, DIR_FLAGS)
+    try:
+        try:
+            os.mkdir(out.name, mode=0o700, dir_fd=base)
+        except FileExistsError:
+            pass
+        fd = os.open(out.name, DIR_FLAGS, dir_fd=base)
+        try:
+            info = os.fstat(fd)
+            if info.st_uid != os.geteuid() or info.st_mode & 0o002:
+                raise ValueError('unsafe output parent')
+            yield fd
+        finally:
+            os.close(fd)
+    finally:
+        os.close(base)
 
 
 def build(out):
@@ -48,5 +73,10 @@ def build(out):
 
 
 if __name__ == '__main__':
-    package = build(ROOT / 'build')
+    out = ROOT / 'build'
+    try:
+        with output_parent(out):
+            package = build(out)
+    except (OSError, ValueError):
+        raise SystemExit('Package build failed: cannot use the output directory') from None
     print(hashlib.sha256(package.read_bytes()).hexdigest(), package.name)
