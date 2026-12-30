@@ -1,6 +1,6 @@
 # When to pause and switch models
 
-This is the PHREAX maintainer's workflow for conserving usage while checking difficult changes. These are project recommendations. The CLI does not enforce this document. A model switch does not grant additional privileges.
+This is the Trinity maintainer's workflow for conserving usage while checking difficult changes. These are project recommendations. The CLI does not enforce this document. A model switch does not grant additional privileges.
 
 ## Decide before starting, before changing scope and after failures
 
@@ -48,4 +48,4 @@ When the decision is resolved, say **RETURN TO TERRA**, summarize the accepted d
 - **P2 Noqed.** A missing checkout calls for a fixture or verified source. Conflicting bundle bytes across tools warrant Sol diagnosis. Changing the trusted digest or enrollment trust model requires security review and maintainer acceptance.
 - **Kernel.** Terra can compare two configuration files. Sol can diagnose unexpected module package contents. Astra must evaluate changing memory management, driver isolation or hardening choices. A real reboot remains an operator decision. See [kernel development](kernel.md).
 
-Model availability varies by account and CLI version. Consult [Codex models](https://developers.openai.com/codex/models/) and [usage](https://developers.openai.com/codex/pricing/). No model is a runtime dependency of PHREAX.
+Model availability varies by account and CLI version. Consult [Codex models](https://developers.openai.com/codex/models/) and [usage](https://developers.openai.com/codex/pricing/). No model is a runtime dependency of Trinity.

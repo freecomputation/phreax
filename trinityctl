@@ -1,5 +1,5 @@
 #!/usr/bin/python3 -I
-"""PHREAX 0.1 local diagnostics. No persistent data collection."""
+"""Trinity 0.1 local diagnostics. No persistent data collection."""
 import argparse
 import hashlib
 import os
@@ -117,9 +117,35 @@ def rows():
     yield from browser_rows()
 
 
+PILGRIM = {
+    'plan': 'inspect an existing Trisquel installation without changing it',
+    'preview': 'rehearse the Pilgrim display with no changes',
+}
+
+
+def journey():
+    if os.geteuid() == 0 or os.getuid() != os.geteuid():
+        print('Run Pilgrim from your ordinary desktop account.', file=sys.stderr)
+        return 1
+    root = Path(__file__).resolve().parent
+    if root == Path('/usr/bin'):
+        root = Path('/usr/lib/trinity')
+    if not (root / 'pilgrimlib' / 'cli.py').is_file():
+        print('Pilgrim needs the full Trinity source or workstation package.', file=sys.stderr)
+        return 1
+    sys.dont_write_bytecode = True
+    sys.path.insert(0, str(root))
+    from pilgrimlib.cli import main as pilot
+    return pilot(sys.argv[1:])
+
+
 def main():
+    if len(sys.argv) > 1 and sys.argv[1] in PILGRIM:
+        return journey()
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest='command', required=True)
+    for cmd, help_text in PILGRIM.items():
+        commands.add_parser(cmd, help=help_text)
     commands.add_parser('check', help='check local settings and installed Noqed')
     commands.add_parser('browser', help='inspect visible Abrowser processes')
     bundle = commands.add_parser('verify-noqed', help='verify an offline Noqed 0.5.0 bundle')
@@ -130,7 +156,7 @@ def main():
         state, detail = bundle_row(args.file)
         print('%-8s %s' % (state, detail))
         return int(state != 'OK')
-    print('PHREAX GNU/Linux   /   0.1 development   /   ' + cmd)
+    print('Trinity GNU/Linux   /   0.1 development   /   ' + cmd)
     review = False
     for flag, title in (rows() if cmd == 'check' else browser_rows()):
         print('%-8s %s' % (flag, title))

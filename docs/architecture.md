@@ -1,0 +1,60 @@
+# Trinity GNU/Linux
+
+Trinity is a Christian free software project. Its name calls for reverence and
+care. Technical roles describe the software, never persons of the Trinity.
+Use respectful references to Scripture, crafts and chess. Keep prompts,
+warnings and recovery instructions clear for everyone.
+
+## Three operating environments
+
+| Role | Kernel and userland | Boundary |
+| --- | --- | --- |
+| King | The custom GNU Linux-libre host and Trisquel-derived GNU desktop | Owns the physical devices, memory, scheduling and access to KVM |
+| GNU/Linux | A supported unmodified distribution kernel with its own GNU userspace | An isolated QEMU guest for compatibility and fallback testing |
+| GNU/Hurd | The Hurd servers on GNU Mach with a matching GNU userspace | A separate experimental QEMU guest |
+
+These are target roles. Check the handoff for evidence of each working path.
+King is itself a Linux kernel. Retain the standard Linux syscall ABI, ELF
+loader, glibc and GNU build tools. Test an existing binary and a new program
+built from source. Hardware, CPU features, libraries, kernel modules and policy
+still matter. A Hurd program uses a different ABI. Build for its own target.
+Do not substitute a Hurd kernel under a running Linux desktop or add Debian
+repositories to the Trisquel root.
+
+The supported Trisquel kernel is the initial hardware default and independent
+rescue boot until King passes [qualification](kernel.md). Guest kernels have
+no authority to choose the next host boot or change its update trust. A
+regular user's local launcher must verify inputs and confine each guest.
+Start offline, without host devices, directories, key forwarding or writable
+shared disks. Boot immutable media read-only and keep any writable state
+private to one guest. Never combine the kernels' writable root filesystems.
+
+## Continuity
+
+Work on the host can continue while starting, switching focus between and
+stopping isolated guests. Treat a guest shutdown like a separate computer
+shutdown. Save its work first. A guest transition does not migrate arbitrary
+running processes, GPU contexts, keys or filesystems between kernels.
+
+Linux [livepatch](https://docs.kernel.org/livepatch/livepatch.html) targets
+individual functions. Deployment needs an exact build match, a trusted module
+signature, reviewed consistency and rollback plans, and confirmation that all
+tasks completed the transition. Never force a stuck transition. No live patch
+service or patch signing authority is included in this preview.
+
+A complete replacement of the host kernel requires a controlled boot. Even
+Linux's newer [Live Update Orchestrator](https://docs.kernel.org/core-api/liveupdate.html)
+uses kexec and preserves selected state with cooperating software. The Ecne
+6.8 baseline predates that facility. Preserve user data and a known-good
+fallback. Never initiate a host reboot or kexec from a diagnostic or builder.
+
+## Names in the workshop
+
+- **Scribe** prepares the build from reviewed sources, recalling Ezra 7:6.
+- **Berean** checks evidence, recalling Acts 17:11.
+- **Rook** is the recovery guide, with the tower image of Psalm 61:3.
+- **Castling** describes the paired guest launch and return to the host.
+
+See [Debian GNU/Hurd](https://www.debian.org/ports/hurd/hurd-cd) for
+experimental guest support. Inclusion requires separately authenticated,
+free inputs and their corresponding sources.

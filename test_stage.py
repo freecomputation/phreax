@@ -38,7 +38,7 @@ class Staging(unittest.TestCase):
 
     def test_tampering_even_with_matching_manifest(self):
         stage.stage(self.parent)
-        payload = self.dest / 'root/usr/bin/phreax'
+        payload = self.dest / 'root/usr/bin/trinityctl'
         metadata = self.dest / 'manifest.json'
         original = payload.read_bytes()
         tampered = b'X' + original[1:]
@@ -64,7 +64,7 @@ class Staging(unittest.TestCase):
     def test_make_rejects_symlink_parent(self):
         checkout = self.work / 'checkout'
         checkout.mkdir()
-        for name in ('Makefile', 'build.py', 'stage.py', '99phreax', 'phreax', 'LICENSE'):
+        for name in ('Makefile', 'build.py', 'stage.py', '99trinity', 'trinityctl', 'LICENSE'):
             shutil.copy2(build.ROOT / name, checkout)
         outside = self.work / 'outside'
         outside.mkdir()
@@ -108,7 +108,7 @@ class Staging(unittest.TestCase):
             with self.subTest(kind=kind):
                 parent = self.work / kind
                 stage.stage(parent)
-                payload = parent / 'stage/root/usr/bin/phreax'
+                payload = parent / 'stage/root/usr/bin/trinityctl'
                 if kind == 'mode':
                     payload.chmod(0o777)
                 else:
@@ -135,13 +135,13 @@ class Staging(unittest.TestCase):
         real = subprocess.check_output(['/usr/bin/dpkg-deb', '--fsys-tarfile', str(package)])
         with tarfile.open(fileobj=io.BytesIO(real)) as src:
             members = [(x, src.extractfile(x).read() if x.isfile() else None) for x in src]
-        path = 'usr/bin/phreax'
+        path = 'usr/bin/trinityctl'
         for label, name, kind, mode, uid, gid in [
             ('parent', '../sentinel', tarfile.REGTYPE, 0o755, 0, 0),
             ('absolute', str(self.sentinel), tarfile.REGTYPE, 0o755, 0, 0),
             ('duplicate', './' + path, tarfile.REGTYPE, 0o755, 0, 0),
             ('extra', 'personal', tarfile.REGTYPE, 0o644, 0, 0),
-            ('traversal', 'usr/bin/../bin/phreax', tarfile.REGTYPE, 0o755, 0, 0),
+            ('traversal', 'usr/bin/../bin/trinityctl', tarfile.REGTYPE, 0o755, 0, 0),
             ('symlink', path, tarfile.SYMTYPE, 0o755, 0, 0),
             ('hardlink', path, tarfile.LNKTYPE, 0o755, 0, 0),
             ('device', path, tarfile.CHRTYPE, 0o755, 0, 0),
@@ -263,7 +263,7 @@ stage.stage(parent)
                 scratch = set(parent.glob('.stage-*'))
                 self.assertEqual(len(scratch), 1)
                 stage.stage(parent)
-                self.assertTrue((parent / 'stage/root/usr/bin/phreax').is_file())
+                self.assertTrue((parent / 'stage/root/usr/bin/trinityctl').is_file())
                 self.assertEqual(set(parent.glob('.stage-*')), scratch)
 
     def test_concurrent_publishers(self):
@@ -275,7 +275,7 @@ real_read = stage.read_package
 def inputs(path):
     files = real_read(path)
     if DIFFERENT:
-        files['usr/bin/phreax'] += b'\n# alternate\n'
+        files['usr/bin/trinityctl'] += b'\n# alternate\n'
     return files
 def publish_together(work, parent_fd):
     (parent / MARKER).touch()
@@ -311,9 +311,9 @@ with patch.object(stage, 'read_package', inputs), patch.object(stage, 'publish',
                             proc.kill()
                         proc.communicate()
                 root = parent / 'stage/root'
-                original = (build.ROOT / 'phreax').read_bytes()
+                original = (build.ROOT / 'trinityctl').read_bytes()
                 expected = original + b'\n# alternate\n' if procs[0].returncode == 2 else original
-                self.assertEqual((root / 'usr/bin/phreax').read_bytes(), expected)
+                self.assertEqual((root / 'usr/bin/trinityctl').read_bytes(), expected)
                 self.assertEqual((parent / 'stage/manifest.json').read_bytes(),
                                  stage.manifest({name: (root / name).read_bytes() for name in stage.FILES}))
 

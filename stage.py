@@ -14,8 +14,8 @@ import tarfile
 import tempfile
 import build
 
-FILES = {build.CONF: 0o644, 'usr/bin/phreax': 0o755,
-         'usr/share/doc/phreax-profile/copyright': 0o644}
+FILES = {build.CONF: 0o644, 'usr/bin/trinityctl': 0o755,
+         'usr/share/doc/trinity-profile/copyright': 0o644}
 DIRS = {str(parent) for name in FILES for parent in Path(name).parents if str(parent) != '.'}
 LIMIT = 8 * 1024 * 1024
 

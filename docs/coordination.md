@@ -1,6 +1,6 @@
 # Working between the X200 and remote sessions
 
-[The repository](https://github.com/freecomputation/phreax) is the shared project record. Git carries committed files. The [coordination issue](https://github.com/freecomputation/phreax/issues/1) tracks claims, questions and test results. Neither session runs in the background just because an issue changes. Ask the next session to sync and continue. Never upload chat exports or personal support screenshots.
+[The repository](https://github.com/freecomputation/trinity) is the shared project record. Git carries committed files. The [coordination issue](https://github.com/freecomputation/trinity/issues/1) tracks claims, questions and test results. Neither session runs in the background just because an issue changes. Ask the next session to sync and continue. Never upload chat exports or personal support screenshots.
 
 ## Bootstrap on the laptop
 
@@ -9,8 +9,8 @@ Use a fresh directory alongside any older copy. If the destination exists, inspe
 ```sh
 mkdir -p ~/Projects
 cd ~/Projects
-git clone https://github.com/freecomputation/phreax.git phreax-git
-cd phreax-git
+git clone https://github.com/freecomputation/trinity.git trinity-git
+cd trinity-git
 git status --short --branch
 cat AGENTS.md HANDOFF.md
 codex -m gpt-6.1-terra --sandbox workspace-write --ask-for-approval on-request
@@ -47,7 +47,7 @@ make package
 git add -- stage.py tests.py Makefile HANDOFF.md
 git diff --cached --check
 git diff --cached
-git commit -m "Stage PHREAX profile and test deterministic manifests"
+git commit -m "Stage Trinity profile and test deterministic manifests"
 git rev-parse HEAD
 ```
 

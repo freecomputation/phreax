@@ -1,4 +1,4 @@
-# Engineering plan · PHREAX GNU/Linux
+# Engineering plan · Trinity GNU/Linux
 
 Build a maintainable, free GNU desktop for daily use on older computers. Design for a hostile network, untrusted documents, compromised applications, removable media, package tampering, loss of a laptop and persistence across boots. Assume the operator already has legitimate local access. Document residual risks. Milestone numbers define acceptance criteria, not completion dates.
 
@@ -43,6 +43,6 @@ Follow [the integration contract](noqed.md). Test missing, matching and mismatch
 
 ## P5 · Release and maintenance
 
-Retain Trisquel security updates and keep any independent package set narrow. Define owners and response capacity before shipping a separate archive. For each advisory track upstream fix, affected PHREAX versions, rebuild, regression results and publication time. Test signed updates, expiry, interrupted transactions, rollback and recovery media.
+Retain Trisquel security updates and keep any independent package set narrow. Define owners and response capacity before shipping a separate archive. For each advisory track upstream fix, affected Trinity versions, rebuild, regression results and publication time. Test signed updates, expiry, interrupted transactions, rollback and recovery media.
 
 Publish build inputs, corresponding sources, manifests, checksums, detached signatures, public key verification instructions, release notes and known limitations. Keep private signing material outside development sessions. Review [GNU distribution guidelines](https://www.gnu.org/distros/free-system-distribution-guidelines.html). Never imply endorsement or declare an experimental build suitable for high-risk use. No release until a fresh install and a recovery drill succeed.

@@ -1,18 +1,154 @@
-# Current handoff · PHREAX 0.1
+# Current handoff · Trinity 0.1
 
-**Phase** • Source preview. No release ISO, installed distribution, update server or signing infrastructure exists here yet.
+**Phase** • P3 development. No signed release or hardware installation.
 
-**Next work** • Independent P1 and P2 review, followed by the Ecne amd64 build. Coordinate in [GitHub Issues](https://github.com/freecomputation/phreax/issues/1) before editing overlapping files.
+**Next work** • Independently review the [X200 draft](docs/pilgrim.md#physical-x200)
+and repeat the [guest trial](docs/pilgrim.md#convert-a-disposable-guest)
+including interruptions. The physical installation is on hold for a
+reviewed, signed release, independent key verification and tested laptop
+recovery. Leave the daily workstation unchanged. K0 and desktop image jobs remain
+paused with local checkpoints. See [local jobs](docs/forge.md). Keep P1
+and P2 review open and coordinate in
+[issue 1](https://github.com/freecomputation/trinity/issues/1).
 
 ## Operating mode
 
-Start with GPT-6.1 Terra on the bounded P1 assignment. Follow [the pause rules](docs/escalation.md) before advancing to work with a different risk level. If resuming after a pause, read the last checkpoint and confirm the requested model before proceeding.
+Follow [the pause rules](docs/escalation.md) and the operator's current
+instructions. On resuming, read the latest checkpoint first.
 
-**Parallel work available** • GNU Linux-libre customization starts with [K0](docs/kernel.md). A separate session can claim the baseline recipe and measurement template without touching P1. No kernel patch, installation or reboot has been approved by this handoff.
+**X200 claim** • [K0](docs/kernel.md), [P3](docs/plan.md) and the Castling
+prototype are in progress on `x200/p3-ecne`. Draft [#4](https://github.com/freecomputation/trinity/pull/4)
+builds on the [P2 draft](https://github.com/freecomputation/trinity/pull/3).
+The current system name is Trinity GNU/Linux. The earlier command is now
+`trinityctl`. Do not install development packages on the daily host.
+
+## Live Pilgrim and desktop comparison
+
+The [current Go draft](https://github.com/freecomputation/pilgrim/commit/30677a99273620a26582f4c310ea8091230c2a4913f7918d4250c65a29b789f5)
+is `0.1~trial2+x200.2`. All 54 tests, the race detector, vet and nine
+terminal checks passed. A clean rebuild from the fetched Git tree reproduced
+the executable, package, recovery guide and manifest byte for byte.
+The package lists fourteen files. Its control archive has no maintainer
+scripts. The manifest is unsigned. No hardware installation was attempted.
+
+Two offline guest processes terminated with status 143 during the live
+trials. The cause remains unknown. Both disk images passed a read-only
+image check. Cold starts on separate copies of both disks passed the
+original and installed verifiers, all five Noqed readings and the full
+preservation comparison below. A matching repeat on the first copy made
+no changes. On the second, Neofetch reported the new OS and three themes
+with unchanged kernel and MATE versions. Both recovered guests powered
+down cleanly. Each used a directly loaded control kernel. A continuous
+run from consent through completion remains unverified on this revision.
+
+The earlier Go viewer is archived under `tools/try-trinity`. Two offline
+tests and vet passed and the rebuilt viewer matched the tested executable.
+The [comparison helper](docs/pilgrim.md#compare-the-desktop) reproduced
+the six-field Neofetch baseline and stopped on a changed local copy or
+missing profile. Keep machine reports private.
+
+Run `./pilgrim-go/build/pilgrim plan --x200 --plain` in the combined
+checkout. Its read-only check returned 1. The installed Noqed pin and
+all five settings passed. A signed, independently authenticated X200 kit
+and tested offline recovery remain outstanding. No rollback is needed
+on the laptop. Use the original powered-off snapshot for guest rollback.
+
+## Earlier Pilgrim with automatic Noqed checks
+
+Use the [standalone Go draft](https://github.com/freecomputation/pilgrim/pull/1)
+on `x200/pilgrim-go`. In a clean Go checkout run `GOMAXPROCS=1 make candidate`.
+The [tested source](https://github.com/freecomputation/pilgrim/commit/9b844dca9ee991476c042355ee9693b1c108a7d11b59540c47f71b6cf02c335e)
+passed 44 Go tests with no skips, `go vet` and nine terminal checks.
+Rebuilding from the fetched draft reproduced the executable, workstation
+package, recovery guide and checksum file byte for byte. The Python preview
+in Trinity remains a backup.
+
+The offline Ecne MATE guest preserved the original state on cancellation.
+On confirmation, Pilgrim verified the separate Noqed 0.5.0 bundle and
+all five runtime settings before installing the workstation package.
+No settings needed repair. The original and installed Pilgrim verified
+the result before and after a cold start. The matching repeat made no
+changes. Trinity Workbench launched from its desktop entry. The wallpaper,
+synthetic development file, other packages, vendor identity, fstab and
+readable boot, APT and AppArmor files matched their original checks.
+The guest used a directly loaded control kernel. Bootloader behavior and
+a real development account remain untested.
+
+Restoring the original powered-off snapshot to a fresh guest brought
+back Trisquel with its original identity and themes and a clean package
+audit. With Noqed absent from both the guest and the test disc, Pilgrim
+stopped before confirmation or authentication. The before and after
+checks matched. Use the entire snapshot for guest recovery.
+
+On the physical X200, `./build/pilgrim plan --x200 --plain` confirmed
+the installed Noqed reference and five settings. It returned 1 with holds
+for release approval, signature and recovery. Package lock visibility
+was limited and swap protection unconfirmed. The plan made no changes.
+Use the [recovery guide](https://github.com/freecomputation/pilgrim/blob/9b844dca9ee991476c042355ee9693b1c108a7d11b59540c47f71b6cf02c335e/RECOVERY.md)
+before any physical trial. Git recovers the project source only.
+
+## Earlier guest trial and boot history
+
+The operator recorded a successful QEMU desktop boot on 30 December 2026
+UTC, before the integrated Noqed trial. The [earlier build](https://github.com/freecomputation/pilgrim/commit/9307716e25d35cfbabe5b9779ac017791bc4d2dc16bc500e65eec763c3ef9e74)
+passed 27 Go tests with no skips and `go vet`.
+
+The networkless KVM trial exercised cancellation, conversion, verification
+from MATE, a repeat with no changes and Workbench after a restart. The
+checks compared the wallpaper settings, a synthetic Codex file, other package
+states, the vendor identity, fstab and readable boot, APT and AppArmor files.
+The disposable account held no real Codex credentials. The guest used a
+directly loaded control kernel. Codex authentication, bootloader behavior
+and hardware deployment remain untested.
+
+An initial guest exposed an Essential package warning during diversion. The
+current path registers the diversion without renaming the original link.
+A simulated interruption after registration resumed successfully. Verification
+rejected an altered asset mode. Restoring one theme setting required no
+reinstall or sudo. Package removal left a diversion and appearance settings.
+Recovery used a fresh copy of the powered-off snapshot and passed the
+original identity, theme, diversion and package checks. Restore the whole
+guest for rollback. Do not install the trial on hardware.
+
+In a clean Trinity export `make package stage` passed 57 tests. Repeating
+`python3 -B stage.py` reproduced the manifest. The earlier milestones below
+record their original evidence. Their job counts and to-do lists are historical.
+
+## Scribe and artwork checkpoint
+
+Run `./trinity-build status`. The two existing isolated guests were still
+running at this checkpoint. The standalone runner recognized both active
+disks. The control signature and 1,085 pinned package inputs verified offline.
+All 48 package tests passed, including eight checks of job control, guest
+commands and self-contained SVGs. The new runner still needs a complete
+fresh build and interruption drill. Its source reflects the local prototype
+with explicit disk and package validation. The original seal and Vespers
+background rendered locally. They are not yet integrated into a desktop.
+Recovery uses the saved workspaces or a fresh checkout. No daily host
+deployment or rollback has taken place.
+
+## P3 worker checkpoint
+
+Run `make package`, then `make stage` from a clean copy. All 40 tests passed
+under `make package`. The verified, unchanged Ecne amd64 control reached MATE
+and reported 6.8.0-107-generic in a networkless BIOS guest. The K0 builder
+recovered an interrupted tool installation and restarted packaging. Compilation
+of the unchanged 6.8.0-155.155trisquel39 kernel and the separate 959-package
+desktop update are still underway. See [build inputs](docs/inputs.md).
+
+[Castling](docs/castling.md) ran two-way computation, independent digest
+verification and a Linux replacement under the existing X200 host. The older
+Hurd bootstrap needed its local socket server before shell command substitution.
+Word counts now consistently treat non-whitespace bytes as word content.
+The rerun passed with real KVM guests. Hurd's priority and fallback console
+warnings need review. King-host operation, replacing the host kernel and
+hardware installation are outside that evidence. Quit the console to discard
+worker state. Revert the source preview with a fresh copy of the previous
+revision. No daily host rollback is needed.
 
 ## P2 offline integration
 
-Run `make package`, then `./phreax verify-noqed /path/to/build/noqed` on the
+Run `make package`, then `./trinityctl verify-noqed /path/to/build/noqed` on the
 [reviewed bundle](docs/noqed.md). The X200 run passed 23 tests and the bundle
 from a clean copy of the pinned revision matched. Noqed execution and upstream
 tests belong in a disposable guest. Local enrollment stays a separate decision.
@@ -21,7 +157,7 @@ revision or return to the previous one, preserving earlier outputs.
 
 ## P1 staging implementation
 
-The [P1 claim](https://github.com/freecomputation/phreax/issues/1#issuecomment-8203946960)
+The [P1 claim](https://github.com/freecomputation/trinity/issues/1#issuecomment-8203946960)
 covers branch `x200/p1-stage`. Run `make package` and `make stage` as a
 regular user. Review `build/stage/manifest.json` and the three files under
 `build/stage/root/`. Run `make stage` again to check that identical output is
@@ -34,8 +170,8 @@ interruption, competing publishers and failure recovery. No tests were skipped.
 Actual X200 behavior, package installation and power loss durability remain
 outside that evidence.
 
-For X200 diagnostics, open Abrowser and run `./phreax browser` and
-`./phreax check`. An exit of 1 calls for evidence review. Keep raw output
+For X200 diagnostics, open Abrowser and run `./trinityctl browser` and
+`./trinityctl check`. An exit of 1 calls for evidence review. Keep raw output
 local. Retain any work in the earlier extracted preview and compare it
 manually before bringing changes into this checkout.
 
@@ -50,11 +186,11 @@ checkout at the prior revision. No host recovery action is required.
 
 - The starter build ran eight Python tests in a Linux development environment. Two package builds on the same toolchain matched. The tests exercised the real APT parser with isolated configuration, later overrides, package contents, executable permissions and synthetic Abrowser process data.
 - The independently maintained Noqed 0.5.0 reference is recorded in [the integration contract](docs/noqed.md). The reference covers source identity and a deterministic bundle. It does not prove any machine is trustworthy.
-- The previous development archive is a starting point. This repository supersedes its instructions. No evidence yet establishes a bootable PHREAX image, a fresh installation on the X200 or a successful rollback.
+- The previous development archive is a starting point. This repository supersedes its instructions. The disposable workstation trial does not establish a bootable Trinity installer image, hardware installation or hardware recovery.
 
 ## Open decisions
 
-Confirm the target Trisquel release and architecture before choosing the installer branch. Decide the package maintainer contact, release signing process and update support capacity before public binary distribution. Choose a tested per-application profile before enabling stricter browser rules. Leave the working profile intact meanwhile.
+The first supported base under test is Trisquel 12 Ecne amd64. Decide the package maintainer contact, release signing process and update support capacity before public binary distribution. Choose a tested per-application profile before enabling stricter browser rules. Leave the working profile intact meanwhile.
 
 ## Next handoff format
 

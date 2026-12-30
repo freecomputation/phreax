@@ -8,7 +8,7 @@ import unittest
 from unittest import mock
 import build
 
-app = runpy.run_path(str(build.ROOT / 'phreax'))
+app = runpy.run_path(str(build.ROOT / 'trinityctl'))
 
 
 class Profile(unittest.TestCase):
@@ -39,9 +39,9 @@ class Profile(unittest.TestCase):
         subprocess.run(['dpkg-deb', '-R', deb, target], check=True)
         paths = {str(p.relative_to(target)) for p in target.rglob('*') if not p.is_dir()}
         self.assertEqual(paths, {build.CONF, 'DEBIAN/control', 'DEBIAN/conffiles',
-                                'usr/bin/phreax', 'usr/share/doc/phreax-profile/copyright'})
+                                'usr/bin/trinityctl', 'usr/share/doc/trinity-profile/copyright'})
         self.assertEqual((target / 'DEBIAN/conffiles').read_text(), '/' + build.CONF + '\n')
-        self.assertTrue(os.access(target / 'usr/bin/phreax', os.X_OK))
+        self.assertTrue(os.access(target / 'usr/bin/trinityctl', os.X_OK))
 
     def test_repeat_build(self):
         a = build.build(self.work / 'first')
@@ -75,7 +75,7 @@ class Profile(unittest.TestCase):
                 path.unlink()
             if kind == 'fifo':
                 os.mkfifo(path)
-            result = subprocess.run([build.ROOT / 'phreax', 'verify-noqed', path],
+            result = subprocess.run([build.ROOT / 'trinityctl', 'verify-noqed', path],
                                     capture_output=True, text=True, timeout=5)
             self.assertEqual(result.returncode, 1)
             self.assertTrue(result.stdout.startswith(state))

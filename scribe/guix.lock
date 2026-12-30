@@ -1,0 +1,27 @@
+# scope package version architecture bytes sha256 source source-version
+G guile-3.0 3.0.9-1build2 amd64 16416 6aa7c8ae9dcbf176d1b4aa2d3fb9ea0b5cec561588a57af1580b4bc0fa95aff3 guile-3.0 3.0.9-1build2
+G guile-bytestructures 1.0.10-3 amd64 225740 6c4fcbfcbc0bb8e1b3c6d6e93e41c092bbff47bf2e1f2fc68f43d00679825180 scheme-bytestructures 1.0.10-3
+G guile-gcrypt 0.4.0-2 amd64 199910 d669c9313a00bae57b825eead0522ba9100ee9eeadcff61314436abc2c516cc7 guile-gcrypt 0.4.0-2
+G guile-git 0.5.2-5 amd64 575718 0511c985f83390a36b81b76bc7d58b0b2f2dfad1fa48ad68ed721dda294cf1bf guile-git 0.5.2-5
+G guile-gnutls 4.0.0-1build2 amd64 129320 a6992bcc622b6210e58eb124247c9d56e21c1c44c0937533d2debb44be5c8f87 guile-gnutls 4.0.0-1build2
+G guile-json 4.7.3-2 amd64 62484 c7757245e712d960048c41d7baa109f48e7db8bef0720be9775ce833fa46e543 guile-json 4.7.3-2
+G guile-lzlib 0.0.2-3 amd64 41566 c647909b1cf21f26e76c7eaa780bfac1dbff590cb42cf3d76880b7de65d7600c guile-lzlib 0.0.2-3
+G guile-sqlite3 0.1.3-3 amd64 59140 79469b18bf108433f876360cd4d5fd959e8d6345ee5a8500f1c67d651dc59cc3 guile-sqlite3 0.1.3-3
+G guile-ssh 0.16.4-1 amd64 264888 7afbd029eabfc6e28271d840d3d3f49c01a0b3348f56fdc798c66fd636ad3329 guile-ssh 0.16.4-1
+G guile-zlib 0.1.0-4 amd64 46964 6c90aee698b9af82c66618018e11721a7a8b2d86abb4d4bff76e835bc78cb06f guile-zlib 0.1.0-4
+G guix 1.4.0-6build1trisquel2 amd64 53033384 dd15c35fe916e143f23b1892cc693ee4b164bbe158803562acd7543a52dc0ee5 guix 1.4.0-6build1trisquel2
+G libgcrypt20-dev 1.10.3-2ubuntu0.2trisquel0 amd64 596338 fb8293f26ecd826bcd54d812c813d416357459d4b1a011505419f02ed544f7fd libgcrypt20 1.10.3-2ubuntu0.2trisquel0
+G libgit2-dev 1.7.2+ds-1ubuntu3.3 amd64 814112 152b89eccbe8d31e5a7171b2aa9b2c3a5d985ab225c1dc8687ff63c118fce6a8 libgit2 1.7.2+ds-1ubuntu3.3
+G libgpg-error-dev 1.47-3build2.1trisquel1 amd64 128374 25cfff2f599f11611b40325818e12dc499ac5eb7c740cfc5aa0967fd7564c91b libgpg-error 1.47-3build2.1trisquel1
+G libguile-ssh14 0.16.4-1 amd64 40286 517401579774a0aca4afdd4858d64ef301a2bcc23ad6647083bf5af8a9d05f29 guile-ssh 0.16.4-1
+G libhttp-parser-dev 2.9.4-6build1 amd64 21484 6815316499d2c11c9fe95ee802c1143ffc95972a88a26caaf16d8af7bf539135 http-parser 2.9.4-6build1
+G liblz-dev 1.14-1 amd64 51748 c2070a065d7756b34ed919edab4d0a2146e1966aeef33aba414fb12cc6555e59 lzlib 1.14-1
+G liblz1 1.14-1 amd64 36366 421a05d3d17e0367b7889a4f041a1dfe241d22e00a51eab2aa8238c214151d23 lzlib 1.14-1
+G libpcre2-32-0 10.42-4ubuntu2.2trisquel1 amd64 198970 6bfec4ee41cf9521b1c0ae633554506f6338c0fae39c0d86c09b1a1cdbb49dba pcre2 10.42-4ubuntu2.2trisquel1
+G libpcre2-dev 10.42-4ubuntu2.2trisquel1 amd64 737276 71a36671f6487c192393a59b2d275d52ba2d87605a5f2584a4f3436472341bf8 pcre2 10.42-4ubuntu2.2trisquel1
+G libpcre2-posix3 10.42-4ubuntu2.2trisquel1 amd64 6752 f76beb364adac4924420e55bd53833eca94dff09af35faaa7b67ccfbf9f901df pcre2 10.42-4ubuntu2.2trisquel1
+G libsqlite3-dev 3.45.1-1ubuntu2.12 amd64 911726 64062a6050a3f00902d6e4289f81ccc602343c71757a4ee5a60f438f8e3e292d sqlite3 3.45.1-1ubuntu2.12
+G libssh-dev 0.10.6-2ubuntu0.6 amd64 251182 e3fc9355fa71694c2c35c4fc4386eac2f85fda883bf9251aef086dfa4f8208f7 libssh 0.10.6-2ubuntu0.6
+G libssh2-1-dev 1.11.0-4.1ubuntu0.24.04.4 amd64 259942 3c38283e72e07da7746c48a4aa8293b2cc573af0410e171cb2afe35467fbe483 libssh2 1.11.0-4.1ubuntu0.24.04.4
+G libssl-dev 3.0.13-0ubuntu3.18trisquel0 amd64 2408232 694d25024896b8500ab56150e199cdcffe82d7c38e941e8a39cfb0d65d79d221 openssl 3.0.13-0ubuntu3.18trisquel0
+G zlib1g-dev 1:1.3.dfsg-3.1ubuntu2.3trisquel0 amd64 894170 935e43c28cd2beac93d6c4cd1cf8c3ca96b8b9b926eb435af654a7b99ad26233 zlib 1:1.3.dfsg-3.1ubuntu2.3trisquel0
