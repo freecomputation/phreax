@@ -11,8 +11,9 @@ Ecne MATE desktop in place. It checks five live protections with Noqed
 before installing Trinity Workbench, desktop themes and system identification.
 The unsigned trial is for disposable offline guests only.
 In the standalone Go checkout, run `GOMAXPROCS=1 make check build`, then
-`./build/pilgrim plan` and `./build/pilgrim preview` as your desktop user.
-The plan and full-screen rehearsal are read-only. On the reference laptop,
+`./build/pilgrim plan` as your desktop user. The plan is read-only.
+The live presentation follows the actual checks. Use `--still` for a
+static display or `--plain` for ASCII output. On the reference laptop,
 `./build/pilgrim plan --x200 --plain` also checks for a signed release
 and local recovery approval. See the [X200 prerequisites](docs/pilgrim.md#physical-x200).
 The older Python preview in this repository remains a backup. Follow the

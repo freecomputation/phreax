@@ -5,10 +5,10 @@ for a Trinity workstation trial on an existing Trisquel 12 Ecne amd64 MATE
 desktop. The first trial runs inside a **disposable, offline QEMU or KVM guest**.
 It uses a local, unsigned package. Recovery requires a complete guest snapshot.
 
-## Build and rehearse
+## Build and check
 
 Choose a new directory. Compare the source revision with the
-[tested trial checkpoint](https://github.com/freecomputation/pilgrim/commit/9b844dca9ee991476c042355ee9693b1c108a7d11b59540c47f71b6cf02c335e)
+[tested trial checkpoint](https://github.com/freecomputation/pilgrim/commit/30677a99273620a26582f4c310ea8091230c2a4913f7918d4250c65a29b789f5)
 and any later changes in the draft before running the code.
 
 ```sh
@@ -23,16 +23,15 @@ dpkg and util-linux. The Go build and tests work offline.
 ```sh
 GOMAXPROCS=1 make check build
 ./build/pilgrim plan
-./build/pilgrim preview
 ```
 
-Both commands after the build are read-only. The full-screen rehearsal follows
-Psalm 119:105 (KJV) from sunrise to the drawing of the Trinity seal. Maximize
-a UTF-8 terminal. Press Enter to skip, add `--still` for a static panel, or
-use `--plain` for ASCII. Set `TRINITY_REDUCE_MOTION=1` to disable animation.
-The portable renderer uses terminal cells. A direct Kitty session can use
-pixel graphics. The older Python commands in the Trinity tree remain as a
-backup and do not run the Go installer.
+The plan is read-only. Maximize a UTF-8 terminal before starting the trial.
+Pilgrim's live presentation follows the checks and includes a red pulse
+at the first change. Add `--still` for static color, `--plain` for ASCII
+or `--details` for technical readings. Set `TRINITY_REDUCE_MOTION=1` to
+disable animation. Consent, authentication and package output remain
+visible. The separate `preview` command is optional. The older Python
+commands in the Trinity tree remain as a backup.
 
 ## Read the plan
 
@@ -53,7 +52,7 @@ does not format or encrypt volumes, upload a report or require AI credentials.
 
 ## Convert a disposable guest
 
-Follow the [acceptance and recovery checks](https://github.com/freecomputation/pilgrim/blob/9b844dca9ee991476c042355ee9693b1c108a7d11b59540c47f71b6cf02c335e/TRIAL.md).
+Follow the [acceptance and recovery checks](https://github.com/freecomputation/pilgrim/blob/30677a99273620a26582f4c310ea8091230c2a4913f7918d4250c65a29b789f5/TRIAL.md).
 Use synthetic files and an ordinary desktop administrator. Disconnect the
 guest network and exclude host drives, shared folders and credentials. Test
 restoration from the powered-off snapshot before proceeding. A VM marker
@@ -87,9 +86,37 @@ applications and package sources. Full system updates, developer tool
 installation, Guix, King and hardware deployment are separate work. This is
 an unsigned development trial with no claim of FSF endorsement.
 
+## Compare the desktop
+
+Use the [Neofetch profile](../tools/x200-neofetch.conf) in the same MATE
+account before conversion and after signing in again. Review the config
+first because Neofetch runs it as shell code. From the Trinity checkout
+with the Trisquel build of Neofetch available, run
+
+```sh
+sh tools/x200-fetch.sh
+```
+
+The helper uses the checked Neofetch 7.1.0-4trisquel1 script in the
+private lab when available. Elsewhere it uses the installed package.
+It never installs packages or starts Pilgrim.
+
+Compare the OS name and three theme settings. Expect the kernel and desktop
+to stay the same on the control system. The profile omits the default
+user and host title and limits the theme names it prints. A terminal
+prompt or title bar can still identify a user. Review any capture privately
+before sharing it. Use both Pilgrim verifiers and the preservation checks
+to confirm the result.
+
+The [Go viewer source](../tools/try-trinity/main.go) archives the earlier
+offline desktop test with Noqed. It references the private pilot9 guest
+and its matching disc. The checkout contains no guest disks or credentials.
+Run its two offline tests with
+`go test tools/try-trinity/main.go tools/try-trinity/main_test.go`.
+
 ## Physical X200
 
-The [hardware draft](https://github.com/freecomputation/pilgrim/blob/9b844dca9ee991476c042355ee9693b1c108a7d11b59540c47f71b6cf02c335e/X200.md)
+The [hardware draft](https://github.com/freecomputation/pilgrim/blob/30677a99273620a26582f4c310ea8091230c2a4913f7918d4250c65a29b789f5/X200.md)
 targets the laptop's installed Ecne MATE session. Run
 `./build/pilgrim plan --x200 --plain` as the desktop user. This is also
 the default plan on the reference X200. The plan checks the installed
@@ -99,7 +126,7 @@ Stop at any HOLD. The guest trial cannot authorize a physical installation.
 `GOMAXPROCS=1 make candidate` builds an unsigned candidate for review.
 The maintainer must independently authenticate the release and signing
 key. The owner must test an offline backup, rescue boot, console and restore
-on a separate target using the [recovery guide](https://github.com/freecomputation/pilgrim/blob/9b844dca9ee991476c042355ee9693b1c108a7d11b59540c47f71b6cf02c335e/RECOVERY.md).
+on a separate target using the [recovery guide](https://github.com/freecomputation/pilgrim/blob/30677a99273620a26582f4c310ea8091230c2a4913f7918d4250c65a29b789f5/RECOVERY.md).
 The local approval records that drill for the exact release. Pilgrim
 cannot perform or independently verify the drill.
 

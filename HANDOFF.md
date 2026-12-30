@@ -22,7 +22,38 @@ builds on the [P2 draft](https://github.com/freecomputation/trinity/pull/3).
 The current system name is Trinity GNU/Linux. The earlier command is now
 `trinityctl`. Do not install development packages on the daily host.
 
-## Pilgrim with automatic Noqed checks
+## Live Pilgrim and desktop comparison
+
+The [current Go draft](https://github.com/freecomputation/pilgrim/commit/30677a99273620a26582f4c310ea8091230c2a4913f7918d4250c65a29b789f5)
+is `0.1~trial2+x200.2`. All 54 tests, the race detector, vet and nine
+terminal checks passed. A clean rebuild from the fetched Git tree reproduced
+the executable, package, recovery guide and manifest byte for byte.
+The package lists fourteen files. Its control archive has no maintainer
+scripts. The manifest is unsigned. No hardware installation was attempted.
+
+Two offline guest processes terminated with status 143 during the live
+trials. The cause remains unknown. Both disk images passed a read-only
+image check. Cold starts on separate copies of both disks passed the
+original and installed verifiers, all five Noqed readings and the full
+preservation comparison below. A matching repeat on the first copy made
+no changes. On the second, Neofetch reported the new OS and three themes
+with unchanged kernel and MATE versions. Both recovered guests powered
+down cleanly. Each used a directly loaded control kernel. A continuous
+run from consent through completion remains unverified on this revision.
+
+The earlier Go viewer is archived under `tools/try-trinity`. Two offline
+tests and vet passed and the rebuilt viewer matched the tested executable.
+The [comparison helper](docs/pilgrim.md#compare-the-desktop) reproduced
+the six-field Neofetch baseline and stopped on a changed local copy or
+missing profile. Keep machine reports private.
+
+Run `./pilgrim-go/build/pilgrim plan --x200 --plain` in the combined
+checkout. Its read-only check returned 1. The installed Noqed pin and
+all five settings passed. A signed, independently authenticated X200 kit
+and tested offline recovery remain outstanding. No rollback is needed
+on the laptop. Use the original powered-off snapshot for guest rollback.
+
+## Earlier Pilgrim with automatic Noqed checks
 
 Use the [standalone Go draft](https://github.com/freecomputation/pilgrim/pull/1)
 on `x200/pilgrim-go`. In a clean Go checkout run `GOMAXPROCS=1 make candidate`.
