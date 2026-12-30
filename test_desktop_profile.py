@@ -5,9 +5,7 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / 'desktop'))
-sys.path.insert(0, str(Path(__file__).resolve().parent / 'terminal_core'))
-from desktop_profile import PANEL_ID, TERMINAL_KEYS, Profile, compact, launch_entry, palette, variant
-from shell_workspace import INK, PAPER, ansi_colors
+from desktop_profile import PANEL_ID, Profile, managed_theme, stop_wallpaper
 
 
 class Value:
@@ -24,6 +22,9 @@ class Memory:
         self.default = default or {}
         self.locked = set()
         self.reject = None
+
+    def get_default_value(self, key):
+        return Value(self.default.get(key))
 
     def get_user_value(self, key):
         return Value(self.values[key]) if key in self.values else None
@@ -54,10 +55,9 @@ class NoIO(Profile):
     def __init__(self):
         self.state = {}
         self.general = Memory({'object-id-list': ['clock', 'windows']})
-        self.bottom = 'test'
-        self.default_terminal = None
-        self.store = Memory({'gtk-theme': 'original', 'size': 46})
-        self.keys = {'gtk': (self.store, 'gtk-theme'), 'size/test': (self.store, 'size')}
+        self.store = Memory({'gtk-theme': 'Light', 'icon-theme': 'Folders', 'theme': 'Frame', 'size': 46})
+        self.keys = {'gtk': (self.store, 'gtk-theme'), 'size/test': (self.store, 'size'),
+                     'icons': (self.store, 'icon-theme'), 'windows': (self.store, 'theme')}
         self.objects = {}
         self.gio = self
         self.Settings = self
@@ -74,162 +74,142 @@ class NoIO(Profile):
 
 
 class ProfileTests(unittest.TestCase):
-    def test_switch_themes_and_restore_implicit_defaults(self):
+    def test_legacy_package_restores_distribution_defaults_only(self):
         profile = NoIO()
-        profile.stage(dict(profile.panel_changes(), gtk='Trinity-black'))
-        profile.keep()
-        profile.stage({'gtk': 'Trinity-white'})
-        profile.keep()
-        self.assertEqual(profile.store.values, {'size': 32, 'gtk-theme': 'Trinity-white'})
+        profile.store.values = {'gtk-theme': 'Trinity', 'theme': 'Trinity',
+                                'icon-theme': 'Trinity', 'size': 46, 'picture': 'my wallpaper'}
+        self.assertEqual(profile.restore(), 3)
+        self.assertEqual(profile.store.values, {'size': 46, 'picture': 'my wallpaper'})
+        self.assertEqual(profile.store.get_string('theme'), 'Frame')
+        self.assertTrue(profile.state['disabled'])
+        self.assertEqual(profile.restore(), 0)
+
+    def test_only_generated_theme_names_are_recognized(self):
+        for value in ('Trinity', 'Trinity-white', 'Trinity-blue-5a21d54f491719b5'):
+            self.assertTrue(managed_theme(value))
+        for value in ('Trinity-MyTheme', 'Trinity-black-cafe', 'User-Trinity', 'Other', None):
+            self.assertFalse(managed_theme(value))
+
+    def test_saved_settings_and_interrupted_preview(self):
+        profile = NoIO()
+        profile.store.values = {'gtk-theme': 'Trinity-white', 'icon-theme': 'Trinity-blue',
+                                'theme': 'Trinity-blue', 'size': 32}
+        profile.state = {'trial': {'gtk': ['Trinity-blue', 'Trinity-white']},
+                         'changes': {'gtk': ['My own GTK', 'Trinity-blue'],
+                                     'icons': [None, 'Trinity-blue'],
+                                     'windows': ['Trinity', 'Trinity-blue'],
+                                     'size/test': [46, 32]}}
+        self.assertEqual(profile.restore(), 1)
+        self.assertEqual(profile.store.values, {'gtk-theme': 'My own GTK', 'size': 46})
+
+    def test_later_user_selections_survive(self):
+        profile = NoIO()
+        profile.store.values = {'gtk-theme': 'My theme', 'icon-theme': 'Blue',
+                                'theme': 'Trinity', 'size': 51}
+        profile.state['changes'] = {'gtk': [None, 'Trinity-blue'], 'size/test': [46, 32]}
         profile.restore()
-        self.assertEqual(profile.store.values, {})
+        self.assertEqual(profile.store.values,
+                         {'gtk-theme': 'My theme', 'icon-theme': 'Blue', 'size': 51})
 
-    def test_preview_cancel_and_restore_keep_user_changes(self):
+    def test_panel_background_and_terminal_restore(self):
         profile = NoIO()
-        profile.store.values['size'] = 42
-        profile.stage(dict(profile.panel_changes(), gtk='Trinity-blue'))
-        profile.keep()
-        profile.stage({'gtk': 'Trinity-white'})
-        profile.revert_trial()
-        self.assertEqual(profile.store.values['gtk-theme'], 'Trinity-blue')
-        profile.store.values['gtk-theme'] = 'chosen later'
+        panel = Memory()
+        panel.values = {'type': 'none', 'image': 'original.png', 'color': '#123456'}
+        term = Memory()
+        term.values = {'palette': 'new', 'use-theme-colors': False,
+                       'foreground-color': 'edited', 'custom-command': '/bin/bash'}
+        profile.keys['background/test'] = (panel, 'type')
+        edits = {'background/test': ['image', 'none']}
+        for key, before, applied in (('palette', 'old', 'new'),
+                                     ('use-theme-colors', True, False),
+                                     ('foreground-color', 'old', 'themed')):
+            name = 'terminal/main/' + key
+            profile.keys[name] = (term, key)
+            edits[name] = [before, applied]
+        profile.state['changes'] = edits
         profile.restore()
-        self.assertEqual(profile.store.values, {'size': 42, 'gtk-theme': 'chosen later'})
+        self.assertEqual(panel.values, {'type': 'image', 'image': 'original.png', 'color': '#123456'})
+        self.assertEqual(term.values, {'palette': 'old', 'use-theme-colors': True,
+                                      'foreground-color': 'edited', 'custom-command': '/bin/bash'})
 
-    def test_locked_key_blocks_before_any_edit(self):
+    def test_only_the_owned_launcher_is_removed(self):
         profile = NoIO()
-        profile.store.locked.add('gtk-theme')
-        self.assertRaises(ValueError, profile.stage, {'size/test': 32, 'gtk': 'new'})
-        self.assertFalse(profile.store.values)
-
-    def test_partial_failure_unwinds(self):
-        profile = NoIO()
-        profile.store.reject = 'gtk-theme'
-        self.assertRaises(ValueError, profile.stage, {'size/test': 32, 'gtk': 'new'})
-        self.assertFalse(profile.store.values)
-        self.assertNotIn('trial', profile.state)
-
-    def test_registration_is_idempotent_and_removes_just_our_launcher(self):
-        profile = NoIO()
-        self.assertTrue(profile.attach('/app/desktop-hub.desktop'))
-        self.assertTrue(profile.attach('/app/desktop-hub.desktop'))
-        key = 'object-id-list'
-        self.assertEqual(profile.general.values[key], ['clock', 'windows', PANEL_ID])
-        profile.general.values[key].append('network')
-        profile.detach()
-        self.assertEqual(profile.general.values[key], ['clock', 'windows', 'network'])
-        self.assertFalse(profile.objects[PANEL_ID].values)
-
-    def test_temporary_launcher_does_not_survive_a_keep_or_cancel(self):
-        for keep in (False, True):
-            profile = NoIO()
-            profile.stage({'gtk': 'Trinity-blue'})
-            profile.state['trial_launcher'] = True
-            self.assertTrue(profile.attach('/preview/hub.desktop'))
-            if keep:
-                profile.keep()
-            profile.revert_trial()
-            self.assertNotIn('launcher', profile.state)
-            self.assertNotIn('trial_launcher', profile.state)
-            self.assertNotIn(PANEL_ID, profile.general.get_strv('object-id-list'))
-            self.assertEqual(profile.store.get_string('gtk-theme'),
-                             'Trinity-blue' if keep else 'original')
-
-    def test_protect_existing_panel_object(self):
-        profile = NoIO()
-        profile.panel_object(PANEL_ID).set_string('launcher-location', 'my-program')
-        self.assertFalse(profile.attach('/app/desktop-hub.desktop'))
-        profile.detach()
-        self.assertEqual(profile.objects[PANEL_ID].get_string('launcher-location'), 'my-program')
-
-    def test_missing_or_locked_panel(self):
-        profile = NoIO()
-        profile.general.values['locked-down'] = True
-        self.assertFalse(profile.attach('launch'))
-        self.assertEqual(profile.panel_changes(), {})
-        profile.bottom = None
-        self.assertFalse(profile.attach('launch'))
-        self.assertEqual(profile.panel_changes(), {})
-
-    def test_bottom_background_preview_preserves_image_color_and_other_panels(self):
-        for setting in ('color', 'image'):
-            profile = NoIO()
-            panel = Memory()
-            panel.values = {'type': setting, 'color': '#123456', 'image': 'original.png'}
-            original = dict(panel.values)
-            other = Memory({'type': 'image'})
-            profile.keys['background/test'] = (panel, 'type')
-            profile.keys['background/another'] = (other, 'type')
-            profile.stage(profile.panel_changes())
-            self.assertEqual(panel.get_string('type'), 'none')
-            self.assertFalse(other.values)
-            profile.revert_trial()
-            self.assertEqual(panel.values, original)
-            panel.locked.add('type')
-            self.assertNotIn('background/test', profile.panel_changes())
-
-    def test_restoring_respects_manual_background_change(self):
-        profile = NoIO()
-        base = Memory({'type': 'image'})
-        profile.keys['background/test'] = (base, 'type')
-        profile.stage(profile.panel_changes())
-        profile.keep()
-        base.set_string('type', 'color')
+        profile.general.values['object-id-list'] = ['clock', PANEL_ID, 'windows', 'network']
+        profile.state['launcher'] = '/path/to/desktop-hub.desktop'
+        obj = profile.panel_object(PANEL_ID)
+        obj.values = {'object-type': 'launcher', 'launcher-location': profile.state['launcher'],
+                      'position': 88, 'toplevel-id': 'bottom'}
         profile.restore()
-        self.assertEqual(base.get_string('type'), 'color')
+        self.assertEqual(profile.general.get_strv('object-id-list'), ['clock', 'windows', 'network'])
+        self.assertFalse(obj.values)
 
-    def test_color_change_preserves_command_profile_and_later_edits(self):
+    def test_repurposed_launcher_stays(self):
         profile = NoIO()
-        profile.default_terminal = 'main'
-        terminal = Memory({'use-theme-colors': True, 'bold-color-same-as-fg': True})
-        terminal.values = {'custom-command': '/bin/bash', 'palette': 'old'}
-        other = Memory()
-        for key in TERMINAL_KEYS:
-            profile.keys['terminal/main/' + key] = (terminal, key)
-            profile.keys['terminal/other/' + key] = (other, key)
-        for selection in ('blue', 'white'):
-            profile.stage(profile.workspace_changes(selection))
-            profile.keep()
-            self.assertEqual(terminal.get_string('foreground-color'), INK[selection])
-            self.assertEqual(terminal.get_string('background-color'), PAPER[selection])
-            self.assertEqual(terminal.get_string('palette').split(':'), ansi_colors(selection))
-            self.assertEqual(terminal.values['use-theme-colors'], False)
-            self.assertNotIn('bold-color-same-as-fg', terminal.values)
-        self.assertFalse(other.values)
-        terminal.set_string('foreground-color', 'chosen later')
+        profile.general.values['object-id-list'] = [PANEL_ID]
+        profile.state['launcher'] = 'old'
+        obj = profile.panel_object(PANEL_ID)
+        obj.values = {'object-type': 'launcher', 'launcher-location': 'mine'}
         profile.restore()
-        self.assertEqual(terminal.values, {'foreground-color': 'chosen later',
-                                           'palette': 'old', 'custom-command': '/bin/bash'})
+        self.assertIn(PANEL_ID, profile.general.get_strv('object-id-list'))
+        self.assertEqual(obj.get_string('launcher-location'), 'mine')
 
-    def test_terminal_is_optional_and_locked_colors_skip_the_whole_group(self):
+    def test_locked_setting_keeps_the_record_for_retry(self):
         profile = NoIO()
-        self.assertFalse(profile.terminal_changes('black'))
-        terminal = Memory()
-        profile.default_terminal = 'main'
-        for key in TERMINAL_KEYS:
-            profile.keys['terminal/main/' + key] = (terminal, key)
-        terminal.locked.add('palette')
-        self.assertFalse(profile.terminal_changes('black'))
-        self.assertEqual(profile.workspace_changes('black'), {'size/test': 32})
+        profile.store.locked.add('size')
+        profile.store.values['size'] = 32
+        profile.state['changes'] = {'size/test': [46, 32]}
+        self.assertRaises(ValueError, profile.restore)
+        self.assertIn('changes', profile.state)
+        self.assertEqual(profile.store.get_int('size'), 32)
 
-    def test_height_respects_compact_and_accessible_panels(self):
-        self.assertEqual([compact(i) for i in (24, 32, 36, 46, 64)], [24, 32, 32, 32, 64])
+    def test_invalid_saved_value_never_sets_another_type(self):
+        profile = NoIO()
+        profile.store.values['size'] = 32
+        profile.state['changes'] = {'size/test': ['big', 32]}
+        self.assertRaises(ValueError, profile.restore)
+        self.assertEqual(profile.store.get_int('size'), 32)
 
-    def test_variant_is_one_pass_even_on_white(self):
-        data = '#10171e #d9e6e9 #15202a'
-        self.assertEqual(palette(data, 'white'), '#f0f4f4 #203147 #e3ecf0')
-        self.assertEqual(palette(data, 'Trinity-blue-31a'), '#111526 #e0e4fa #171d33')
-        self.assertEqual(palette(data, 'Trinity'), data)
-        self.assertEqual(variant('none'), 'black')
+    def test_malformed_entry_record_is_preserved(self):
+        profile = NoIO()
+        profile.store.values['theme'] = 'Trinity'
+        profile.state = {'entries': []}
+        self.assertRaises(ValueError, profile.restore)
+        self.assertEqual(profile.store.get_string('theme'), 'Trinity')
+        self.assertEqual(profile.state, {'entries': []})
 
-    def test_session_launcher_preserves_the_fixed_argument(self):
-        text = 'Exec=/usr/bin/desktop-hub --session\nTryExec=/usr/bin/desktop-hub\n'
-        root = Path('/area with spaces')
-        self.assertEqual(launch_entry(text, root),
-                         'Exec="/area with spaces/desktop-hub" --session\n'
-                         'TryExec=/area with spaces/desktop-hub\n')
-        for bad in ('relative', '/with%f', '/evil" gap', '/next\nExec=x'):
-            self.assertRaises(ValueError, launch_entry, text, Path(bad))
+    def test_linked_entries_are_never_followed(self):
+        class Link:
+            def is_symlink(self):
+                return True
+
+        profile = NoIO()
+        profile.links['desktop-session.desktop'] = Link()
+        profile.state = {'entries': {'desktop-session.desktop': 'saved'}}
+        self.assertEqual(profile.restore(), 0)
+
+    def test_wallpaper_shutdown_never_forces_a_shell_to_exit(self):
+        class Session:
+            HANDLES_COMMAND_LINE = 1
+
+            def __init__(self):
+                self.ApplicationFlags = self
+                self.requests = []
+
+            def Application(self, **kwargs):
+                return self
+
+            def connect(self, *args):
+                pass
+
+            def run(self, args):
+                self.requests.append(args[1])
+                return 1 if self.busy and args[1] == 'stop' else 0
+
+        for busy in (True, False):
+            session = Session()
+            session.busy = busy
+            self.assertEqual(stop_wallpaper(session), int(busy))
+            self.assertEqual(session.requests, ['stop', 'panel-off'] if busy else ['stop'])
 
 
 if __name__ == '__main__':

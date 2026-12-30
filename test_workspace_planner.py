@@ -10,6 +10,11 @@ from workspace_planner import TASKS, TOOLS, describe, dispatch, match, window_in
 
 
 class PlannerTests(unittest.TestCase):
+    def test_shell_uses_mate_even_if_old_wallpaper_is_installed(self):
+        apps = ['desktop-terminal.desktop', 'mate-terminal.desktop']
+        self.assertEqual(workspace('shell', apps)['ids'], ['mate-terminal.desktop'])
+        self.assertTrue(workspace('shell', apps[:1])['missing'])
+
     def test_combine_without_duplicates(self):
         apps = ['pluma.desktop', 'caja-browser.desktop', 'abrowser.desktop']
         plan = workspace('Write + research + write', apps)

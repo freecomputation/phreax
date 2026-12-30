@@ -69,12 +69,11 @@ enrollment records and credentials off that media.
    the plan and proposed changes. Press Enter at confirmation to cancel.
    The guest's sudo program handles any password prompt.
 2. Watch the six stages of inspection, security-guardian checks, package preparation,
-   installation, desktop activation and verification. workstation-installer compares
+   installation, desktop comparison and verification. workstation-installer compares
    security-guardian's report with the live kernel settings before package work.
-   It preserves the vendor identity link, installs `trinity-workstation`
-   and activates the GTK, icon and window themes for the current account.
-   It compares the existing wallpaper settings and verifies package files,
-   ownership and desktop state before reporting success.
+   It preserves the vendor identity link and installs `trinity-workstation`.
+   It compares the GTK, icon, window and wallpaper settings with the values
+   read before installation and verifies package files and ownership.
 3. Verify the current session immediately. Open **workstation-installer** or
    run `workstation-installer verify` inside MATE. Repeat verification with the original
    reviewed executable. A matching rerun should make no changes.

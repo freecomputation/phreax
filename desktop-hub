@@ -1,5 +1,5 @@
 #!/usr/bin/python3 -I
-"""Open, resume and combine tasks from the Trinity panel."""
+"""Open, resume and combine tasks on MATE."""
 
 import argparse
 import os
@@ -11,20 +11,15 @@ sys.dont_write_bytecode = True
 HERE = Path(__file__).resolve().parent
 CORE = HERE.parent / 'lib/trinity/desktop-hub' if HERE.name == 'bin' else HERE / 'desktop'
 sys.path.insert(0, str(CORE))
-TERMINAL = CORE.parent / ('desktop-terminal' if HERE.name == 'bin' else 'terminal_core')
-sys.path.insert(0, str(TERMINAL))
 
 from workspace_planner import TASKS, TOOLS, ReturnStack, describe, dispatch, match
 from workspace_planner import task_request, window_index, window_plan, workspace
-from desktop_profile import command, palette, confirm_theme
+from desktop_profile import command
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     modes = parser.add_mutually_exclusive_group()
-    for action in ('install', 'preview'):
-        modes.add_argument('--' + action, choices=('black', 'white', 'blue'), nargs='?',
-                           const='blue', help=action + ' the MATE desktop for this user')
     modes.add_argument('--restore', action='store_true', help='restore the previous desktop')
     modes.add_argument('--check', action='store_true', help='inspect the session without changes')
     modes.add_argument('--session', action='store_true', help=argparse.SUPPRESS)
@@ -33,10 +28,15 @@ def main():
     args = parser.parse_args()
     if os.getuid() == 0 or os.geteuid() != os.getuid() or os.getgid() != os.getegid():
         sys.exit('Open desktop-hub as the desktop user.')
+    if args.session:
+        # A previous version registered this login command.
+        return 0
+    if args.restore or args.check:
+        return command(args.restore)
     request = ('hub', '')
     if args.task is not None:
         if args.task == ['--help']:
-            print('desk [--plan] files + write    desk -    tasks: ' + ' '.join(TASKS))
+            print('desktop-hub --task [--plan] files + write    tasks: ' + ' '.join(TASKS))
             return 0
         try:
             request = task_request(args.task)
@@ -59,8 +59,6 @@ def main():
     except (ImportError, ValueError):
         sys.exit('desktop-hub requires Python 3 with GTK 3 introspection.')
 
-    if args.session or args.install or args.preview or args.restore or args.check:
-        return command(args, HERE, CORE)
     try:
         gi.require_version('Wnck', '3.0')
         from gi.repository import Wnck
@@ -143,7 +141,7 @@ def main():
 
     def focus_after_launch(plan, before, inventory):
         """Never fold anything until *all* targets are visible and identified."""
-        if screen is None or not before or 'desktop-terminal.desktop' in plan['ids']:
+        if screen is None or not before:
             return
         active = screen.get_active_workspace()
         expires = GLib.get_monotonic_time() + 6000000
@@ -176,51 +174,27 @@ def main():
                 return 0
             if mode != 'plan':
                 app.get_windows()[0].destroy()
-        window = Gtk.ApplicationWindow(application=app, title='Trinity  /  desktop-hub')
-        window.set_name('desktop-hub')
-        window.set_icon_name('desktop-hub')
-        window.set_type_hint(Gdk.WindowTypeHint.UTILITY)
-        window.set_decorated(False)
-        window.set_skip_taskbar_hint(True)
-        window.set_skip_pager_hint(True)
-        window.set_position(Gtk.WindowPosition.NONE)
+        window = Gtk.ApplicationWindow(application=app, title='Trinity Tasks')
+        window.set_icon_name('system-run')
+        window.set_default_size(600, 440)
+        window.set_border_width(12)
+        window.set_position(Gtk.WindowPosition.CENTER)
         display = window.get_screen().get_display()
-        monitor = display.get_primary_monitor() or display.get_monitor(0)
-        if monitor:
-            area = monitor.get_workarea()
-            width = min(652, max(1, area.width - 16))
-            height = min(468, max(1, area.height - 16))
-            window.set_default_size(width, height)
-            window.move(area.x + 8, area.y + area.height - height - 8)
-        style = Gtk.CssProvider()
-        settings = Gtk.Settings.get_default()
-
-        def refresh_theme(*_):
-            name = settings.get_property('gtk-theme-name')
-            style.load_from_data(palette((CORE / 'hub.css').read_text('utf-8'), name).encode())
-
-        refresh_theme()
-        changed = settings.connect('notify::gtk-theme-name', refresh_theme)
-        window.connect('destroy', lambda *_: settings.disconnect(changed))
-        target = window.get_screen()
-        Gtk.StyleContext.add_provider_for_screen(target, style, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
-        window.connect('destroy', lambda *_: Gtk.StyleContext.remove_provider_for_screen(target, style))
 
         def label(title, role):
             item = Gtk.Label(label=title, xalign=0)
-            item.get_style_context().add_class(role)
+            if role in ('hint', 'subtitle', 'receipt'):
+                item.get_style_context().add_class('dim-label')
             item.set_ellipsize(Pango.EllipsizeMode.END)
             return item
 
         apps = {}
         for entry in Gio.AppInfo.get_all():
             key = entry.get_id()
-            if key and key != 'desktop-hub.desktop' and entry.should_show():
+            if key and key not in ('desktop-hub.desktop', 'desktop-terminal.desktop') and entry.should_show():
                 apps[key] = entry
         titles = {key: ' '.join(item.get_display_name().split())[:100]
                   for key, item in apps.items()}
-        if (HERE / 'desktop-terminal').is_file():
-            titles['desktop-terminal.desktop'] = 'desktop-terminal'
         classes = {key: entry.get_startup_wm_class() if hasattr(entry, 'get_startup_wm_class')
                    else None for key, entry in apps.items()}
 
@@ -252,12 +226,13 @@ def main():
                     print('window tracking unavailable    gir1.2-wnck-3.0')
             window.destroy()
             return int(bool(plan['missing']))
-        frame = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        frame = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
         window.add(frame)
-        header = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
-        header.get_style_context().add_class('mast')
-        bar = Gtk.Box(spacing=6)
-        bar.pack_start(label('trinity    /    desktop-hub', 'identity'), True, True, 0)
+        header = Gtk.Box(spacing=8)
+        query = Gtk.SearchEntry()
+        query.set_max_length(128)
+        query.set_placeholder_text('Search applications or combine tasks with +')
+        header.pack_start(query, True, True, 0)
 
         def go_back(_button=None):
             if back():
@@ -266,39 +241,9 @@ def main():
                 message.set_text('No previous task on this workspace')
 
         if history.frames or pending[0] is not None:
-            undo = Gtk.Button.new_with_label('back %02d' % len(history.frames))
+            undo = Gtk.Button.new_with_label('Back')
             undo.connect('clicked', go_back)
-            bar.pack_start(undo, False, False, 0)
-        bar.pack_start(label('shell', 'hint'), False, False, 2)
-
-        def shell(_button, number):
-            try:
-                Gio.Subprocess.new([str(HERE / 'desktop-terminal'), '--select', str(number)],
-                                   Gio.SubprocessFlags.NONE)
-            except GLib.Error:
-                message.set_text('Unable to launch desktop-terminal')
-                return
-            if screen is not None:
-                screen.toggle_showing_desktop(True)
-            window.destroy()
-
-        for number in range(1, 4):
-            slot = Gtk.Button.new_with_label('%02d' % number)
-            slot.set_tooltip_text('Desktop shell %d    Alt+%d' % (number, number))
-            slot.connect('clicked', shell, number)
-            bar.pack_start(slot, False, False, 0)
-
-        def select_theme(_button):
-            confirm_theme(window, HERE, CORE)
-
-        themes = Gtk.Button.new_with_label('theme')
-        themes.connect('clicked', select_theme)
-        bar.pack_end(themes, False, False, 0)
-        header.pack_start(bar, False, False, 0)
-        query = Gtk.Entry()
-        query.set_max_length(128)
-        query.set_placeholder_text('find apps    /    combine tasks with +')
-        header.pack_start(query, False, False, 0)
+            header.pack_start(undo, False, False, 0)
         frame.pack_start(header, False, False, 0)
         pane = Gtk.ScrolledWindow()
         pane.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
@@ -334,14 +279,6 @@ def main():
             stamp = Gtk.get_current_event_time()
 
             def resume_or_open(key):
-                if key == 'desktop-terminal.desktop':
-                    try:
-                        Gio.Subprocess.new([str(HERE / 'desktop-terminal')], Gio.SubprocessFlags.NONE)
-                        if screen is not None and len(plan['ids']) == 1:
-                            screen.toggle_showing_desktop(True)
-                        return True
-                    except GLib.Error:
-                        return False
                 if from_shell and key in TOOLS['files'] and folder:
                     return launch(key, True)
                 if key not in current:
@@ -401,15 +338,14 @@ def main():
                 return
             if text and '+' not in text:
                 for key in match(text, titles):
-                    add({'title': titles[key], 'icon': (apps[key].get_icon() if key in apps
-                                                          else 'utilities-terminal'),
+                    add({'title': titles[key], 'icon': apps[key].get_icon(),
                          'ids': [key], 'missing': []})
             results.show_all()
             first = results.get_row_at_index(0)
             if first:
                 results.select_row(first)
-            keys = ('enter  open   alt+enter  focus   alt+backspace  return   ctrl+enter  new'
-                    if screen is not None else 'enter  open    alt+1–3  shell    esc  back')
+            keys = ('Enter to open    Alt+Enter to focus    Alt+Backspace to return    Ctrl+Enter for new'
+                    if screen is not None else 'Enter to open    Escape to close')
             message.set_text(keys if first else 'No matching task or application')
             pane.get_vadjustment().set_value(0)
 
@@ -421,10 +357,6 @@ def main():
                 if event.keyval in (Gdk.KEY_Return, Gdk.KEY_KP_Enter):
                     start(results, results.get_selected_row(), focus=True)
                     return True
-            if (event.state & Gdk.ModifierType.MOD1_MASK
-                    and Gdk.KEY_1 <= event.keyval <= Gdk.KEY_3):
-                shell(None, event.keyval - Gdk.KEY_1 + 1)
-                return True
             if (event.state & Gdk.ModifierType.CONTROL_MASK
                     and event.keyval in (Gdk.KEY_Return, Gdk.KEY_KP_Enter)):
                 start(results, results.get_selected_row(), fresh=True)

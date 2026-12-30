@@ -13,7 +13,7 @@ sys.path.insert(0, str(ROOT / 'console_core'))
 
 from wires import BLOCKS, WIRES
 
-PROGRAMS = {'system-console', 'system-coordinator', 'desktop-terminal', 'desktop-hub'}
+PROGRAMS = {'system-console', 'system-coordinator', 'desktop-hub'}
 TOOLS = {'trinityctl', 'workstation-preview', 'image-builder', 'boot-lab', 'guest-launcher', 'master-controller'}
 
 
@@ -33,7 +33,7 @@ class AssemblyTests(unittest.TestCase):
 
     def test_each_menu_and_autostart_command_matches_its_install_path(self):
         entries = [item for item in self.lock['files'] if item['source'].endswith('.desktop')]
-        self.assertEqual(len(entries), len(PROGRAMS) + 1)
+        self.assertEqual(len(entries), len(PROGRAMS))
         names = set()
         for item in entries:
             config = ConfigParser(interpolation=None)
@@ -42,17 +42,23 @@ class AssemblyTests(unittest.TestCase):
             name = entry['Name']
             names.add(name)
             self.assertEqual(item['source'], 'desktop/' + name + '.desktop')
-            command = '/usr/bin/' + ('desktop-hub' if name == 'desktop-session' else name)
+            command = '/usr/bin/' + name
             self.assertEqual(entry['TryExec'], command)
-            session = name in ('system-coordinator', 'desktop-session')
-            args = {'system-coordinator': ' session', 'desktop-session': ' --session'}
-            self.assertEqual(entry['Exec'], command + args.get(name, ''))
-            if name == 'desktop-session':
-                self.assertEqual(entry['OnlyShowIn'], 'MATE;')
-                self.assertTrue(entry.getboolean('NoDisplay'))
+            session = name == 'system-coordinator'
+            self.assertEqual(entry['Exec'], command + (' session' if session else ''))
             self.assertEqual(item['path'].startswith('etc/xdg/autostart/'), session)
             self.assertEqual(entry.getboolean('Terminal'), name == 'system-console')
-        self.assertEqual(names, PROGRAMS | {'desktop-session'})
+        self.assertEqual(names, PROGRAMS)
+
+    def test_workstation_leaves_desktop_appearance_to_mate(self):
+        paths = [item['path'] for item in self.lock['files']]
+        self.assertEqual([p for p in paths if p.startswith('etc/xdg/autostart/')],
+                         ['etc/xdg/autostart/system-coordinator.desktop'])
+        for path in paths:
+            self.assertNotIn('desktop-terminal', path)
+            self.assertFalse(path.endswith('.css'))
+            self.assertFalse(path.startswith(('usr/share/themes/', 'usr/share/icons/',
+                                              'usr/share/backgrounds/')))
 
     def test_every_simulation_block_has_one_documented_name(self):
         self.assertEqual(len(set(BLOCKS)), len(BLOCKS))

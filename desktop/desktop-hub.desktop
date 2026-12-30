@@ -2,10 +2,10 @@
 Type=Application
 Name=desktop-hub
 GenericName=Trinity workspace launcher
-Comment=Resume windows, combine tasks and switch desktop shells
+Comment=Find applications and resume tasks on MATE
 Exec=/usr/bin/desktop-hub
 TryExec=/usr/bin/desktop-hub
-Icon=desktop-hub
+Icon=system-run
 Terminal=false
 Categories=Utility;
 Keywords=Trinity;workspace;tasks;launcher;search;

@@ -20,19 +20,10 @@ from tuning import unique
 
 
 EXTRAS = {
-    'desktop/desktop-session.desktop': ('etc/xdg/autostart/desktop-session.desktop', '0644'),
     'desktop/desktop_profile.py': ('usr/lib/trinity/desktop-hub/desktop_profile.py', '0644'),
-    'terminal_core/landscape.py': ('usr/lib/trinity/desktop-terminal/landscape.py', '0644'),
-    'terminal_core/desktop.bash': ('usr/lib/trinity/desktop-terminal/desktop.bash', '0644'),
-    'desktop-terminal': ('usr/bin/desktop-terminal', '0755'),
-    'desktop/desktop-terminal.desktop': ('usr/share/applications/desktop-terminal.desktop', '0644'),
-    'terminal_core/desktop_surface.py': ('usr/lib/trinity/desktop-terminal/desktop_surface.py', '0644'),
-    'terminal_core/shell_workspace.py': ('usr/lib/trinity/desktop-terminal/shell_workspace.py', '0644'),
-    'terminal_core/surface.css': ('usr/lib/trinity/desktop-terminal/surface.css', '0644'),
     'desktop-hub': ('usr/bin/desktop-hub', '0755'),
     'desktop/desktop-hub.desktop': ('usr/share/applications/desktop-hub.desktop', '0644'),
     'desktop/workspace_planner.py': ('usr/lib/trinity/desktop-hub/workspace_planner.py', '0644'),
-    'desktop/hub.css': ('usr/lib/trinity/desktop-hub/hub.css', '0644'),
 }
 
 
@@ -131,21 +122,15 @@ def check_kernel(catalog):
 def check(installer=None):
     count = validate_workstation(document('workstation.lock'), installer)
     catalog = document('console_core/catalog.json')
-    for name in ('system-kernel', 'system-coordinator', 'security-guardian', 'desktop-terminal'):
+    for name in ('system-kernel', 'system-coordinator', 'security-guardian'):
         verify(re.fullmatch('[a-f0-9]{40}|[a-f0-9]{64}', catalog[name]['revision']),
                'invalid component revision')
-    for key, required in (
-            ('desktop-terminal', {name for name in EXTRAS if 'desktop-terminal' in name
-                                  or name.startswith('terminal_core/')}),
-            ('system-coordinator', {'system-coordinator', 'decision_engine.py', 'coordinator.py',
-                                    'event_matrix.py', 'observations.py', 'records.py',
-                                    'self_repair.py', 'tuning.py'})):
-        inputs = catalog[key]['inputs']
-        verify(len(inputs) == len(required) and {entry['file'] for entry in inputs} == required,
-               'unexpected ' + key + ' inputs')
-    for entry in catalog['desktop-terminal']['inputs']:
-        verify(digest((ROOT / entry['file']).read_bytes()) == entry['sha256'], 'terminal input drift')
-    for entry in catalog['system-coordinator']['inputs']:
+    required = {'system-coordinator', 'decision_engine.py', 'coordinator.py',
+                'event_matrix.py', 'observations.py', 'records.py', 'self_repair.py', 'tuning.py'}
+    inputs = catalog['system-coordinator']['inputs']
+    verify(len(inputs) == len(required) and {entry['file'] for entry in inputs} == required,
+           'unexpected system-coordinator inputs')
+    for entry in inputs:
         name = entry['file']
         verify(re.fullmatch('[a-z_]+\\.py|system-coordinator', name), 'unexpected coordinator input')
         path = ROOT / name if name == 'system-coordinator' else ROOT / 'console_core' / name

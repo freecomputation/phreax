@@ -57,23 +57,19 @@ the working system. Neither command touches the boot configuration.
 
 ## Work on the desktop
 
-Try a live foreground Bash workspace as your usual user in MATE on X11.
-A shell opens beside the [ridge observatory](https://github.com/freecomputation/desktop-terminal/blob/78da99235b77d679636803fa7332cad7e4a1e84c837cf776bf9340ea3eb204af/docs/observatory.svg).
-The preview leaves panel and login settings alone. Shell commands are real.
+Trinity leaves your Trisquel MATE desktop in place. You can open
+`./desktop-hub` to find applications and resume tasks. MATE Terminal
+handles shell tasks. The coordinator runs independently.
+
+To undo an earlier desktop trial, save your work in the wallpaper shells
+and type `exit` in each. From a regular MATE Terminal in this checkout, run
 
 ```sh
-./desktop-terminal --preview blue
+./desktop-hub --restore
 ```
 
-Use **Ctrl+Shift+P** to search apps and actions inside the workspace.
-**Ctrl+Shift+Enter** branches in the current directory. **Ctrl+Shift+G**
-shows live instruments. **Ctrl+Shift+I** toggles a plain terminal and
-**Ctrl+Shift+T** cycles the palettes. Type
-`exit` in each shell to leave the preview.
-
-For the bottom MATE panel too, use `./desktop-hub --preview blue`.
-It temporarily applies the desktop palette and panel settings for 30 seconds.
-The [desktop guide](docs/desktop.md) covers task switching, rollback and login setup.
+The [desktop guide](docs/desktop.md) explains how saved preferences and
+older Trinity theme overrides are handled.
 
 ## One system, six projects
 
@@ -84,7 +80,7 @@ The [desktop guide](docs/desktop.md) covers task switching, rollback and login s
 | [system-coordinator](https://github.com/freecomputation/system-coordinator) | Decide when optional work can run, explain holds and recover a damaged private journal once. |
 | [security-guardian](https://github.com/freecomputation/security-guardian) | Monitor protection and own the machine’s security references. |
 | [workstation-installer](https://github.com/freecomputation/workstation-installer) | Check the target, prepare the package and verify an in-place conversion. |
-| [desktop-terminal](https://github.com/freecomputation/desktop-terminal) | Run split Bash sessions and display local readings on the MATE wallpaper. |
+| [desktop-terminal](https://github.com/freecomputation/desktop-terminal) | Separate wallpaper experiment. The workstation package excludes it. |
 
 GNU Linux-libre keeps its upstream version. The first deliberate source or
 effective configuration change becomes **system-kernel v0.1**. The Trisquel

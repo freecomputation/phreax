@@ -5,7 +5,7 @@ TOOLS = {
     'writer': ('libreoffice-writer.desktop', 'pluma.desktop', 'org.mate.pluma.desktop'),
     'web': ('abrowser.desktop', 'firefox.desktop', 'org.mozilla.firefox.desktop'),
     'files': ('caja-browser.desktop', 'caja-folder-handler.desktop', 'org.mate.Caja.desktop'),
-    'shell': ('desktop-terminal.desktop', 'mate-terminal.desktop'),
+    'shell': ('mate-terminal.desktop', 'org.mate.Terminal.desktop'),
     'inspect': ('system-console.desktop',),
     'resources': ('mate-system-monitor.desktop', 'org.mate.SystemMonitor.desktop'),
 }
@@ -17,7 +17,7 @@ TASKS = {
     'inspect': ('Inspect', 'utilities-system-monitor', ('inspect', 'resources')),
     'shell': ('Shell', 'utilities-terminal', ('shell',)),
     'files': ('Files', 'system-file-manager', ('files',)),
-    'simulate': ('Simulate', 'system-console', ('inspect',)),
+    'simulate': ('Simulate', 'utilities-system-monitor', ('inspect',)),
 }
 
 

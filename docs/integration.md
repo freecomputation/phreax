@@ -20,8 +20,7 @@ branch does not change a running Trinity machine.
 | `grub-boot` | [simulation](../console_core/rehearsal.py) | Model the boot menu and known default. |
 | `kernel-trial` | [study](kernel.md) | Rehearse a single candidate boot. |
 | `desktop-session` | [MATE](desktop.md) | Run the desktop and optional user tools. |
-| `desktop-hub` | [workspace planner](../desktop/workspace_planner.py) | Plan and resume tasks from the panel and desktop shell. |
-| `desktop-terminal` | [source](https://github.com/freecomputation/desktop-terminal) | Open Bash at login with an inline launcher, split panes and live panel controls. |
+| `desktop-hub` | [workspace planner](../desktop/workspace_planner.py) | Find applications and resume tasks on demand in MATE. |
 | `fault-tester` | [offline tests](../console_core/fault_tester.py) | Check each loss of evidence and explain current holds. |
 | `workstation-preview` | [technical preview](../workstation-preview) | Show the steps from a source checkout. |
 | `recovery-manager` | [simulation](../console_core/rehearsal.py) | Model recovery from a guest checkpoint. |
@@ -43,9 +42,10 @@ The [catalog](../console_core/catalog.json) lists the independent source
 revisions and the exact security-guardian bundle. The installed program and service use the
 same name. An earlier installation needs a separate migration review. The [workstation manifest](../workstation.lock)
 contains explicit source paths, installation locations, modes and SHA-256
-values. The coordinator and desktop-terminal inputs are copied unchanged
-from their recorded commits under the same project license. Keep the upstream code,
-tests and license together when refreshing it.
+values. The coordinator inputs are copied unchanged from their recorded
+commit under the same project license. Keep the upstream code, tests
+and license together when refreshing it. The standalone desktop-terminal
+experiment is outside the workstation payload.
 
 ```sh
 ./master-controller check
@@ -53,8 +53,8 @@ tests and license together when refreshing it.
 make check
 ```
 
-The second command checks the installer's manifest, console, coordinator,
-desktop-hub and desktop-terminal files. It expects a sibling checkout of the matching
+The second command checks the installer's manifest, console, coordinator
+and desktop-hub files. It expects a sibling checkout of the matching
 installer. A byte mismatch stops the check. Use the matching installer
 to assemble the workstation. `make package` in Trinity still builds the
 independent diagnostic profile. Neither build installs anything.

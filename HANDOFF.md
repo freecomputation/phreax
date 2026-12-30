@@ -2,22 +2,23 @@
 
 **Phase** • Workstation integration preview. No signed release.
 
-The [assembly](docs/integration.md) pins system-coordinator, security-guardian,
-desktop-terminal and the independent kernel study. [system-console](docs/system-console.md) replays 16 synthetic cases. The
-canonical package inputs live here. The installer consumes the exact
-workstation manifest and carries its own reviewed copy.
+The [assembly](docs/integration.md) pins system-coordinator, security-guardian
+and the independent kernel study. The installer consumes the workstation
+manifest and carries its own reviewed copy.
 
-## Terminal and panel preview
+## Native MATE desktop
 
-Run `./desktop-terminal --preview blue` as an ordinary user in MATE on
-X11 for a foreground shell. Use `exit` to end each shell. The separate
-`./desktop-hub --preview blue` trial changes MATE settings for 30 seconds.
-See the [desktop guide](docs/desktop.md) for the panel, return stack,
-login installation and rollback. Neither preview runs a conversion.
+The current workstation keeps the Trisquel desktop. The wallpaper terminal
+is a separate project. Use the [desktop guide](docs/desktop.md) for recovery
+from earlier trials. The optional task launcher follows the system theme
+and the coordinator retains its own session entry.
 
-In-memory checks covered 22 terminal model tests, 13 workspace planner
-tests and 15 desktop profile tests. GTK, VTE, MATE and Marco still require
-native verification on a disposable desktop.
+In-memory checks covered 12 desktop restore and 14 planner tests. Native
+MATE, packaging and a fresh guest session still need verification. The
+remote shell could not start. Check `./desktop-hub --check` in MATE and
+test `./desktop-hub --restore` twice in a disposable profile with the old
+trial installed. Compare the panel, terminal settings and themes on the
+next login. Use the guest snapshot to undo the trial.
 
 ## Active milestone
 
@@ -49,8 +50,8 @@ make package stage
 
 In the sibling installer run `GOMAXPROCS=1 make check build`. Use a
 disposable, offline Ecne MATE guest. Confirm cancellation, single warning,
-verified installation, sign-in, the desktop-hub, desktop-terminal and
-system-console menu entries, the quiet coordinator,
+verified installation, sign-in, unchanged MATE preferences, the desktop-hub
+and system-console menu entries, the quiet coordinator,
 security-guardian status and whole-guest restoration. Preserve the installed system,
 all private build checkpoints and the working kernel.
 
