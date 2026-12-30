@@ -1,9 +1,11 @@
+import hashlib
 import os
 from pathlib import Path
 import runpy
 import subprocess
 import tempfile
 import unittest
+from unittest import mock
 import build
 
 app = runpy.run_path(str(build.ROOT / 'phreax'))
@@ -45,6 +47,41 @@ class Profile(unittest.TestCase):
         a = build.build(self.work / 'first')
         b = build.build(self.work / 'second')
         self.assertEqual(a.read_bytes(), b.read_bytes())
+
+    def test_offline_noqed(self):
+        path = self.work / 'bundle'
+        check = app['bundle_row']
+        self.assertEqual(check(path)[0], 'UNKNOWN')
+        content = b'fixture' * 16
+        path.write_bytes(content)
+        with mock.patch.dict(check.__globals__, PIN=hashlib.sha256(content).hexdigest(),
+                             BUNDLE_BYTES=len(content)):
+            self.assertEqual(check(path)[0], 'OK')
+            path.write_bytes(b'x' + content[1:])
+            self.assertEqual(check(path)[0], 'CHECK')
+            path.write_bytes(content + b'x')
+            self.assertEqual(check(path)[0], 'CHECK')
+            path.write_bytes(content)
+            link = self.work / 'link'
+            link.symlink_to(path)
+            self.assertEqual(check(link)[0], 'CHECK')
+
+    def test_noqed_command_does_not_execute_or_echo_inputs(self):
+        path = self.work / 'private-name'
+        path.write_bytes(b'#!/bin/sh\\necho secret\\n')
+        path.chmod(0o755)
+        for kind, state in [('file', 'CHECK'), ('fifo', 'CHECK'), ('absent', 'UNKNOWN')]:
+            if kind != 'file':
+                path.unlink()
+            if kind == 'fifo':
+                os.mkfifo(path)
+            result = subprocess.run([build.ROOT / 'phreax', 'verify-noqed', path],
+                                    capture_output=True, text=True, timeout=5)
+            self.assertEqual(result.returncode, 1)
+            self.assertTrue(result.stdout.startswith(state))
+            self.assertNotIn('secret', result.stdout)
+            self.assertNotIn(path.name, result.stdout)
+            self.assertEqual(result.stderr, '')
 
     def process(self, pid, exe='/usr/lib/abrowser/abrowser'):
         p = self.work / str(pid)

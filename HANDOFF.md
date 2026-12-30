@@ -2,13 +2,22 @@
 
 **Phase** • Source preview. No release ISO, installed distribution, update server or signing infrastructure exists here yet.
 
-**Next work** • Independent P1 review and X200 validation. P2 offline fixtures can proceed on a separate branch after coordination. Coordinate in [GitHub Issues](https://github.com/freecomputation/phreax/issues/1) before editing overlapping files.
+**Next work** • Independent P1 and P2 review, followed by the Ecne amd64 build. Coordinate in [GitHub Issues](https://github.com/freecomputation/phreax/issues/1) before editing overlapping files.
 
 ## Operating mode
 
 Start with GPT-6.1 Terra on the bounded P1 assignment. Follow [the pause rules](docs/escalation.md) before advancing to work with a different risk level. If resuming after a pause, read the last checkpoint and confirm the requested model before proceeding.
 
 **Parallel work available** • GNU Linux-libre customization starts with [K0](docs/kernel.md). A separate session can claim the baseline recipe and measurement template without touching P1. No kernel patch, installation or reboot has been approved by this handoff.
+
+## P2 offline integration
+
+Run `make package`, then `./phreax verify-noqed /path/to/build/noqed` on the
+[reviewed bundle](docs/noqed.md). The X200 run passed 23 tests and the bundle
+from a clean copy of the pinned revision matched. Noqed execution and upstream
+tests belong in a disposable guest. Local enrollment stays a separate decision.
+The P1 stage in an older checkout may differ. Use a fresh checkout to test this
+revision or return to the previous one, preserving earlier outputs.
 
 ## P1 staging implementation
 

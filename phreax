@@ -4,10 +4,12 @@ import argparse
 import hashlib
 import os
 from pathlib import Path
+import stat
 import subprocess
 import sys
 
 PIN = '1ef3f44c95287537959861605bb93fd1591f8f01a7f617c48da418efb776ae6e'
+BUNDLE_BYTES = 319705
 KEYS = {
     'APT::Authentication::TrustCDROM': False,
     'APT::Get::AllowUnauthenticated': False,
@@ -78,14 +80,30 @@ def browser_rows(proc=Path('/proc')):
         yield 'UNKNOWN', 'No visible processes at /usr/lib/abrowser/abrowser'
 
 
+def bundle_row(binary):
+    """Compare a local file to the reviewed pin without running it."""
+    try:
+        info = binary.lstat()
+        if not stat.S_ISREG(info.st_mode):
+            return 'CHECK', 'Noqed bundle must be a regular file'
+        if info.st_size != BUNDLE_BYTES:
+            return 'CHECK', 'Noqed bundle differs from reference 0.5.0'
+        fd = os.open(binary, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+        with os.fdopen(fd, 'rb') as source:
+            opened = os.fstat(fd)
+            if not os.path.samestat(info, opened) or not stat.S_ISREG(opened.st_mode):
+                return 'CHECK', 'Noqed bundle changed during inspection'
+            digest = hashlib.sha256(source.read(info.st_size + 1)).hexdigest()
+    except OSError:
+        return 'UNKNOWN', 'Noqed bundle unavailable'
+    if digest != PIN:
+        return 'CHECK', 'Noqed bundle differs from reference 0.5.0'
+    return 'OK', 'Noqed matches reference build 0.5.0'
+
+
 def rows():
     yield from apt_rows()
-    binary = Path('/usr/local/lib/noqed/noqed')
-    try:
-        match = not binary.is_symlink() and hashlib.sha256(binary.read_bytes()).hexdigest() == PIN
-        yield ('OK' if match else 'CHECK'), 'Noqed matches reference build 0.5.0'
-    except OSError:
-        yield 'UNKNOWN', 'Noqed installation unavailable'
+    yield bundle_row(Path('/usr/local/lib/noqed/noqed'))
     for unit in ('noqed.service', 'noqed-home.service', 'noqed-packages.timer', 'noqed-privilege.timer'):
         value = run(['/usr/bin/systemctl', 'show', '-p', 'ActiveState', '--value', unit])
         yield ('UNKNOWN' if value is None else 'OK' if value == 'active' else 'CHECK'), unit + ' active'
@@ -101,8 +119,17 @@ def rows():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('command', choices=['check', 'browser'])
-    cmd = parser.parse_args().command
+    commands = parser.add_subparsers(dest='command', required=True)
+    commands.add_parser('check', help='check local settings and installed Noqed')
+    commands.add_parser('browser', help='inspect visible Abrowser processes')
+    bundle = commands.add_parser('verify-noqed', help='verify an offline Noqed 0.5.0 bundle')
+    bundle.add_argument('file', type=Path)
+    args = parser.parse_args()
+    cmd = args.command
+    if cmd == 'verify-noqed':
+        state, detail = bundle_row(args.file)
+        print('%-8s %s' % (state, detail))
+        return int(state != 'OK')
     print('PHREAX GNU/Linux   /   0.1 development   /   ' + cmd)
     review = False
     for flag, title in (rows() if cmd == 'check' else browser_rows()):
