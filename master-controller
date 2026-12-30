@@ -1,0 +1,152 @@
+#!/usr/bin/python3 -I
+"""Inspect the Trinity assembly and rehearse a release. No publication commands."""
+
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import re
+import sys
+
+ROOT = Path(__file__).resolve().parent
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(ROOT / 'gilead_core'))
+sys.path.insert(1, str(ROOT))
+
+from rehearsal import CASES, simulate
+from release_monitor import rollout
+from scribe import sources
+from tuning import unique
+
+
+def document(path):
+    return json.loads((ROOT / path).read_text('utf-8'), object_pairs_hook=unique)
+
+
+def verify(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def validate_workstation(lock, installer=None):
+    verify(lock['format'] == 1 and lock['package'] == 'trinity-workstation',
+           'unexpected workstation format')
+    seen = set()
+    sources_seen = set()
+    for entry in lock['files']:
+        path, source = entry['path'], entry['source']
+        verify(path not in seen and source not in sources_seen, 'duplicate component')
+        if source in ('system-console', 'system-coordinator'):
+            destination, mode = 'usr/bin/' + source, '0755'
+        elif source == 'desktop/gilead.desktop':
+            destination, mode = 'usr/share/applications/gilead.desktop', '0644'
+        elif source == 'desktop/system-coordinator.desktop':
+            destination, mode = 'etc/xdg/autostart/system-coordinator.desktop', '0644'
+        else:
+            verify(re.fullmatch(r'gilead_core/[a-z_]+\.(py|json)', source), 'unexpected source')
+            destination = 'usr/lib/trinity/gilead/' + Path(source).name
+            mode = '0644'
+        verify((path, entry['mode']) == (destination, mode), 'wrong destination or mode')
+        item = ROOT / source
+        verify(not item.is_symlink() and item.is_file(), 'missing source')
+        data = item.read_bytes()
+        verify(digest(data) == entry['sha256'], 'payload mismatch for ' + source)
+        if installer:
+            copy = installer / 'assets/gilead' / source
+            verify(not copy.is_symlink() and copy.read_bytes() == data, 'installer payload mismatch')
+        seen.add(path)
+        sources_seen.add(source)
+    verify({'system-console', 'system-coordinator', 'desktop/gilead.desktop',
+            'desktop/system-coordinator.desktop', 'gilead_core/catalog.json'} <= sources_seen,
+           'incomplete workstation')
+    library = {str(path.relative_to(ROOT)) for path in (ROOT / 'gilead_core').glob('*.py')}
+    verify({item for item in sources_seen if item.endswith('.py')} == library,
+           'untracked or omitted workstation module')
+    return len(seen)
+
+
+def check_king(catalog):
+    pin = document('kernel/king.lock')
+    verify(catalog['revision'] == pin['revision'], 'kernel revision drift')
+    verify(pin['control'] == catalog['control'] == 'GNU Linux-libre', 'unexpected reference')
+    verify(pin['first_king_version'] == catalog['first_version'] == '0.1'
+           and catalog['candidate'] is None, 'unreviewed kernel divergence')
+    verify(pin['reference'] == sources.VERSION == catalog['reference']
+           and pin['release'] == sources.KERNEL == catalog['release'], 'Ecne reference drift')
+    expected = {item['file']: item['sha256'] for item in pin['inputs']}
+    for name in ('control.sh', 'build-kernel.sh'):
+        data = (ROOT / 'kernel' / name).read_bytes()
+        verify(digest(data) == expected['builder/' + name], 'kernel recipe drift')
+    inputs = [{'name': item.filename, 'bytes': item.size, 'sha256': item.sha256}
+              for item in sources.SOURCES]
+    verify(inputs == pin['source_inputs'], 'kernel source inputs differ')
+    rows = []
+    for row in sources.LOCK.read_text('ascii').splitlines():
+        if not row or row.startswith('#'):
+            continue
+        group, name = row.split()[:2]
+        if group in ('K', 'KL') or name in sources.BOOTSTRAP:
+            rows.append(row)
+    header = ('# Ecne K0 and bootstrap. Imported from Trinity scribe/ecne.lock.\n'
+              '# group package version arch bytes sha256 source source-version\n')
+    verify(digest((header + '\n'.join(rows) + '\n').encode('ascii')) ==
+           expected['control/build.lock'], 'kernel package pin drift')
+    return len(rows)
+
+
+def check(installer=None):
+    count = validate_workstation(document('workstation.lock'), installer)
+    catalog = document('gilead_core/catalog.json')
+    for name in ('system-kernel', 'system-coordinator', 'security-guardian'):
+        verify(re.fullmatch('[a-f0-9]{40}|[a-f0-9]{64}', catalog[name]['revision']),
+               'invalid component revision')
+    for entry in catalog['system-coordinator']['inputs']:
+        name = entry['file']
+        verify(re.fullmatch('[a-z_]+\\.py|system-coordinator', name), 'unexpected coordinator input')
+        path = ROOT / name if name == 'system-coordinator' else ROOT / 'gilead_core' / name
+        verify(digest(path.read_bytes()) == entry['sha256'], 'coordinator input drift')
+    guardian = catalog['security-guardian']
+    tool = (ROOT / 'trinityctl').read_text('utf-8')
+    verify(("PIN = '%s'" % guardian['sha256']) in tool
+           and ('BUNDLE_BYTES = %d' % guardian['bytes']) in tool, 'security bundle drift')
+    kernel = check_king(catalog['system-kernel'])
+    for case, (_, outcome) in CASES.items():
+        verify(simulate(case)['outcome'] == outcome, 'unexpected simulation result')
+    return count, kernel, len(CASES)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(dest='command', required=True)
+    inspect = commands.add_parser('check', help='verify local pins and all rehearsal outcomes')
+    inspect.add_argument('--installer', type=Path, help='also compare a local installer checkout')
+    demo = commands.add_parser('rehearse', help='simulate rollout counts without contacting machines')
+    demo.add_argument('--eligible', type=int, default=100)
+    demo.add_argument('--group', type=int, default=5)
+    demo.add_argument('--pilot', choices=['pending', 'verified', 'failed', 'unknown'], default='pending')
+    demo.add_argument('--pause', action='store_true')
+    demo.add_argument('--missing-evidence', action='store_true')
+    args = parser.parse_args()
+    try:
+        if args.command == 'check':
+            count, kernel, cases = check(args.installer)
+            print('Matched %d workstation inputs, %d kernel package pins and %d simulations.' %
+                  (count, kernel, cases))
+            print('Source checks only. No release or hardware approval.')
+        else:
+            print(json.dumps(rollout(args.eligible, args.group, args.pilot,
+                                     not args.missing_evidence, args.pause), sort_keys=True))
+        return 0
+    except (ValueError, TypeError, KeyError, OSError, RecursionError) as error:
+        print('Assembly check stopped (%s).' % type(error).__name__, file=sys.stderr)
+        if isinstance(error, ValueError) and not isinstance(error, (json.JSONDecodeError, UnicodeError)):
+            print(str(error)[:160], file=sys.stderr)
+        return 1
+
+
+if __name__ == '__main__':
+    sys.exit(main())

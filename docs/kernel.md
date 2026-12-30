@@ -1,11 +1,23 @@
-# King · Trinity GNU/Linux kernel workstream
+# system-kernel · King
+
+[The independent kernel project](https://github.com/freecomputation/system-kernel)
+owns source research and experiments. GNU Linux-libre is the source control.
+The first deliberate source or effective configuration divergence starts
+**King v0.1**. Record the exact parent release and digest independently of
+the King version. A rebuild timestamp or repository name does not establish
+a divergence.
+
+Trisquel's packaged Linux-libre is the Ecne compatibility and recovery
+reference. Its [pinned inputs](../kernel/king.lock) are checked with
+`./master-controller check`. The existing K0 job and its historical file
+names remain compatible. Never replace a running job's inputs.
 
 Substantial kernel customization is a project goal. This is an engineering plan. No custom kernel is shipped in this revision. Start alongside P1 with isolated measurement work. Keep a supported Trisquel kernel available for comparison and recovery.
 
 ## K0 · Establish the control build — Terra
 
 - Record the supported Trisquel release, target architecture and exact kernel package version. Resolve the matching verified source, distribution patches, GNU Linux-libre cleaning process, configuration, compiler, packaging tools and build dependencies. Distinguish a distro build from upstream GNU Linux-libre. Record source origin, authenticated metadata and digests. Missing provenance blocks the build.
-- Create a versioned recipe and a sanitized metadata template under kernel/ in a future change. Keep large source trees, object files, signing keys and host inventories outside Git. Pin dependencies. Review downloaded build scripts before executing them. Use an unprivileged isolated builder with separate source and output directories. Avoid exhausting the X200's memory, disk or battery.
+- Maintain a versioned recipe and sanitized metadata in the kernel project. Keep large source trees, object files, signing keys and host inventories outside Git. Pin dependencies. Review downloaded build scripts before executing them. Use an unprivileged isolated builder with separate source and output directories. Avoid exhausting the X200's memory, disk or battery.
 - Rebuild the unchanged baseline first. Use the target release's packaging process. Produce installable packages for a disposable guest, matching modules and headers, an exact config and a build manifest. Record repeatability and investigate differences. Do not run host install targets or write to /boot, /lib/modules or firmware.
 - Establish a baseline using the same workload and environment for each comparison. Record cold boot time to login, idle resident memory, CPU load, application start time, suspend/resume results and power use where measurable. Repeat trials at least three times. Report median and range with hardware, power state and tool versions. Keep guest and real-machine numbers separate.
 

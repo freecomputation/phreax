@@ -5,6 +5,14 @@ care. Technical roles describe the software, never persons of the Trinity.
 Use respectful references to Scripture, crafts and chess. Keep prompts,
 warnings and recovery instructions clear for everyone.
 
+## Blocks and wires
+
+See the [assembly guide](integration.md) for canonical process names and
+[Gilead](gilead.md) for the step debugger. The workstation can observe
+conditions, explain holds and repair its own private history. Simulations
+are separate from real execution. A release listing alone grants no control
+over a machine.
+
 ## Three operating environments
 
 | Role | Kernel and userland | Boundary |

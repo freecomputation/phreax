@@ -1,6 +1,6 @@
 # Pilgrim · Trinity GNU/Linux in place
 
-[Pilgrim](https://github.com/freecomputation/pilgrim/pull/1) is the Go installer
+[Pilgrim](https://github.com/freecomputation/workstation-installer) is the Go installer
 for a Trinity workstation trial on an existing Trisquel 12 Ecne amd64 MATE
 desktop. The first trial runs inside a **disposable, offline QEMU or KVM guest**.
 It uses a local, unsigned package. Recovery requires a complete guest snapshot.
@@ -8,11 +8,11 @@ It uses a local, unsigned package. Recovery requires a complete guest snapshot.
 ## Build and check
 
 Choose a new directory. Compare the source revision with the
-[tested trial checkpoint](https://github.com/freecomputation/pilgrim/commit/30677a99273620a26582f4c310ea8091230c2a4913f7918d4250c65a29b789f5)
-and any later changes in the draft before running the code.
+[tested trial checkpoint](https://github.com/freecomputation/workstation-installer/commit/30677a99273620a26582f4c310ea8091230c2a4913f7918d4250c65a29b789f5)
+and any later changes on main before running the code.
 
 ```sh
-git clone --branch x200/pilgrim-go https://github.com/freecomputation/pilgrim.git pilgrim-source
+git clone https://github.com/freecomputation/workstation-installer.git pilgrim-source
 cd pilgrim-source
 git rev-parse HEAD
 ```
@@ -52,7 +52,7 @@ does not format or encrypt volumes, upload a report or require AI credentials.
 
 ## Convert a disposable guest
 
-Follow the [acceptance and recovery checks](https://github.com/freecomputation/pilgrim/blob/30677a99273620a26582f4c310ea8091230c2a4913f7918d4250c65a29b789f5/TRIAL.md).
+Follow the [acceptance and recovery checks](https://github.com/freecomputation/workstation-installer/blob/main/TRIAL.md).
 Use synthetic files and an ordinary desktop administrator. Disconnect the
 guest network and exclude host drives, shared folders and credentials. Test
 restoration from the powered-off snapshot before proceeding. A VM marker
@@ -63,7 +63,9 @@ the installed reference first. In a guest with no installation it can
 use `/opt/trial/noqed` on root-owned, read-only executable media. Keep
 enrollment records and credentials off that media.
 
-1. Run `./build/pilgrim init --trial` in the **guest's MATE Terminal**. Review
+1. In the **guest's MATE Terminal**, run `/opt/trial/pilgrim init` from the
+   prepared kit or `./build/pilgrim init --trial` for a development build.
+   Expect **Make sure you have backed up your files** before consent. Review
    the plan and proposed changes. Press Enter at confirmation to cancel.
    The guest's sudo program handles any password prompt.
 2. Watch the six stages of inspection, Noqed checks, package preparation,
@@ -116,7 +118,7 @@ Run its two offline tests with
 
 ## Physical X200
 
-The [hardware draft](https://github.com/freecomputation/pilgrim/blob/30677a99273620a26582f4c310ea8091230c2a4913f7918d4250c65a29b789f5/X200.md)
+The [hardware draft](https://github.com/freecomputation/workstation-installer/blob/main/X200.md)
 targets the laptop's installed Ecne MATE session. Run
 `./build/pilgrim plan --x200 --plain` as the desktop user. This is also
 the default plan on the reference X200. The plan checks the installed
@@ -126,14 +128,14 @@ Stop at any HOLD. The guest trial cannot authorize a physical installation.
 `GOMAXPROCS=1 make candidate` builds an unsigned candidate for review.
 The maintainer must independently authenticate the release and signing
 key. The owner must test an offline backup, rescue boot, console and restore
-on a separate target using the [recovery guide](https://github.com/freecomputation/pilgrim/blob/30677a99273620a26582f4c310ea8091230c2a4913f7918d4250c65a29b789f5/RECOVERY.md).
+on a separate target using the [recovery guide](https://github.com/freecomputation/workstation-installer/blob/main/RECOVERY.md).
 The local approval records that drill for the exact release. Pilgrim
 cannot perform or independently verify the drill.
 
 ## Source recovery
 
 Retrieve the Trinity draft separately with
-`git clone --branch x200/p3-ecne https://github.com/freecomputation/trinity.git trinity-source`.
+`git clone https://github.com/freecomputation/trinity.git trinity-source`.
 Compare both revisions with the [coordination record](https://github.com/freecomputation/trinity/issues/1).
 Use `make package stage` in a clean Trinity checkout. Keep machine-specific
 state, keys and backups out of Git. Source recovery cannot recover personal

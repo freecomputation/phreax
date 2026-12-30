@@ -1,11 +1,11 @@
 # Noqed integration contract
 
-[Noqed](https://github.com/freecomputation/noqed) is an independent upstream project. Trinity checks a reference bundle and observes unit state. Noqed manages its own installed files, monitoring policy and trusted references. The P0 package does not enroll an account or install services.
+[Noqed](https://github.com/freecomputation/security-guardian) is an independent upstream project. Trinity checks a reference bundle and observes unit state. Noqed manages its own installed files, monitoring policy and trusted references. The P0 package does not enroll an account or install services.
 
 | Reference | Value |
 | --- | --- |
 | Upstream version | 0.5.0 |
-| GitHub revision | [7b7f5dde3c927615da89e7c332482abfe50fac18112c17916127be006ed8979e](https://github.com/freecomputation/noqed/commit/7b7f5dde3c927615da89e7c332482abfe50fac18112c17916127be006ed8979e) |
+| GitHub revision | [7b7f5dde3c927615da89e7c332482abfe50fac18112c17916127be006ed8979e](https://github.com/freecomputation/security-guardian/commit/7b7f5dde3c927615da89e7c332482abfe50fac18112c17916127be006ed8979e) |
 | Expected bundle SHA-256 | `1ef3f44c95287537959861605bb93fd1591f8f01a7f617c48da418efb776ae6e` |
 | Bundle size | 319705 bytes |
 | Installed path | `/usr/local/lib/noqed/noqed` |
@@ -51,7 +51,7 @@ After a match, run `build/noqed --version` and `make check` in isolation. Review
 ## Fresh-machine enrollment design
 
 1. Start with a verified installation, a local desktop account and a tested recovery path. Complete distribution updates before creating references. Never factory-copy /var/lib/noqed or user state.
-2. From the local console review [upstream setup](https://github.com/freecomputation/noqed/blob/main/docs/service.md) and [firewall behavior](https://github.com/freecomputation/noqed/blob/main/docs/firewall.md). Use the matching reviewed source version. Preview setup before applying it. Let the owner choose between the workstation filter and an existing firewall. Warn about incoming SSH, sharing and discovery.
+2. From the local console review [upstream setup](https://github.com/freecomputation/security-guardian/blob/main/docs/service.md) and [firewall behavior](https://github.com/freecomputation/security-guardian/blob/main/docs/firewall.md). Use the matching reviewed source version. Preview setup before applying it. Let the owner choose between the workstation filter and an existing firewall. Warn about incoming SSH, sharing and discovery.
 3. Enroll only after the target user exists. Never assume UID 1000. Do not store passwords, run from the live installer session, accept prompts automatically or enroll as the image builder. Do not repeat setup on an already enrolled machine.
 4. Verify the unit sources, active states and actual firewall. Reboot and check again. Test application and network usability. Review any drift against expected package changes before approving individual reference updates.
 5. For recovery, use the matching version's documented rollback in a disposable guest first. Keep previous references separately. Disabling the coordinator affects protection and requires an explicit recovery decision.

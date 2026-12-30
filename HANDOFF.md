@@ -1,8 +1,43 @@
 # Current handoff · Trinity 0.1
 
-**Phase** • P3 development. No signed release.
+**Phase** • Workstation integration preview. No signed release.
 
-**Next work** • In a clean checkout of `remote/x200-first-login` run
+The [assembly](docs/integration.md) pins the system coordinator, the
+security guardian's unchanged application bundle and the independent
+kernel study. [Gilead](docs/gilead.md) replays 16 synthetic cases. The
+canonical package inputs live here. The installer consumes the exact
+workstation manifest and carries its own reviewed copy.
+
+## Validation and recovery
+
+Run the following as an ordinary user from a clean checkout before guest
+qualification.
+
+```sh
+./master-controller check
+make simulate
+make package stage
+./master-controller check --installer ../workstation-installer
+```
+
+In the sibling installer run `GOMAXPROCS=1 make check build`. Use a
+disposable, offline Ecne MATE guest. Confirm cancellation, single warning,
+verified installation, sign-in, the Gilead menu entry, the quiet coordinator,
+Noqed status and whole-guest restoration. Preserve the installed system,
+all private build checkpoints and the working kernel.
+
+The remote in-memory Python checks covered nine rehearsal and display tests,
+4,056 injected wire faults, seven package inventory tests and six release
+metadata tests. Separate source comparisons checked the package inputs and
+the upstream tree objects. Native commands were blocked at sandbox startup
+before execution. No new CPython, Go, dpkg, real GRUB, desktop, boot timing
+or hardware result is claimed. For source rollback use the pre-integration
+revision `edcf0509f60f9958c50b82912ad0d5379d94e8a9659e4335124f9cf9c7718940`.
+No system rollback was needed for this source work.
+
+## Prior first-login checkpoint
+
+**Earlier verification task** • In a clean checkout of `remote/x200-first-login` run
 `python3 -B test_first_login.py -v`, then `make package stage` as an
 ordinary user. Follow the [first-login guide](docs/x200.md#first-login-after-a-workstation-trial)
 in a converted Ecne MATE guest with the original reviewed executable.
@@ -49,7 +84,7 @@ The current system name is Trinity GNU/Linux. The earlier command is now
 
 ## Live Pilgrim and desktop comparison
 
-The [current Go draft](https://github.com/freecomputation/pilgrim/commit/30677a99273620a26582f4c310ea8091230c2a4913f7918d4250c65a29b789f5)
+The [current Go draft](https://github.com/freecomputation/workstation-installer/commit/30677a99273620a26582f4c310ea8091230c2a4913f7918d4250c65a29b789f5)
 is `0.1~trial2+x200.2`. All 54 tests, the race detector, vet and nine
 terminal checks passed. A clean rebuild from the fetched Git tree reproduced
 the executable, package, recovery guide and manifest byte for byte.
@@ -80,9 +115,9 @@ on the laptop. Use the original powered-off snapshot for guest rollback.
 
 ## Earlier Pilgrim with automatic Noqed checks
 
-Use the [standalone Go draft](https://github.com/freecomputation/pilgrim/pull/1)
+Use the [standalone Go draft](https://github.com/freecomputation/workstation-installer/pull/1)
 on `x200/pilgrim-go`. In a clean Go checkout run `GOMAXPROCS=1 make candidate`.
-The [tested source](https://github.com/freecomputation/pilgrim/commit/9b844dca9ee991476c042355ee9693b1c108a7d11b59540c47f71b6cf02c335e)
+The [tested source](https://github.com/freecomputation/workstation-installer/commit/9b844dca9ee991476c042355ee9693b1c108a7d11b59540c47f71b6cf02c335e)
 passed 44 Go tests with no skips, `go vet` and nine terminal checks.
 Rebuilding from the fetched draft reproduced the executable, workstation
 package, recovery guide and checksum file byte for byte. The Python preview
@@ -109,13 +144,13 @@ On the physical X200, `./build/pilgrim plan --x200 --plain` confirmed
 the installed Noqed reference and five settings. It returned 1 with holds
 for release approval, signature and recovery. Package lock visibility
 was limited and swap protection unconfirmed. The plan made no changes.
-Use the [recovery guide](https://github.com/freecomputation/pilgrim/blob/9b844dca9ee991476c042355ee9693b1c108a7d11b59540c47f71b6cf02c335e/RECOVERY.md)
+Use the [recovery guide](https://github.com/freecomputation/workstation-installer/blob/9b844dca9ee991476c042355ee9693b1c108a7d11b59540c47f71b6cf02c335e/RECOVERY.md)
 before any physical trial. Git recovers the project source only.
 
 ## Earlier guest trial and boot history
 
 The operator recorded a successful QEMU desktop boot on 30 December 2026
-UTC, before the integrated Noqed trial. The [earlier build](https://github.com/freecomputation/pilgrim/commit/9307716e25d35cfbabe5b9779ac017791bc4d2dc16bc500e65eec763c3ef9e74)
+UTC, before the integrated Noqed trial. The [earlier build](https://github.com/freecomputation/workstation-installer/commit/9307716e25d35cfbabe5b9779ac017791bc4d2dc16bc500e65eec763c3ef9e74)
 passed 27 Go tests with no skips and `go vet`.
 
 The networkless KVM trial exercised cancellation, conversion, verification

@@ -1,26 +1,58 @@
-# Trinity GNU/Linux · 0.1 developer preview
+<div align="center">
 
-Trinity is being built to convert an existing Trisquel 12 Ecne amd64 installation in place. The current trial runs in a disposable guest. Recovery uses a whole-guest snapshot. The target is a Libreboot ThinkPad X200, Linux-libre and a usable desktop. The proposed 1.0 release is “2600”. Noqed is an independent defense coordinator.
+<img src="desktop/seal.svg" width="108" height="108" alt="Trinity seal">
 
-The project command is `trinityctl`. This keeps it distinct from the existing, unrelated `trinity` package. King is the planned Linux-libre host. The other two roles belong to separate GNU/Linux and GNU/Hurd guests. See [the architecture](docs/architecture.md).
+# Trinity GNU/Linux
 
-## Pilgrim
+**A Trisquel desktop with a built-in system console**
 
-[Pilgrim](https://github.com/freecomputation/pilgrim/pull/1) converts a running
-Ecne MATE desktop in place. It checks five live protections with Noqed
-before installing Trinity Workbench, desktop themes and system identification.
-The unsigned trial is for disposable offline guests only.
-In the standalone Go checkout, run `GOMAXPROCS=1 make check build`, then
-`./build/pilgrim plan` as your desktop user. The plan is read-only.
-The live presentation follows the actual checks. Use `--still` for a
-static display or `--plain` for ASCII output. On the reference laptop,
-`./build/pilgrim plan --x200 --plain` also checks for a signed release
-and local recovery approval. See the [X200 prerequisites](docs/pilgrim.md#physical-x200).
-The older Python preview in this repository remains a backup. Follow the
-[trial and recovery guide](docs/pilgrim.md) before testing in a VM. Keep
-daily systems unchanged.
+[Workstation](docs/pilgrim.md) · [Gilead](docs/gilead.md) · [Components](docs/integration.md) · [Kernel](docs/kernel.md) · [Recovery](SECURITY.md)
 
-## Start here
+</div>
+
+Trinity brings an installed Trisquel 12 Ecne amd64 MATE desktop forward
+in place. It is designed for a Libreboot ThinkPad X200. The aim is a quiet
+desktop that handles routine work automatically and lets you rehearse a
+change before it reaches the machine.
+
+**0.1 developer preview.** The current conversion trial is for a disposable
+guest. There is no signed public release, King replacement kernel or live
+fleet rollout. The proposed 1.0 release is “2600”.
+
+## Try the system console
+
+```sh
+./system-console
+```
+
+Gilead starts in rehearsal. Step one operation with Left and Right or jump
+between blocks with `b` and `B`. Disconnect a wire with `x`, then press
+`3` to compare the original and altered outcomes. Reset with `r`.
+The [console guide](docs/gilead.md) covers breakpoints, recovery, local
+inspection and security updates. For a plain offline check, run
+`make simulate`.
+
+## Workstation
+
+> **Make sure you have backed up your files**
+
+[Pilgrim](https://github.com/freecomputation/workstation-installer) checks the
+machine and the independent [Noqed](https://github.com/freecomputation/security-guardian)
+reference, applies the workstation package and verifies the result.
+The prepared guest kit starts with `/opt/trial/pilgrim init`. The existing
+`pilgrim preview` is read-only. Use `--still` for static color or `--plain`
+for ASCII. Read the [guest and recovery guide](docs/pilgrim.md) before a
+trial and the [X200 requirements](docs/pilgrim.md#physical-x200) before
+considering hardware. The older Python preview remains available separately.
+
+[King](https://github.com/freecomputation/system-kernel) keeps GNU Linux-libre
+as the source control. The first deliberate divergence becomes **King v0.1**.
+The supported Trisquel kernel remains the reference for boot and recovery.
+[Queen](https://github.com/freecomputation/system-coordinator) coordinates
+optional work using current observations and preserves a small private
+history. See [how the blocks and wires fit together](docs/integration.md).
+
+## Development guide
 
 | Goal | Read |
 | --- | --- |
@@ -39,7 +71,7 @@ daily systems unchanged.
 
 The shared repository is [freecomputation/trinity](https://github.com/freecomputation/trinity). Start from a clean branch and preserve existing development work. Never post private system logs.
 
-## Build locally
+## Build the diagnostic profile
 
 Use an ordinary account with Python 3.8+, make, apt and dpkg-deb. No downloads or package installation are needed for the build.
 
@@ -62,7 +94,7 @@ The development package stages seven global APT authentication and freshness set
 
 - CHECK needs review. UNKNOWN means the value was unset or could not be confirmed. Both produce exit code 1. An APT default can be safe even if the key is unset. Global values cannot establish source-specific options or package provenance. Repositories that lack valid signatures or fresh metadata may require maintenance.
 - For Abrowser, compare the visible PID and parent fields with about:processes. The tool reads the running executable link, AppArmor label and status fields without recording URLs or command lines. A named unconfined profile may permit user namespaces for the browser sandbox. Seccomp 2 indicates filter mode. Confirm the effective content process sandbox level in about:support. Other executable paths, updated binaries marked deleted and inaccessible processes are outside this sample.
-- The Noqed hash pins one reviewed build from https://github.com/freecomputation/noqed at 7b7f5dde3c927615da89e7c332482abfe50fac18112c17916127be006ed8979e. A newer build needs independent review. Active units alone cannot establish firewall health or a completed timer run.
+- The Noqed hash pins one reviewed build from https://github.com/freecomputation/security-guardian at 7b7f5dde3c927615da89e7c332482abfe50fac18112c17916127be006ed8979e. A newer build needs independent review. Active units alone cannot establish firewall health or a completed timer run.
 - The two X200 CPU checks quote kernel status. Software hardening cannot guarantee full hardware mitigation.
 
 This is a source project, not a bootable ISO. No system image, credential, AI runtime, personal laptop backup or Noqed baseline is part of it. The build tool writes only under build/ and temporary test directories. The source is supplied under GNU AGPL v3, see LICENSE.
