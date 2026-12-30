@@ -14,6 +14,7 @@ The project command is `trinityctl`. This keeps it distinct from the existing, u
 | Develop the GNU Linux-libre kernel | [Control build, patches, tests and rollback](docs/kernel.md) |
 | Build the distribution | [Engineering milestones and acceptance tests](docs/plan.md) |
 | Validate on a laptop | [X200 field guide](docs/x200.md) |
+| Launch isolated workers | [Castling](docs/castling.md) and [build inputs](docs/inputs.md) |
 | Integrate the defense coordinator | [Noqed contract](docs/noqed.md) |
 | Report results | [Coordination issue tracker](https://github.com/freecomputation/trinity/issues/1) and [report template](docs/report.md) |
 | Handle sensitive findings | [Security and recovery](SECURITY.md) |

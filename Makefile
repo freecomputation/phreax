@@ -2,6 +2,8 @@
 check:
 	python3 -B tests.py -v
 	python3 -B test_stage.py -v
+	python3 -B test_castling.py -v
+	python3 -B test_scribe.py -v
 package: check
 	python3 -B build.py
 

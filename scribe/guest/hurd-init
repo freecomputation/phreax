@@ -1,0 +1,9 @@
+#!/bin/bash
+set -eu
+export PATH=/usr/bin:/usr/sbin:/bin:/sbin LC_ALL=C
+# Bash command substitution requires pipes, which depend on the local socket server.
+test -x /hurd/pflocal
+if ! test -c /servers/socket/1; then
+    settrans -c /servers/socket/1 /hurd/pflocal
+fi
+exec /bin/bash /worker.sh hurd

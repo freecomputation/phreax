@@ -1,14 +1,37 @@
 # Current handoff · Trinity 0.1
 
-**Phase** • Source preview. No release ISO, installed distribution, update server or signing infrastructure exists here yet.
+**Phase** • P3 development. No signed release or hardware installation.
 
-**Next work** • Independent P1 and P2 review, followed by the Ecne amd64 build. Coordinate in [GitHub Issues](https://github.com/freecomputation/trinity/issues/1) before editing overlapping files.
+**Next work** • Finish the Ecne live build and unchanged K0 rebuild. Keep independent P1 and P2 review open. Coordinate in [GitHub Issues](https://github.com/freecomputation/trinity/issues/1) before editing overlapping files.
 
 ## Operating mode
 
-Start with GPT-6.1 Terra on the bounded P1 assignment. Follow [the pause rules](docs/escalation.md) before advancing to work with a different risk level. If resuming after a pause, read the last checkpoint and confirm the requested model before proceeding.
+Use GPT-6.1 Terra for bounded tests within the reviewed design. Follow [the pause rules](docs/escalation.md) before advancing to work with a different risk level. If resuming after a pause, read the last checkpoint and confirm the requested model before proceeding.
 
-**Parallel work available** • GNU Linux-libre customization starts with [K0](docs/kernel.md). A separate session can claim the baseline recipe and measurement template without touching P1. No kernel patch, installation or reboot has been approved by this handoff.
+**X200 claim** • [K0](docs/kernel.md), [P3](docs/plan.md) and the Castling
+prototype are in progress on `x200/p3-ecne`. Draft [#4](https://github.com/freecomputation/trinity/pull/4)
+builds on the [P2 draft](https://github.com/freecomputation/trinity/pull/3).
+The current system name is Trinity GNU/Linux. The earlier command is now
+`trinityctl`. Do not install development packages on the daily host.
+
+## P3 worker checkpoint
+
+Run `make package`, then `make stage` from a clean copy. All 40 tests passed
+under `make package`. The verified, unchanged Ecne amd64 control reached MATE
+and reported 6.8.0-107-generic in a networkless BIOS guest. The K0 builder
+recovered an interrupted tool installation and restarted packaging. Compilation
+of the unchanged 6.8.0-155.155trisquel39 kernel and the separate 959-package
+desktop update are still underway. See [build inputs](docs/inputs.md).
+
+[Castling](docs/castling.md) ran two-way computation, independent digest
+verification and a Linux replacement under the existing X200 host. The older
+Hurd bootstrap needed its local socket server before shell command substitution.
+Word counts now consistently treat non-whitespace bytes as word content.
+The rerun passed with real KVM guests. Hurd's priority and fallback console
+warnings need review. King-host operation, replacing the host kernel and
+hardware installation are outside that evidence. Quit the console to discard
+worker state. Revert the source preview with a fresh copy of the previous
+revision. No daily host rollback is needed.
 
 ## P2 offline integration
 
