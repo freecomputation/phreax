@@ -10,6 +10,21 @@ Start with GPT-6.1 Terra on the bounded P1 assignment. Follow [the pause rules](
 
 **Parallel work available** • GNU Linux-libre customization starts with [K0](docs/kernel.md). A separate session can claim the baseline recipe and measurement template without touching P1. No kernel patch, installation or reboot has been approved by this handoff.
 
+## P1 publication decision · design only
+
+The [P1 claim](https://github.com/freecomputation/phreax/issues/1#issuecomment-8203946960)
+remains on `x200/p1-stage`. Resume there with `git status --short --branch`.
+Terra can implement [publish once and compare on repeat](docs/staging.md),
+the P1 archive checks and the regression tests together. Preserve existing
+destinations on conflict. Use a fresh checkout to roll back or change inputs.
+
+On a Linux development filesystem, `make package` passed eight tests.
+Disposable probes confirmed ordinary rename replaced an empty directory,
+no-replace publication preserved all four existing destination fixtures,
+and abrupt process exit around rename left the expected visibility.
+No staging implementation, hardware validation or deployment was tested.
+Run `make stage` twice and compare a fresh clone after implementation.
+
 ## First X200 assignment
 
 Run from a fresh clone, with Abrowser open for the process check.
