@@ -59,9 +59,14 @@ the working system. Neither command touches the boot configuration.
 
 Open **desktop-hub** to plan a set of applications. Type `research + write`
 to see them together and start them with one action. **desktop-terminal**
-turns the desktop area into three optional Bash workspaces. Rehearse a
-system change beside a shell without sending the simulation to Bash.
-Read the [desktop guide](docs/desktop.md) before trying the preview.
+makes the wallpaper a working terminal. Click once for Bash. Ctrl+Shift+S
+splits the space and Ctrl+Shift+T switches the background between black,
+white and blue. See the [desktop guide](docs/desktop.md) for keyboard
+controls and the separate diagnostic console.
+
+```sh
+./desktop-terminal --check && ./desktop-terminal
+```
 
 ## One system, six projects
 
@@ -72,7 +77,7 @@ Read the [desktop guide](docs/desktop.md) before trying the preview.
 | [system-coordinator](https://github.com/freecomputation/system-coordinator) | Decide when optional work can run, explain holds and recover a damaged private journal once. |
 | [security-guardian](https://github.com/freecomputation/security-guardian) | Monitor protection and own the machine’s security references. |
 | [workstation-installer](https://github.com/freecomputation/workstation-installer) | Check the target, prepare the package and verify an in-place conversion. |
-| [desktop-terminal](https://github.com/freecomputation/desktop-terminal) | Put Bash workspaces and an interactive rehearsal in the MATE desktop area. |
+| [desktop-terminal](https://github.com/freecomputation/desktop-terminal) | Run split Bash sessions and display local readings on the MATE wallpaper. |
 
 GNU Linux-libre keeps its upstream version. The first deliberate source or
 effective configuration change becomes **system-kernel v0.1**. The Trisquel

@@ -14,25 +14,47 @@ applications before launch. Shared applications appear once. An unavailable
 component blocks that group. Applications already launched stay open if a
 later launch fails. Search text never becomes a shell command.
 
-## Use the desktop as a terminal
+## Work on the terminal wallpaper
 
-Start [desktop-terminal](https://github.com/freecomputation/desktop-terminal)
-from the menu. It uses the primary monitor's work area. Choose a workspace
-and select **Start Bash**. The shell runs in the current account, reads the
-usual Bash configuration and can change real files. Only the rehearsal panel
-uses simulated state.
+Run the preview from the Trinity source tree in a MATE X11 session.
 
-- Ctrl+Shift+1 through 3 select the three workspaces.
-- Ctrl+Shift+Space covers the prompt or resumes the active workspace.
-- Ctrl+Shift+H hides the surface. Start the application again to return.
-- **Rehearse** opens the side panel. Compare a normal run with a disconnected
-  security wire without writing to the shell.
-- Use `exit` to end one shell. Closing the surface can interrupt active jobs.
+```sh
+./desktop-terminal --check && ./desktop-terminal
+```
 
-Input turns off when the window loses focus. Output is covered unless you
-choose to monitor it. Lock the desktop separately when leaving the computer. Hide
-the surface to reveal Caja icons. No shell, keystroke hook or network service
-is started at login.
+The installed menu entry is [desktop-terminal](https://github.com/freecomputation/desktop-terminal).
+It requests the desktop layer on the primary screen. The wallpaper remains
+behind applications and clear of panels. It can cover Caja icons. The
+original desktop settings remain intact.
+
+Click the background once for a real interactive Bash in your home folder.
+The usual startup files and permissions apply. Commands can change files.
+The mark and CPU trace return when focus leaves the desktop. Click again
+to reconnect. No keyboard grab, background shell or new login entry is needed.
+
+| With Ctrl+Shift | Action |
+| --- | --- |
+| 1, 2, 3 | Select or start a shell. |
+| S | Split or return to one pane. Click a pane to direct input to it. |
+| F | Find literal text. Enter searches backward, Shift+Enter forward and Escape returns to the prompt. |
+| C, V | Copy a selection or paste. |
+| +, −, 0 | Increase, decrease or reset type size. |
+| T | Switch between black, white and blue backgrounds. |
+| Space | Cover the shells or resume. |
+| M | Keep output visible on focus loss. Input still turns off. |
+| ? | Toggle the shortcut reference. |
+
+The default is white on black. Run `./desktop-terminal --theme white` or
+`./desktop-terminal --theme blue` for a different palette. The line above
+each shell has eight-column ticks and a longer mark at 80. The active pane
+has a short solid stroke. The idle chart shows up to 60 CPU samples at
+two-second intervals. Memory is estimated from available memory. Battery
+charge appears when the kernel reports it.
+
+Use `exit` in each shell. The wallpaper stays in place until you use
+Ctrl+Shift+Q with no shells open or run `./desktop-terminal --stop` from
+another terminal. Lock the desktop separately when leaving the computer.
+Open [system-console](system-console.md) for diagnosis and simulation.
 
 ## Check a disposable session
 

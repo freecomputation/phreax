@@ -7,6 +7,16 @@ desktop-terminal and the independent kernel study. [system-console](docs/system-
 canonical package inputs live here. The installer consumes the exact
 workstation manifest and carries its own reviewed copy.
 
+## Terminal wallpaper preview
+
+For the current desktop test run `./desktop-terminal --check && ./desktop-terminal`
+as an ordinary user in MATE on X11. Check the [desktop guide](docs/desktop.md).
+The remote in-memory run passed 14 desktop-terminal tests covering input,
+pane selection, exit and measurement logic. Native GTK, VTE and Marco
+behavior on the X200 still need observation. Use `exit` in each shell, then
+`./desktop-terminal --stop` for the original desktop. No conversion or package
+installation is part of this test.
+
 ## Active milestone
 
 Run `./boot-lab check` first in an ordinary Linux desktop session.
