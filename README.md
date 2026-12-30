@@ -4,6 +4,13 @@ The primary route to Trinity is a staged, reversible conversion of an existing T
 
 The project command is `trinityctl`. This keeps it distinct from the existing, unrelated `trinity` package. King is the planned Linux-libre host. The other two roles belong to separate GNU/Linux and GNU/Hurd guests. See [the architecture](docs/architecture.md).
 
+## Pilgrim
+
+[The Pilgrim installer](https://github.com/freecomputation/pilgrim) is under
+development. Run `./pilgrim plan` for a local hardware and package report,
+then `./pilgrim preview` to rehearse its terminal display. Both commands are
+read-only. See the [installation and recovery guide](docs/pilgrim.md).
+
 ## Start here
 
 | Goal | Read |

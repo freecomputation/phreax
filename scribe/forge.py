@@ -78,10 +78,11 @@ def state(job):
         steps = [row.split()[0] for row in lines
                  if re.match(rb'^[0-9]{1,8} +(?:Unpacking |Setting up |[A-Z]+  )', row)]
         return 'running', (' · progress mark ' + steps[-1].decode()) if steps else ''
-    if (lines[-1:] == [b'Trinity guest exit 0'] and
-            b'Trinity guest complete' in lines):
+    # Kernel poweroff diagnostics may follow PID 1's last line.
+    exits = [row for row in lines if row.startswith(b'Trinity guest exit ')]
+    if exits == [b'Trinity guest exit 0'] and b'Trinity guest complete' in lines:
         return 'complete', ''
-    if any(row.startswith(b'Trinity guest exit ') for row in lines):
+    if exits:
         return 'failed', ' · review the private serial log'
     return 'interrupted', ' · run again to continue'
 

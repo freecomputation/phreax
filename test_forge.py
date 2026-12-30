@@ -37,7 +37,7 @@ class Forge(unittest.TestCase):
             forge.run(['live'])
         self.serial.write_text('Trinity guest exit 0\n')
         self.assertEqual(forge.state('live')[0], 'failed')
-        self.serial.write_bytes(b'Trinity guest complete\r\nTrinity guest exit 0\r\n')
+        self.serial.write_bytes(b'Trinity guest complete\r\nTrinity guest exit 0\r\n[ 42.6] reboot: Power down\n')
         with mock.patch.object(forge, 'launch') as launch:
             forge.run(['live'])
             launch.assert_not_called()

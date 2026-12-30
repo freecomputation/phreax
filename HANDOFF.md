@@ -21,6 +21,20 @@ builds on the [P2 draft](https://github.com/freecomputation/trinity/pull/3).
 The current system name is Trinity GNU/Linux. The earlier command is now
 `trinityctl`. Do not install development packages on the daily host.
 
+## Pilgrim assessment
+
+Pilgrim now runs from the distribution tree or its independent repository.
+Run `./pilgrim plan` and `./pilgrim preview --still` as an ordinary user.
+Nine new synthetic tests cover hardware holds, incomplete evidence, privacy
+and terminal behavior. The X200 read-only check recognized Ecne, external
+power, MATE, KVM and LUKS in the visible root and home chains. The package
+audit passed. Package locks and swap protection remain unconfirmed.
+
+A dedicated isolated Trisquel test disk was extracted successfully from the
+signed control. Guest poweroff added one kernel line after PID 1's success
+marker. The local job reader now accepts that trailer. Test actual login,
+install, rerun, interruption and rollback next. Leave the daily host untouched.
+
 ## Scribe and artwork checkpoint
 
 Run `./trinity-build status`. The two existing isolated guests were still
