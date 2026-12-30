@@ -47,6 +47,21 @@ class BootTests(unittest.TestCase):
         self.assertRaises(ValueError, validate_mbr, record[:-1])
         self.assertRaises(ValueError, validate_mbr, record[:-2] + b'\x00\x00')
 
+    def test_new_checkout_advice(self):
+        advice = lab['setup_steps'](['qemu-system-x86', 'qemu-system-gui', 'golang-go'],
+                                    ['workstation-installer', 'security-guardian'], True)
+        self.assertEqual(len(advice), 4)
+        self.assertIn('sudo apt install qemu-system-x86 qemu-system-gui golang-go', advice[0])
+        self.assertIn('./boot-lab install --fetch', advice[1])
+        for line, name in zip(advice[2:], ('workstation-installer', 'security-guardian')):
+            self.assertTrue(line.endswith('freecomputation/' + name + '.git ../' + name))
+
+    def test_no_setup_for_existing_lab(self):
+        self.assertEqual(lab['setup_steps']([], [], False), [])
+        advice = lab['setup_steps'](['golang-go'], [], False)
+        self.assertEqual(len(advice), 1)
+        self.assertIn('sudo apt install golang-go', advice[0])
+
 
 class DiskTests(unittest.TestCase):
     def test_readiness_stops_before_setup(self):

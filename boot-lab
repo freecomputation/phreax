@@ -28,6 +28,8 @@ GUARDIAN = ROOT.parent / 'security-guardian'
 SIZE = 24 * 1024**3
 ACTIONS = ('check', 'install', 'baseline', 'test', 'resume', 'restore')
 QEMU = '/usr/bin/qemu-system-x86_64'
+KIT_TOOLS = {'make': 'make', 'go': 'golang-go', 'dpkg-deb': 'dpkg',
+             'xorriso': 'xorriso', 'cp': 'coreutils'}
 
 
 def launch_args(action):
@@ -51,30 +53,54 @@ def launch_args(action):
     return args
 
 
+def setup_steps(packages, missing, need_control):
+    """Produce commands for the current checkout. Never install or clone here."""
+    steps = []
+    if packages:
+        steps.append('Host tools    sudo apt install ' + ' '.join(dict.fromkeys(packages)))
+    if need_control:
+        steps.append('New guest     ./boot-lab install --fetch')
+    for name in missing:
+        steps.append('Kit source    git clone https://github.com/freecomputation/'
+                     + name + '.git ../' + name)
+    return steps
+
+
 def requirements(action):
     errors = []
+    packages = []
+    missing = []
+    new_guest = False
     if not os.access(QEMU, os.X_OK):
-        errors.append('install qemu-system-x86 and qemu-system-gui')
+        packages.extend(('qemu-system-x86', 'qemu-system-gui'))
     if not os.access('/dev/kvm', os.R_OK | os.W_OK):
         errors.append('this regular account needs working KVM access')
     if not os.environ.get('DISPLAY') and not os.environ.get('WAYLAND_DISPLAY'):
         errors.append('run in a graphical login')
-    if action == 'install':
-        if not sources.KEYRING.is_file() or not shutil.which('gpgv'):
-            errors.append('missing Trisquel keyring or gpgv')
     if action in ('check', 'test'):
-        for name in ('make', 'go', 'dpkg-deb', 'xorriso', 'cp'):
-            if not shutil.which(name):
-                errors.append('missing tool ' + name)
-        for repo in (INSTALLER, GUARDIAN):
-            if not (repo / 'Makefile').is_file():
-                errors.append('missing sibling checkout ' + repo.name)
-        if not CONTROL.exists():
-            errors.append('no control disk yet. See ./boot-lab install in docs/boot-lab.md')
-        if os.path.lexists(TRIAL) or os.path.lexists(LAB / 'kit.iso'):
+        existing = os.path.lexists(TRIAL) or os.path.lexists(LAB / 'kit.iso')
+        if existing:
             errors.append('existing trial preserved. Use resume or a fresh checkout')
-    return errors
-
+        new_guest = not existing and not os.path.lexists(CONTROL)
+        for tool, package in KIT_TOOLS.items():
+            if not shutil.which(tool):
+                packages.append(package)
+        for repo in (INSTALLER, GUARDIAN):
+            if not os.path.lexists(repo):
+                missing.append(repo.name)
+            elif not (repo / 'Makefile').is_file():
+                errors.append('../' + repo.name + ' exists without a Makefile. Inspect it before continuing')
+        if missing and not shutil.which('git'):
+            packages.append('git')
+    if action == 'install' or new_guest:
+        if not sources.KEYRING.is_file():
+            packages.append('trisquel-keyring')
+        if not shutil.which('gpgv'):
+            packages.append('gpgv')
+        if new_guest and not shutil.which('curl') and any(
+                not (forge.DEPOT / item.filename).is_file() for item in (sources.ISO, sources.SIGNATURE)):
+            packages.append('curl')
+    return errors + setup_steps(packages, missing, new_guest)
 
 def validate_mbr(sector):
     if (len(sector) != 512 or sector[510:] != b'\x55\xaa'
@@ -97,8 +123,12 @@ def create_control(fetch):
         with output_parent(forge.DEPOT), tempfile.TemporaryDirectory(dir=forge.DEPOT) as tmp:
             for item in (sources.SIGNATURE, sources.ISO):
                 if not os.path.lexists(forge.DEPOT / item.filename):
+                    if not shutil.which('curl'):
+                        raise ValueError('Host tools    sudo apt install curl')
+                    print('FETCH  %s  (%s bytes)' % (item.filename, format(item.size, ',')), flush=True)
                     checked = sources.download(item, sources.ISO_MIRROR, Path(tmp))
                     os.link(checked, forge.DEPOT / item.filename)
+    print('CHECK  Trisquel image, signature and pinned signer', flush=True)
     signature = sources.SIGNATURE.verify(forge.DEPOT)
     image = sources.ISO.verify(forge.DEPOT)
     sources.signer([signature, image], sources.IMAGE_SIGNER)
@@ -174,6 +204,7 @@ def run(action, fetch=False):
             check_disk(TRIAL)
             forge.regular(LAB / 'kit.iso')
             print('Inside the disposable guest only, follow docs/boot-lab.md.', flush=True)
+        print('BOOT   ' + action + '   QEMU guest only', flush=True)
         subprocess.run(launch_args(action), cwd=LAB, check=True,
                        env=dict(os.environ, TMPDIR=str(LAB)))
         print('Guest closed. Inspect the boot, session and recovery results before claiming a pass.')

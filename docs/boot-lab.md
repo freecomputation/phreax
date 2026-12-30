@@ -22,10 +22,31 @@ cd trinity
 ./boot-lab check
 ```
 
-A HOLD lists missing prerequisites before compilation. A new checkout
-needs a control disk. If it exists, skip creation. Use a separate checkout
-for a repeat. Nothing here selects a host drive, edits GRUB or installs
-packages on the host.
+A HOLD lists the commands for missing prerequisites. Run only the ones
+you need. Only package installation uses sudo. The check itself neither
+installs packages nor downloads sources. A fresh host may need
+
+```sh
+sudo apt update
+sudo apt install qemu-system-x86 qemu-system-gui golang-go curl gpgv trisquel-keyring
+```
+
+For the **first guest boot**, QEMU, KVM, a display, gpgv and the Trisquel
+keyring are enough with a cached ISO and signature. Add curl to fetch them.
+Go and the two sibling repositories are for **building the trial kit**.
+You can prepare those while installing Ecne. From inside the Trinity
+checkout, clone each missing project only if its destination is absent.
+
+```sh
+git clone https://github.com/freecomputation/workstation-installer.git ../workstation-installer
+git clone https://github.com/freecomputation/security-guardian.git ../security-guardian
+go version
+./master-controller check --installer ../workstation-installer
+```
+
+The compiler needs to be Go 1.22 or newer. Preserve existing checkouts
+and lab disks. If the control exists, skip creation. Use a separate checkout
+for a repeat.
 
 ## Create the control once
 
