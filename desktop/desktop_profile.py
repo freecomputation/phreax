@@ -11,9 +11,9 @@ import tempfile
 
 # Ordered tones let the GTK, Marco and SVG files share one geometry.
 TONES = {
-    'black': '000000 ffffff 101010 1a1a1a 262626 3a3a3a 555555 808080 a8a8a8 d6d6d6',
-    'white': 'ffffff 000000 f7f7f7 ededed e3e3e3 c4c4c4 989898 686868 555555 282828',
-    'blue': '002060 ffffff 082a68 11336e 1c417f 315493 5475a8 94a9d6 b6c9ec e0eaff',
+    'black': '10161d d2dce5 141e27 192631 223340 2d414f 4a6272 8598a6 9eb1be c1d0db 88bcdb 233e52',
+    'white': 'edf1f3 21313d e4eaee d9e2e8 d1dde4 bbcbd5 849daa 526774 475c6b 2f424d 1b6088 c4dce9',
+    'blue': '0d1c30 d7e4ef 10233b 162b46 1c3752 2a4562 496b8c 869fba a8bdd1 c6d6e7 91c9ee 204464',
 }
 THEME_FILES = {
     'gtk.css': 'gtk-3.0/gtk.css',
@@ -46,7 +46,7 @@ def variant(name):
 
 def palette(text, name):
     table = dict(zip(TONES['black'].split(), TONES[variant(name)].split()))
-    return re.sub(r'#([a-f0-9]{6})\b', lambda m: '#' + table[m.group(1)], text)
+    return re.sub(r'#([a-f0-9]{6})\b', lambda m: '#' + table.get(m.group(1), m.group(1)), text)
 
 
 def compact(size):
@@ -151,6 +151,7 @@ def prepare_theme(data, core, selected, check_only=False):
         materialize(data / 'themes' / name, gtk)
         materialize(data / 'icons' / name, icons)
     return name
+
 
 def change(setting, key, value):
     if value is None:
@@ -284,7 +285,15 @@ class Profile:
             self.revert_trial()
             raise
 
+    def end_launcher_trial(self):
+        if self.state.get('trial_launcher'):
+            self.detach()
+            self.state.pop('launcher', None)
+            self.state.pop('trial_launcher')
+            self.save()
+
     def revert_trial(self):
+        self.end_launcher_trial()
         if 'trial' in self.state:
             rollback(self.keys, self.state['trial'])
             self.gio.Settings.sync()
@@ -292,6 +301,7 @@ class Profile:
             self.save()
 
     def keep(self):
+        self.end_launcher_trial()
         self.state['changes'] = keep_changes(self.state.get('changes', {}),
                                             self.state.pop('trial', {}))
         self.save()
@@ -299,6 +309,21 @@ class Profile:
     def appearance(self, selected):
         name = prepare_theme(self.data, self.core, selected)
         self.stage(dict(self.panel_changes(), gtk=name, icons=name, windows=name))
+
+    def try_launcher(self):
+        if self.bottom is None or 'launcher' in self.state:
+            return
+        if self.here.name == 'bin':
+            launcher = Path('/usr/share/applications/desktop-hub.desktop')
+        else:
+            name = LINKS[0]
+            entry = launch_entry((self.core / name).read_text('utf-8'), self.here)
+            files = {name: entry.encode()}
+            cache = self.data / 'trinity' / 'preview' / revision(files)
+            materialize(cache, files)
+            launcher = cache / name
+        self.state['trial_launcher'] = True
+        self.attach(launcher)
 
     def panel_object(self, name):
         return self.settings('org.mate.panel.object', '/org/mate/panel/objects/' + name + '/')
@@ -332,8 +357,11 @@ class Profile:
             return False
         self.state['launcher'] = location
         self.save()
+        # Write the ownership marker first so partial registration can unwind.
+        change(owned, 'launcher-location', location)
         for k, value in values.items():
-            change(owned, k, value)
+            if k != 'launcher-location':
+                change(owned, k, value)
         self.gio.Settings.sync()
         if list(self.general.get_strv(key)) != ids:
             raise ValueError('panel layout changed, preserving it')
@@ -416,6 +444,7 @@ class Profile:
         self.state = {'disabled': True}
         self.save()
 
+
 def choose(parent, initial):
     from gi.repository import Gtk
     dialog = Gtk.Dialog(title='Trinity desktop', transient_for=parent, modal=True)
@@ -424,9 +453,9 @@ def choose(parent, initial):
     body.set_spacing(8)
     body.set_border_width(14)
     body.add(Gtk.Label(label='Panel, windows, icons and terminal', xalign=0))
-    for number, (name, title) in enumerate((('black', 'White on black'),
-                                             ('white', 'Black on white'),
-                                             ('blue', 'White on blue'))):
+    for number, (name, title) in enumerate((('black', 'Graphite'),
+                                             ('white', 'Paper'),
+                                             ('blue', 'Navy'))):
         button = Gtk.Button.new_with_label(('*  ' if name == initial else '   ') + title)
         button.connect('clicked', lambda _button, n=number: dialog.response(n))
         body.add(button)
@@ -486,6 +515,76 @@ def confirm_theme(window, here, core):
         box.destroy()
 
 
+def preview_session(profile, selected):
+    """Try the real shell and panel together. Expiry never kills a PTY."""
+    import sys
+    from gi.repository import Gdk, Gio, GLib, Gtk
+    root = profile.core.parent / ('desktop-terminal' if profile.here.name == 'bin'
+                                  else 'terminal_core')
+    sys.path.insert(0, str(root))
+    try:
+        from desktop_surface import Surface, label
+    except (ImportError, ValueError) as error:
+        raise ValueError('install gir1.2-vte-2.91 for the terminal preview') from error
+
+    app = Gtk.Application(application_id='org.freecomputation.Trinity.DesktopPreview',
+                          flags=Gio.ApplicationFlags.NON_UNIQUE)
+    app.register(None)
+    with profile:
+        profile.appearance(selected)
+        timer = None
+        try:
+            profile.try_launcher()
+            surface = Surface(app, selected, preview=True)
+            surface.engage(0)
+            line = label('', 'accent', flexible=True)
+            surface.frame.pack_end(line, False, False, 0)
+            line.show()
+            deadline = GLib.get_monotonic_time() + 30 * 1000000
+            decision = []
+
+            def finish(keep=False):
+                if not decision:
+                    decision.append(keep)
+                    Gtk.main_quit()
+
+            def key(_window, event):
+                mods = event.state & Gtk.accelerator_get_default_mod_mask()
+                code = (Gdk.keyval_name(event.keyval) or '').lower()
+                if mods == (Gdk.ModifierType.CONTROL_MASK | Gdk.ModifierType.SHIFT_MASK):
+                    if code in ('k', 'r'):
+                        finish(code == 'k' and GLib.get_monotonic_time() < deadline)
+                        return True
+                return False
+
+            def tick():
+                left = max(0, (deadline - GLib.get_monotonic_time() + 999999) // 1000000)
+                line.set_text('mate preview    %02d s    ctrl+shift+k keep colors and height'
+                              '    ctrl+shift+r restore' % left)
+                if not left:
+                    finish()
+                return True
+
+            handler = surface.window.connect('key-press-event', key)
+            surface.window.connect('destroy', lambda *_: Gtk.main_quit())
+            tick()
+            timer = GLib.timeout_add_seconds(1, tick)
+            Gtk.main()
+            if decision == [True]:
+                profile.keep()
+        finally:
+            if timer is not None:
+                GLib.source_remove(timer)
+            profile.revert_trial()
+
+    if not surface.closed:
+        surface.window.disconnect(handler)
+        line.set_text(('mate colors and height kept' if decision == [True] else 'mate restored')
+                      + '    exit each shell to leave the preview')
+        Gtk.main()
+    return 0
+
+
 def command(args, here, core):
     from gi.repository import GLib
     if (not os.environ.get('DISPLAY') or not os.environ.get('DBUS_SESSION_BUS_ADDRESS')
@@ -512,13 +611,12 @@ def command(args, here, core):
                 print('NOTE  gir1.2-wnck-3.0 enables window reuse and focus history')
             print('Read only. No changes made.')
             return 0
+        if args.preview:
+            return preview_session(profile, args.preview)
         with profile:
             if args.restore:
                 profile.restore()
                 print('Restored managed desktop preferences. Existing shells remain running.')
-                return 0
-            if args.preview:
-                preview(None, profile, args.preview)
                 return 0
             if args.install:
                 if here.name == 'bin':
@@ -529,7 +627,7 @@ def command(args, here, core):
                                  start_new_session=True, stdin=subprocess.DEVNULL,
                                  stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
                 print('MATE login enabled. A running wallpaper retains its open sessions.')
-                print('To restore the previous desktop, run desktop-hub --restore.')
+                print('To restore the previous desktop, run ./desktop-hub --restore.')
                 return 0
             if not args.session:
                 return 2

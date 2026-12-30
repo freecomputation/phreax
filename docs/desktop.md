@@ -1,66 +1,139 @@
 # Trinity on MATE
 
-The desktop session starts the coordinator in the user account. A workstation
-can run normally without an open terminal. MATE, Marco and Caja keep their
-existing roles. The theme changes the controls, window frames, panel and icons.
-The installer retains the user's wallpaper, panel arrangement and shortcuts.
+## Try the shell
 
-## Open a workspace
-
-Open **desktop-hub** from the applications menu. Search for an installed
-application or choose a task such as `write`, `develop` or `inspect`.
-Combine tasks with `+`. A request such as `research + write` shows the
-applications before launch. Shared applications appear once. An unavailable
-component blocks that group. Applications already launched stay open if a
-later launch fails. Search text never becomes a shell command.
-
-## Work on the terminal wallpaper
-
-Run the preview from the Trinity source tree in a MATE X11 session.
+From a Trinity checkout on MATE X11, run as your usual account.
 
 ```sh
-./desktop-terminal --check && ./desktop-terminal
+./desktop-terminal --preview blue
 ```
 
-The installed menu entry is [desktop-terminal](https://github.com/freecomputation/desktop-terminal).
-It requests the desktop layer on the primary screen. The wallpaper remains
-behind applications and clear of panels. It can cover Caja icons. The
-original desktop settings remain intact.
+This opens a separate foreground workspace in the primary display's work
+area. Existing wallpaper sessions keep running. It leaves MATE and login
+settings alone. Use `exit` in each shell to close the preview.
 
-Click the background once for a real interactive Bash in your home folder.
-The usual startup files and permissions apply. Commands can change files.
-The mark and CPU trace return when focus leaves the desktop. Click again
-to reconnect. No keyboard grab, background shell or new login entry is needed.
+The first shell opens in your home folder and reads your normal Bash
+startup file. Commands can change real files. The [prompt](../terminal_core/desktop.bash)
+uses terminal palette colors. Set `TRINITY_PROMPT=native` in your Bash
+settings to keep your prompt or `TRINITY_BANNER=off` to skip the wordmark.
 
-| With Ctrl+Shift | Action |
+The right side of the workspace shows three measurements on a single
+instrument. Blue follows CPU use, mint follows estimated memory use and
+amber follows battery charge. Missing values have no moving marker.
+A numbered row selects a live shell or starts one. A foreground process
+group other than the shell appears as `job`. The lower trace aligns CPU
+samples and terminal display changes for two minutes. Each shell contributes
+one bit per two seconds. It records no text, commands or titles. The trace
+pauses when fully obscured. Compact displays move readings into the header.
+
+| Hold Ctrl+Shift | Action |
 | --- | --- |
+| Enter | Branch into a new shell at the same directory. Existing jobs keep running. |
 | 1, 2, 3 | Select or start a shell. |
-| S | Split or return to one pane. Click a pane to direct input to it. |
-| F | Find literal text. Enter searches backward, Shift+Enter forward and Escape returns to the prompt. |
-| C, V | Copy a selection or paste. |
-| +, −, 0 | Increase, decrease or reset type size. |
-| T | Switch between black, white and blue backgrounds. |
+| S | Split or return to one pane. Click a pane to direct input. |
+| Tab | Jump to a shell with unseen output, marked `!`. |
+| I | Toggle the instruments and leave the space to Bash. |
+| F | Search scrollback. Enter searches backward, Shift+Enter forward and Escape returns to the prompt. |
+| C, V | Copy a selection or paste. Ordinary Ctrl+C still interrupts programs. |
+| +, −, 0 | Increase, decrease or reset text size. |
+| T | Change the terminal palette for this session. |
 | Space | Cover the shells or resume. |
-| M | Keep output visible on focus loss. Input still turns off. |
-| ? | Toggle the shortcut reference. |
+| M | Keep output visible on focus loss. Keyboard input still turns off. |
+| ? | Toggle the key reference. |
 
-The default is white on black. Run `./desktop-terminal --theme white` or
-`./desktop-terminal --theme blue` for a different palette. The line above
-each shell has eight-column ticks and a longer mark at 80. The active pane
-has a short solid stroke. The idle chart shows up to 60 CPU samples at
-two-second intervals. Memory is estimated from available memory. Battery
-charge appears when the kernel reports it.
+The line above a shell marks every eight columns, with a longer mark at
+80. The short solid stroke marks the active pane. Panes stack when two
+80-column terminals would be too wide. Leaving the desktop covers output
+by default. Click to reconnect. Lock the desktop separately when leaving.
 
-Use `exit` in each shell. The wallpaper stays in place until you use
-Ctrl+Shift+Q with no shells open or run `./desktop-terminal --stop` from
-another terminal. Lock the desktop separately when leaving the computer.
-Open [system-console](system-console.md) for diagnosis and simulation.
+## Work from the prompt or panel
 
-## Check a disposable session
+Try these in the Trinity shell, one at a time.
 
-Use the installed MATE session at 1280 by 800 and at a smaller resolution.
-Confirm keyboard focus visibility, legible disabled and selected text, panel
-and notification behavior, scaling, monitor removal and suspend. Check the
-same wallpaper and panel configuration before and after conversion. Launch
-each task with and without one of its applications. Keep resource measurements
-separate from the synthetic checks in this repository.
+```sh
+desk --plan files + write
+desk files + write
+desk -
+```
+
+The first command only describes the plan. The second opens the current
+directory and a writing tool. When window tracking is available, the hub
+can resume matching windows and minimize unrelated windows on this workspace
+after it sees every target. The last command returns to the previous task.
+It leaves newly launched programs open. The in-memory return stack holds
+up to eight groups. Moving, closing or manually restoring a window takes
+it out of that group. If you already have a command called `desk`, the
+startup file leaves it alone. Use `./desktop-hub --task --plan files + write`
+from the checkout instead.
+
+Run `./desktop-hub` or choose the panel launcher. Search installed apps
+or combine `write`, `research`, `develop`, `files`, `shell`, `inspect` and
+`simulate` with `+`. Enter opens or resumes, Ctrl+Enter requests a fresh
+launch, Alt+Enter focuses the group and Alt+Backspace returns. Alt+1 through
+Alt+3 select the **wallpaper** shells. A missing component blocks its
+group. Existing programs stay open if a later launch fails. Search text
+never becomes a shell command. Open [system-console](system-console.md)
+for diagnosis and simulation.
+
+## Try the whole desktop
+
+Choose `black` for graphite, `white` for paper or `blue` for navy. The
+commands below inspect the dependencies and preview the native desktop.
+
+```sh
+./desktop-terminal --check
+./desktop-hub --check
+./desktop-hub --preview blue
+```
+
+The 30-second trial changes GTK, Marco, icons and eligible panel height
+and shows a temporary hub launcher on a writable bottom panel when possible.
+**Ctrl+Shift+R** restores these settings early. **Ctrl+Shift+K** keeps
+the colors and height only. The temporary launcher leaves in either case.
+The timer never kills a shell. Exit the last preview shell to finish.
+The hub's **theme** control offers the same palettes for an installed
+desktop. Cached theme files can remain after a preview.
+
+A panel between 33 and 48 pixels becomes 32 pixels. Smaller and larger
+panels retain their size. The hub keeps the existing applets, window list,
+tray and other panels. A locked or missing panel can use the menu instead.
+
+## Enable login for this account
+
+For the wallpaper alone run `./desktop-terminal`. It sits behind programs
+and may cover Caja desktop icons. The saved wallpaper stays intact. If
+replacing a running version, finish any work, type `exit` in each of its
+shells, then run `./desktop-terminal --stop` from another terminal.
+
+For persistent use from a checkout run this once.
+
+```sh
+./desktop-hub --install blue
+```
+
+The installer copies a versioned runtime into the user data directory,
+adds the two menu entries, a hub launcher and a MATE login entry, and starts
+the wallpaper. It needs no root privileges or open parent terminal. A live
+wallpaper retains its shells until you exit them. The workstation package
+includes its own login entry. A separate coordinator runs in the user
+session. The wallpaper opens one Bash at login without taking focus away
+from restored applications.
+
+Run `./desktop-hub --restore` to remove managed user entries, restore
+preferences that still match what Trinity applied and disable wallpaper
+startup for this account. Existing shells and versioned files remain.
+After all wallpaper shells exit, press Ctrl+Shift+Q on the desktop or use
+`./desktop-terminal --stop`. Both refuse to interrupt active shells.
+
+## Dependencies and validation
+
+Use Python 3, Bash, `python3-gi`, `gir1.2-gtk-3.0`, `gir1.2-vte-2.91`,
+the system SVG loader, MATE and Greybird. Optional `gir1.2-wnck-3.0`
+enables window matching and return. See the [terminal project](https://github.com/freecomputation/desktop-terminal)
+for its widget tests.
+
+In a disposable MATE session, test all palettes at 1280 × 800 and on a
+smaller display. Check focus, panel applets, output privacy, branching
+after changing directories, window restoration, monitor removal, suspend
+and the next login. Confirm trial expiry and restoration preserve unrelated
+user changes. Keep hardware observations separate from model tests.

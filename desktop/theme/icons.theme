@@ -1,6 +1,6 @@
 [Icon Theme]
 Name=Trinity
-Comment=Monochrome Trinity symbols with native application fallbacks
+Comment=Trinity symbols with native application fallbacks
 Inherits=trisquel,hicolor
 Directories=scalable/places,scalable/apps
 

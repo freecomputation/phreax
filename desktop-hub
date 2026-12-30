@@ -152,8 +152,7 @@ def main():
             if active == screen.get_active_workspace() and active is not None:
                 if all(key in current and not current[key].is_minimized() for key in plan['ids']):
                     allowed = set(candidates())
-                    keep = {
-                        current[key] for key in plan['ids']}
+                    keep = {current[key] for key in plan['ids']}
                     group = [w for w, box in before if w in allowed and w not in keep
                              and tuple(w.get_geometry()) == box]
                     if screen.get_active_window() not in group:
@@ -201,11 +200,9 @@ def main():
         refresh_theme()
         changed = settings.connect('notify::gtk-theme-name', refresh_theme)
         window.connect('destroy', lambda *_: settings.disconnect(changed))
-        Gtk.StyleContext.add_provider_for_screen(
-            window.get_screen(), style, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
-
-        window.connect('destroy', lambda item: Gtk.StyleContext.remove_provider_for_screen(
-            item.get_screen(), style))
+        target = window.get_screen()
+        Gtk.StyleContext.add_provider_for_screen(target, style, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+        window.connect('destroy', lambda *_: Gtk.StyleContext.remove_provider_for_screen(target, style))
 
         def label(title, role):
             item = Gtk.Label(label=title, xalign=0)
@@ -259,6 +256,7 @@ def main():
         header.get_style_context().add_class('mast')
         bar = Gtk.Box(spacing=6)
         bar.pack_start(label('desktop-hub', 'identity'), True, True, 0)
+
         def go_back(_button=None):
             if back():
                 window.destroy()

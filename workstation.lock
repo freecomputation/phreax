@@ -30,7 +30,7 @@
       "source": "console_core/catalog.json",
       "path": "usr/lib/trinity/system-console/catalog.json",
       "mode": "0644",
-      "sha256": "ddda44a82e70eda904d861bd42d4d3f5aa7e032e3874b60f2c53315367703ecb"
+      "sha256": "132045fd48e1399204e19f962ae2ce1984651304944f5cf54aef42ae75358802"
     },
     {
       "source": "console_core/decision_engine.py",
@@ -120,7 +120,7 @@
       "source": "desktop-terminal",
       "path": "usr/bin/desktop-terminal",
       "mode": "0755",
-      "sha256": "26bd636e6ea2bec3a9d4326f21f19b844c39530fc6acde3ce1e2d8e17acc235e"
+      "sha256": "490efd0031a4b40603635af7465f58739575e048b70c1b742f73746d47b014b5"
     },
     {
       "source": "desktop/desktop-terminal.desktop",
@@ -132,7 +132,7 @@
       "source": "terminal_core/desktop_surface.py",
       "path": "usr/lib/trinity/desktop-terminal/desktop_surface.py",
       "mode": "0644",
-      "sha256": "1420d850ceb4edc7d9705c7c3bceaba7c57d6ba80ca2d6a607d75a6a7d2b3a4b"
+      "sha256": "414cd4711a5215139b28c0e2000e5c4262560a087ec91a8f57eb8184730de677"
     },
     {
       "source": "terminal_core/shell_workspace.py",
@@ -144,13 +144,13 @@
       "source": "terminal_core/surface.css",
       "path": "usr/lib/trinity/desktop-terminal/surface.css",
       "mode": "0644",
-      "sha256": "ab34d58738ecae76d840f4d1cd9f6bfc34840fcd8fdd13e6ff708c9cfafd5077"
+      "sha256": "51c0bcdb906caf59d24e761be53d22ee835850e8132e9a45e51f9c19d0577776"
     },
     {
       "source": "desktop-hub",
       "path": "usr/bin/desktop-hub",
       "mode": "0755",
-      "sha256": "d81febda795893412fa8e6323e721cced57e2e7ceb7fed23755c0c1c50b82ba2"
+      "sha256": "62c2813a85535b241f398926a9c2f0063c385e0507f01aced2c348c56b1da5db"
     },
     {
       "source": "desktop/desktop-hub.desktop",
@@ -168,7 +168,7 @@
       "source": "desktop/hub.css",
       "path": "usr/lib/trinity/desktop-hub/hub.css",
       "mode": "0644",
-      "sha256": "751444604d29da9b9d9386a461cbeb10e5ae5d95363f4daddd14900ca3ddbbec"
+      "sha256": "23540617d875d1c56310dacf542696361c41c45e3d097e4bcfe379130dedfd66"
     },
     {
       "source": "console_core/fault_tester.py",
@@ -186,13 +186,13 @@
       "source": "desktop/desktop_profile.py",
       "path": "usr/lib/trinity/desktop-hub/desktop_profile.py",
       "mode": "0644",
-      "sha256": "ab8d63517386b089e9152ca7d5e558893821a8b151debce50ae2509f0a65a7da"
+      "sha256": "b024cf2ceb60c1452ade9186c82f30d2c3549673b6b176b5e2dcc49dd838d0a3"
     },
     {
       "source": "terminal_core/desktop.bash",
       "path": "usr/lib/trinity/desktop-terminal/desktop.bash",
       "mode": "0644",
-      "sha256": "92ecfe9c44748f37d2f7aefaef47f998dab3a62e2bb7dfe8290ac1bc415acaf9"
+      "sha256": "f7f71becdb2f40a32f5bcd8e888e7f04150a057a14084c9226327f899642f925"
     }
   ]
 }

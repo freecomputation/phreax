@@ -56,11 +56,11 @@
     "sha256": "99cf3827da424e333154429d428c395e5dc62f7cd36f82975fe9536b6848da81"
   },
   "desktop-terminal": {
-    "revision": "255f5f4fc234865406ea727da8bc9f8e40425f1f08b2da46f72eaaffe0ec2d8a",
+    "revision": "6297111447e26681967c7e52690ab721246d7909c09be42dee864300f712095e",
     "inputs": [
       {
         "file": "desktop-terminal",
-        "sha256": "26bd636e6ea2bec3a9d4326f21f19b844c39530fc6acde3ce1e2d8e17acc235e"
+        "sha256": "490efd0031a4b40603635af7465f58739575e048b70c1b742f73746d47b014b5"
       },
       {
         "file": "desktop/desktop-terminal.desktop",
@@ -68,7 +68,7 @@
       },
       {
         "file": "terminal_core/desktop_surface.py",
-        "sha256": "1420d850ceb4edc7d9705c7c3bceaba7c57d6ba80ca2d6a607d75a6a7d2b3a4b"
+        "sha256": "414cd4711a5215139b28c0e2000e5c4262560a087ec91a8f57eb8184730de677"
       },
       {
         "file": "terminal_core/shell_workspace.py",
@@ -76,11 +76,11 @@
       },
       {
         "file": "terminal_core/surface.css",
-        "sha256": "ab34d58738ecae76d840f4d1cd9f6bfc34840fcd8fdd13e6ff708c9cfafd5077"
+        "sha256": "51c0bcdb906caf59d24e761be53d22ee835850e8132e9a45e51f9c19d0577776"
       },
       {
         "file": "terminal_core/desktop.bash",
-        "sha256": "92ecfe9c44748f37d2f7aefaef47f998dab3a62e2bb7dfe8290ac1bc415acaf9"
+        "sha256": "f7f71becdb2f40a32f5bcd8e888e7f04150a057a14084c9226327f899642f925"
       }
     ]
   }

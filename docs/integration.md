@@ -20,8 +20,8 @@ branch does not change a running Trinity machine.
 | `grub-boot` | [simulation](../console_core/rehearsal.py) | Model the boot menu and known default. |
 | `kernel-trial` | [study](kernel.md) | Rehearse a single candidate boot. |
 | `desktop-session` | [MATE](desktop.md) | Run the desktop and optional user tools. |
-| `desktop-hub` | [workspace planner](../desktop/workspace_planner.py) | Find an application or compose several tasks in MATE. |
-| `desktop-terminal` | [source](https://github.com/freecomputation/desktop-terminal) | Run the terminal wallpaper with on-demand Bash, split panes and local readings. |
+| `desktop-hub` | [workspace planner](../desktop/workspace_planner.py) | Plan and resume tasks from the panel and desktop shell. |
+| `desktop-terminal` | [source](https://github.com/freecomputation/desktop-terminal) | Open Bash at login with split panes, a live gauge and an activity trace. |
 | `fault-tester` | [offline tests](../console_core/fault_tester.py) | Check each loss of evidence and explain current holds. |
 | `workstation-preview` | [technical preview](../workstation-preview) | Show the steps from a source checkout. |
 | `recovery-manager` | [simulation](../console_core/rehearsal.py) | Model recovery from a guest checkpoint. |

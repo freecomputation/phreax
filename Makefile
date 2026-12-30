@@ -5,6 +5,8 @@ check:
 	python3 -B test_first_login.py -v
 	python3 -B test_system_console.py -v
 	python3 -B test_workspace_planner.py -v
+	python3 -B test_desktop_profile.py -v
+	bash -n terminal_core/desktop.bash
 	./desktop-hub --help
 	./desktop-terminal --help
 	python3 -B test_security_patcher.py -v

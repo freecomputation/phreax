@@ -57,16 +57,20 @@ the working system. Neither command touches the boot configuration.
 
 ## Work on the desktop
 
-Open **desktop-hub** to plan a set of applications. Type `research + write`
-to see them together and start them with one action. **desktop-terminal**
-makes the wallpaper a working terminal. Click once for Bash. Ctrl+Shift+S
-splits the space and Ctrl+Shift+T switches the background between black,
-white and blue. See the [desktop guide](docs/desktop.md) for keyboard
-controls and the separate diagnostic console.
+Try a live foreground Bash workspace as your usual user in MATE on X11.
+The preview leaves panel and login settings alone. Shell commands are real.
 
 ```sh
-./desktop-terminal --check && ./desktop-terminal
+./desktop-terminal --preview blue
 ```
+
+Use **Ctrl+Shift+Enter** to branch at the same directory. The trace below
+the prompt aligns changes in the three shells with CPU load. **Ctrl+Shift+I**
+toggles a plain terminal and **Ctrl+Shift+T** cycles the palettes. Type
+`exit` in each shell to leave the preview.
+
+From that prompt try `desk --plan files + write`. The [desktop guide](docs/desktop.md)
+covers the panel, task switching, timed theme trial and optional MATE login setup.
 
 ## One system, six projects
 

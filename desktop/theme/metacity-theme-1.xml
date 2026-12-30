@@ -6,7 +6,7 @@
     <author>Trinity contributors</author>
     <copyright>Trinity contributors</copyright>
     <date>2026</date>
-    <description>Compact monochrome frames with a single focus rule.</description>
+    <description>Compact frames with a single focus rule.</description>
   </info>
 
   <frame_geometry name="bezel" title_scale="medium">
@@ -35,51 +35,51 @@
   </frame_geometry>
 
   <draw_ops name="active">
-    <rectangle color="#000000" x="0" y="0" width="width" height="height" filled="true"/>
-    <line color="#ffffff" x1="0" y1="height-1" x2="width-1" y2="height-1"/>
+    <rectangle color="#10161d" x="0" y="0" width="width" height="height" filled="true"/>
+    <line color="#88bcdb" x1="0" y1="height-1" x2="width-1" y2="height-1"/>
   </draw_ops>
   <draw_ops name="inactive">
-    <rectangle color="#101010" x="0" y="0" width="width" height="height" filled="true"/>
-    <line color="#555555" x1="0" y1="height-1" x2="width-1" y2="height-1"/>
+    <rectangle color="#141e27" x="0" y="0" width="width" height="height" filled="true"/>
+    <line color="#4a6272" x1="0" y1="height-1" x2="width-1" y2="height-1"/>
   </draw_ops>
   <draw_ops name="caption">
-    <title x="1" y="(height-title_height)/2" color="#ffffff"/>
+    <title x="1" y="(height-title_height)/2" color="#d2dce5"/>
   </draw_ops>
   <draw_ops name="quiet">
-    <title x="1" y="(height-title_height)/2" color="#a8a8a8"/>
+    <title x="1" y="(height-title_height)/2" color="#9eb1be"/>
   </draw_ops>
   <draw_ops name="panel">
-    <rectangle color="#000000" x="0" y="0" width="width" height="height" filled="true"/>
+    <rectangle color="#10161d" x="0" y="0" width="width" height="height" filled="true"/>
   </draw_ops>
   <draw_ops name="keyline">
-    <rectangle color="#555555" x="0" y="0" width="width-1" height="height-1" filled="false"/>
+    <rectangle color="#4a6272" x="0" y="0" width="width-1" height="height-1" filled="false"/>
   </draw_ops>
   <draw_ops name="hover">
-    <rectangle color="#262626" x="0" y="0" width="width" height="height" filled="true"/>
-    <rectangle color="#a8a8a8" x="0" y="0" width="width-1" height="height-1" filled="false"/>
+    <rectangle color="#223340" x="0" y="0" width="width" height="height" filled="true"/>
+    <rectangle color="#9eb1be" x="0" y="0" width="width-1" height="height-1" filled="false"/>
   </draw_ops>
   <draw_ops name="pressed">
-    <rectangle color="#3a3a3a" x="0" y="0" width="width" height="height" filled="true"/>
-    <line color="#ffffff" x1="0" y1="height-1" x2="width-1" y2="height-1"/>
+    <rectangle color="#2d414f" x="0" y="0" width="width" height="height" filled="true"/>
+    <line color="#d2dce5" x1="0" y1="height-1" x2="width-1" y2="height-1"/>
   </draw_ops>
   <draw_ops name="application">
     <icon x="(width-16)/2" y="(height-16)/2" width="16" height="16"/>
   </draw_ops>
   <draw_ops name="close-symbol">
-    <line color="#ffffff" x1="7" y1="6" x2="15" y2="14" width="2"/>
-    <line color="#ffffff" x1="7" y1="14" x2="15" y2="6" width="2"/>
+    <line color="#d2dce5" x1="7" y1="6" x2="15" y2="14" width="2"/>
+    <line color="#d2dce5" x1="7" y1="14" x2="15" y2="6" width="2"/>
   </draw_ops>
   <draw_ops name="minimize-symbol">
-    <rectangle color="#ffffff" x="6" y="13" width="11" height="2" filled="true"/>
+    <rectangle color="#d2dce5" x="6" y="13" width="11" height="2" filled="true"/>
   </draw_ops>
   <draw_ops name="maximize-symbol">
-    <rectangle color="#ffffff" x="6" y="6" width="10" height="8" filled="false"/>
-    <line color="#ffffff" x1="6" y1="7" x2="16" y2="7"/>
+    <rectangle color="#d2dce5" x="6" y="6" width="10" height="8" filled="false"/>
+    <line color="#d2dce5" x1="6" y1="7" x2="16" y2="7"/>
   </draw_ops>
   <draw_ops name="restore-symbol">
-    <rectangle color="#ffffff" x="8" y="5" width="9" height="7" filled="false"/>
-    <rectangle color="#000000" x="5" y="8" width="10" height="8" filled="true"/>
-    <rectangle color="#ffffff" x="5" y="8" width="9" height="7" filled="false"/>
+    <rectangle color="#d2dce5" x="8" y="5" width="9" height="7" filled="false"/>
+    <rectangle color="#10161d" x="5" y="8" width="10" height="8" filled="true"/>
+    <rectangle color="#d2dce5" x="5" y="8" width="9" height="7" filled="false"/>
   </draw_ops>
   <draw_ops name="close-normal">
     <include name="close-symbol"/>

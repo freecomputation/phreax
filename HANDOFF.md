@@ -7,15 +7,17 @@ desktop-terminal and the independent kernel study. [system-console](docs/system-
 canonical package inputs live here. The installer consumes the exact
 workstation manifest and carries its own reviewed copy.
 
-## Terminal wallpaper preview
+## Terminal and panel preview
 
-For the current desktop test run `./desktop-terminal --check && ./desktop-terminal`
-as an ordinary user in MATE on X11. Check the [desktop guide](docs/desktop.md).
-The remote in-memory run passed 14 desktop-terminal tests covering input,
-pane selection, exit and measurement logic. Native GTK, VTE and Marco
-behavior on the X200 still need observation. Use `exit` in each shell, then
-`./desktop-terminal --stop` for the original desktop. No conversion or package
-installation is part of this test.
+Run `./desktop-terminal --preview blue` as an ordinary user in MATE on
+X11 for a foreground shell. Use `exit` to end each shell. The separate
+`./desktop-hub --preview blue` trial changes MATE settings for 30 seconds.
+See the [desktop guide](docs/desktop.md) for the panel, return stack,
+login installation and rollback. Neither preview runs a conversion.
+
+In-memory checks covered 18 terminal model tests, 13 workspace planner
+tests and 11 desktop profile tests. GTK, VTE, MATE and Marco still require
+native verification on a disposable desktop.
 
 ## Active milestone
 
@@ -53,7 +55,7 @@ security-guardian status and whole-guest restoration. Preserve the installed sys
 all private build checkpoints and the working kernel.
 
 The remote in-memory Python checks covered eleven rehearsal and display tests,
-six workspace planner tests,
+thirteen workspace planner tests,
 4,056 injected wire faults, seven package inventory tests and six release
 metadata tests. Separate source comparisons checked the package inputs and
 the upstream tree objects. Native commands were blocked at sandbox startup
