@@ -1,6 +1,6 @@
 # Trinity GNU/Linux · 0.1 developer preview
 
-The first buildable component for an independent Trisquel derivative. The target is a Libreboot ThinkPad X200, Linux-libre and a usable desktop. The proposed 1.0 release is “2600”. Noqed is an independent defense coordinator.
+The primary route to Trinity is a staged, reversible conversion of an existing Trisquel 12 Ecne amd64 installation. This source preview is under development. The target is a Libreboot ThinkPad X200, Linux-libre and a usable desktop. The proposed 1.0 release is “2600”. Noqed is an independent defense coordinator.
 
 The project command is `trinityctl`. This keeps it distinct from the existing, unrelated `trinity` package. King is the planned Linux-libre host. The other two roles belong to separate GNU/Linux and GNU/Hurd guests. See [the architecture](docs/architecture.md).
 
@@ -12,6 +12,7 @@ The project command is `trinityctl`. This keeps it distinct from the existing, u
 | Start a local or remote Codex session | [Agent instructions](AGENTS.md) and [GitHub workflow](docs/coordination.md) |
 | Know when Terra should pause for Sol, Astra or the operator | [Model escalation and handoff](docs/escalation.md) |
 | Develop the GNU Linux-libre kernel | [Control build, patches, tests and rollback](docs/kernel.md) |
+| Follow or resume long build jobs | [Local terminal commands](docs/forge.md) |
 | Build the distribution | [Engineering milestones and acceptance tests](docs/plan.md) |
 | Validate on a laptop | [X200 field guide](docs/x200.md) |
 | Launch isolated workers | [Castling](docs/castling.md) and [build inputs](docs/inputs.md) |

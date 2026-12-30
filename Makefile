@@ -4,6 +4,7 @@ check:
 	python3 -B test_stage.py -v
 	python3 -B test_castling.py -v
 	python3 -B test_scribe.py -v
+	python3 -B test_forge.py -v
 package: check
 	python3 -B build.py
 

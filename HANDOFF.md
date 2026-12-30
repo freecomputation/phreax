@@ -2,7 +2,14 @@
 
 **Phase** • P3 development. No signed release or hardware installation.
 
-**Next work** • Finish the Ecne live build and unchanged K0 rebuild. Keep independent P1 and P2 review open. Coordinate in [GitHub Issues](https://github.com/freecomputation/trinity/issues/1) before editing overlapping files.
+**Next work** • The operator has made an in-place conversion of existing
+Trisquel 12 Ecne systems the primary route to Trinity. Start with a read-only
+hardware and package assessment. Prove each opt-in stage and rollback in a
+disposable guest before any hardware change. Preserve existing software, user
+data, backgrounds, security controls and boot choices. The image and unchanged
+K0 jobs remain independent comparison builds. See [local jobs](docs/forge.md).
+Keep independent P1 and P2 review open and coordinate in
+[issue 1](https://github.com/freecomputation/trinity/issues/1).
 
 ## Operating mode
 
@@ -13,6 +20,19 @@ prototype are in progress on `x200/p3-ecne`. Draft [#4](https://github.com/freec
 builds on the [P2 draft](https://github.com/freecomputation/trinity/pull/3).
 The current system name is Trinity GNU/Linux. The earlier command is now
 `trinityctl`. Do not install development packages on the daily host.
+
+## Scribe and artwork checkpoint
+
+Run `./trinity-build status`. The two existing isolated guests were still
+running at this checkpoint. The standalone runner recognized both active
+disks. The control signature and 1,085 pinned package inputs verified offline.
+All 48 package tests passed, including eight checks of job control, guest
+commands and self-contained SVGs. The new runner still needs a complete
+fresh build and interruption drill. Its source reflects the local prototype
+with explicit disk and package validation. The original seal and Vespers
+background rendered locally. They are not yet integrated into a desktop.
+Recovery uses the saved workspaces or a fresh checkout. No daily host
+deployment or rollback has taken place.
 
 ## P3 worker checkpoint
 
@@ -77,7 +97,7 @@ checkout at the prior revision. No host recovery action is required.
 
 ## Open decisions
 
-Confirm the target Trisquel release and architecture before choosing the installer branch. Decide the package maintainer contact, release signing process and update support capacity before public binary distribution. Choose a tested per-application profile before enabling stricter browser rules. Leave the working profile intact meanwhile.
+The first supported base under test is Trisquel 12 Ecne amd64. Decide the package maintainer contact, release signing process and update support capacity before public binary distribution. Choose a tested per-application profile before enabling stricter browser rules. Leave the working profile intact meanwhile.
 
 ## Next handoff format
 
