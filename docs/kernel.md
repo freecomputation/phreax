@@ -1,4 +1,4 @@
-# PHREAX GNU Linux-libre workstream
+# King · Trinity GNU/Linux kernel workstream
 
 Substantial kernel customization is a project goal. This is an engineering plan. No custom kernel is shipped in this revision. Start alongside P1 with isolated measurement work. Keep a supported Trisquel kernel available for comparison and recovery.
 

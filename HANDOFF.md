@@ -1,8 +1,8 @@
-# Current handoff · PHREAX 0.1
+# Current handoff · Trinity 0.1
 
 **Phase** • Source preview. No release ISO, installed distribution, update server or signing infrastructure exists here yet.
 
-**Next work** • Independent P1 and P2 review, followed by the Ecne amd64 build. Coordinate in [GitHub Issues](https://github.com/freecomputation/phreax/issues/1) before editing overlapping files.
+**Next work** • Independent P1 and P2 review, followed by the Ecne amd64 build. Coordinate in [GitHub Issues](https://github.com/freecomputation/trinity/issues/1) before editing overlapping files.
 
 ## Operating mode
 
@@ -12,7 +12,7 @@ Start with GPT-6.1 Terra on the bounded P1 assignment. Follow [the pause rules](
 
 ## P2 offline integration
 
-Run `make package`, then `./phreax verify-noqed /path/to/build/noqed` on the
+Run `make package`, then `./trinityctl verify-noqed /path/to/build/noqed` on the
 [reviewed bundle](docs/noqed.md). The X200 run passed 23 tests and the bundle
 from a clean copy of the pinned revision matched. Noqed execution and upstream
 tests belong in a disposable guest. Local enrollment stays a separate decision.
@@ -21,7 +21,7 @@ revision or return to the previous one, preserving earlier outputs.
 
 ## P1 staging implementation
 
-The [P1 claim](https://github.com/freecomputation/phreax/issues/1#issuecomment-8203946960)
+The [P1 claim](https://github.com/freecomputation/trinity/issues/1#issuecomment-8203946960)
 covers branch `x200/p1-stage`. Run `make package` and `make stage` as a
 regular user. Review `build/stage/manifest.json` and the three files under
 `build/stage/root/`. Run `make stage` again to check that identical output is
@@ -34,8 +34,8 @@ interruption, competing publishers and failure recovery. No tests were skipped.
 Actual X200 behavior, package installation and power loss durability remain
 outside that evidence.
 
-For X200 diagnostics, open Abrowser and run `./phreax browser` and
-`./phreax check`. An exit of 1 calls for evidence review. Keep raw output
+For X200 diagnostics, open Abrowser and run `./trinityctl browser` and
+`./trinityctl check`. An exit of 1 calls for evidence review. Keep raw output
 local. Retain any work in the earlier extracted preview and compare it
 manually before bringing changes into this checkout.
 
@@ -50,7 +50,7 @@ checkout at the prior revision. No host recovery action is required.
 
 - The starter build ran eight Python tests in a Linux development environment. Two package builds on the same toolchain matched. The tests exercised the real APT parser with isolated configuration, later overrides, package contents, executable permissions and synthetic Abrowser process data.
 - The independently maintained Noqed 0.5.0 reference is recorded in [the integration contract](docs/noqed.md). The reference covers source identity and a deterministic bundle. It does not prove any machine is trustworthy.
-- The previous development archive is a starting point. This repository supersedes its instructions. No evidence yet establishes a bootable PHREAX image, a fresh installation on the X200 or a successful rollback.
+- The previous development archive is a starting point. This repository supersedes its instructions. No evidence yet establishes a bootable Trinity image, a fresh installation on the X200 or a successful rollback.
 
 ## Open decisions
 

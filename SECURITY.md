@@ -1,6 +1,6 @@
 # Security and recovery
 
-PHREAX 0.1 is an experimental source preview. Test builds as an ordinary user. For installer and enforcement experiments use a disposable VM with no host disks, credential forwarding or personal folders attached. Take a known-good guest snapshot and exercise restoration before policy changes.
+Trinity 0.1 is an experimental source preview. Test builds as an ordinary user. For installer and enforcement experiments use a disposable VM with no host disks, credential forwarding or personal folders attached. Take a known-good guest snapshot and exercise restoration before policy changes.
 
 ## Sensitive information
 

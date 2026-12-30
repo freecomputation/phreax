@@ -1,6 +1,6 @@
 # Noqed integration contract
 
-[Noqed](https://github.com/freecomputation/noqed) is an independent upstream project. PHREAX checks a reference bundle and observes unit state. Noqed manages its own installed files, monitoring policy and trusted references. The P0 package does not enroll an account or install services.
+[Noqed](https://github.com/freecomputation/noqed) is an independent upstream project. Trinity checks a reference bundle and observes unit state. Noqed manages its own installed files, monitoring policy and trusted references. The P0 package does not enroll an account or install services.
 
 | Reference | Value |
 | --- | --- |
@@ -21,7 +21,7 @@ python3 -I contrib/bundle.py
 sha256sum build/noqed
 ```
 
-From the PHREAX checkout, run `./phreax verify-noqed /path/to/build/noqed`.
+From the Trinity checkout, run `./trinityctl verify-noqed /path/to/build/noqed`.
 This offline check reads a single regular file. OK requires the pinned size and
 digest. CHECK means a difference or unsupported file type. UNKNOWN means
 the file is missing or inaccessible. The command returns zero only on OK.

@@ -1,6 +1,8 @@
-# PHREAX GNU/Linux · 0.1 developer preview
+# Trinity GNU/Linux · 0.1 developer preview
 
 The first buildable component for an independent Trisquel derivative. The target is a Libreboot ThinkPad X200, Linux-libre and a usable desktop. The proposed 1.0 release is “2600”. Noqed is an independent defense coordinator.
+
+The project command is `trinityctl`. This keeps it distinct from the existing, unrelated `trinity` package. King is the planned Linux-libre host. The other two roles belong to separate GNU/Linux and GNU/Hurd guests. See [the architecture](docs/architecture.md).
 
 ## Start here
 
@@ -13,10 +15,10 @@ The first buildable component for an independent Trisquel derivative. The target
 | Build the distribution | [Engineering milestones and acceptance tests](docs/plan.md) |
 | Validate on a laptop | [X200 field guide](docs/x200.md) |
 | Integrate the defense coordinator | [Noqed contract](docs/noqed.md) |
-| Report results | [Coordination issue tracker](https://github.com/freecomputation/phreax/issues/1) and [report template](docs/report.md) |
+| Report results | [Coordination issue tracker](https://github.com/freecomputation/trinity/issues/1) and [report template](docs/report.md) |
 | Handle sensitive findings | [Security and recovery](SECURITY.md) |
 
-The shared repository is [freecomputation/phreax](https://github.com/freecomputation/phreax). Start from a clean branch and preserve existing development work. Never post private system logs.
+The shared repository is [freecomputation/trinity](https://github.com/freecomputation/trinity). Start from a clean branch and preserve existing development work. Never post private system logs.
 
 ## Build locally
 
@@ -25,8 +27,8 @@ Use an ordinary account with Python 3.8+, make, apt and dpkg-deb. No downloads o
 ```sh
 make package
 dpkg-deb --contents build/*.deb
-./phreax browser
-./phreax check
+./trinityctl browser
+./trinityctl check
 ```
 
 Run `make stage` to build and inspect the package payload under

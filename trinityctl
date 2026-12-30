@@ -1,5 +1,5 @@
 #!/usr/bin/python3 -I
-"""PHREAX 0.1 local diagnostics. No persistent data collection."""
+"""Trinity 0.1 local diagnostics. No persistent data collection."""
 import argparse
 import hashlib
 import os
@@ -130,7 +130,7 @@ def main():
         state, detail = bundle_row(args.file)
         print('%-8s %s' % (state, detail))
         return int(state != 'OK')
-    print('PHREAX GNU/Linux   /   0.1 development   /   ' + cmd)
+    print('Trinity GNU/Linux   /   0.1 development   /   ' + cmd)
     review = False
     for flag, title in (rows() if cmd == 'check' else browser_rows()):
         print('%-8s %s' % (flag, title))
