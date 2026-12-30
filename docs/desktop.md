@@ -17,17 +17,27 @@ startup file. Commands can change real files. The [prompt](../terminal_core/desk
 uses terminal palette colors. Set `TRINITY_PROMPT=native` in your Bash
 settings to keep your prompt or `TRINITY_BANNER=off` to skip the wordmark.
 
-The right side of the workspace shows three measurements on a single
+The [observatory](../terminal_core/landscape.py) is drawn locally when the
+display size or palette changes. On a large single pane the clock sits over
+the horizon. Splits and smaller screens reserve the space for terminal text.
+Click the Trinity name or press **Ctrl+Shift+P** to open the launcher in
+the workspace. Search installed applications and fixed actions. **Files here**
+opens the active shell's directory. Arrow keys and Enter select an action.
+Escape returns to the terminal. Search terms never reach a shell.
+
+Press **Ctrl+Shift+G** to inspect three measurements on a single
 instrument. Blue follows CPU use, mint follows estimated memory use and
 amber follows battery charge. Missing values have no moving marker.
 A numbered row selects a live shell or starts one. A foreground process
-group other than the shell appears as `job`. The lower trace aligns CPU
+group other than the shell appears as `job`. The trace aligns CPU
 samples and terminal display changes for two minutes. Each shell contributes
 one bit per two seconds. It records no text, commands or titles. The trace
-pauses when fully obscured. Compact displays move readings into the header.
+pauses when fully obscured. Numeric readings appear in the footer when space permits.
 
 | Hold Ctrl+Shift | Action |
 | --- | --- |
+| P | Open the application and action launcher. |
+| G | Toggle the instrument and activity trace in the single-pane layout. |
 | Enter | Branch into a new shell at the same directory. Existing jobs keep running. |
 | 1, 2, 3 | Select or start a shell. |
 | S | Split or return to one pane. Click a pane to direct input. |
@@ -41,7 +51,7 @@ pauses when fully obscured. Compact displays move readings into the header.
 | M | Keep output visible on focus loss. Keyboard input still turns off. |
 | ? | Toggle the key reference. |
 
-The line above a shell marks every eight columns, with a longer mark at
+In split or instrument mode the line above a shell marks every eight columns, with a longer mark at
 80. The short solid stroke marks the active pane. Panes stack when two
 80-column terminals would be too wide. Leaving the desktop covers output
 by default. Click to reconnect. Lock the desktop separately when leaving.
@@ -88,15 +98,24 @@ commands below inspect the dependencies and preview the native desktop.
 
 The 30-second trial changes GTK, Marco, icons and eligible panel height
 and shows a temporary hub launcher on a writable bottom panel when possible.
+A custom panel background temporarily follows the theme. Its underlying
+image, color and opacity stay untouched.
 **Ctrl+Shift+R** restores these settings early. **Ctrl+Shift+K** keeps
 the colors and height only. The temporary launcher leaves in either case.
 The timer never kills a shell. Exit the last preview shell to finish.
 The hub's **theme** control offers the same palettes for an installed
 desktop. Cached theme files can remain after a preview.
 
-A panel between 33 and 48 pixels becomes 32 pixels. Smaller and larger
-panels retain their size. The hub keeps the existing applets, window list,
-tray and other panels. A locked or missing panel can use the menu instead.
+The bottom panel keeps its window list, tray and clock. During the trial and
+at MATE login the terminal offers three numbered controls to the XEmbed
+notification area. Click 01, 02 or 03 to connect. A filled number marks
+the selected shell, an underline marks another open shell and a warm
+number signals unseen output. Dim numbers start a shell. Wnck enables
+showing the desktop on selection. Without a compatible tray the shell tabs
+and keyboard shortcuts remain available.
+
+A bottom panel between 33 and 48 pixels becomes 32 pixels. Smaller and larger
+panels retain their size. The hub keeps the existing applets and other panels. A locked or missing panel can use the menu instead.
 
 ## Enable login for this account
 

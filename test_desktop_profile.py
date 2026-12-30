@@ -148,13 +148,40 @@ class ProfileTests(unittest.TestCase):
         self.assertFalse(profile.attach('launch'))
         self.assertEqual(profile.panel_changes(), {})
 
+    def test_bottom_background_preview_preserves_image_color_and_other_panels(self):
+        for setting in ('color', 'image'):
+            profile = NoIO()
+            panel = Memory()
+            panel.values = {'type': setting, 'color': '#123456', 'image': 'original.png'}
+            original = dict(panel.values)
+            other = Memory({'type': 'image'})
+            profile.keys['background/test'] = (panel, 'type')
+            profile.keys['background/another'] = (other, 'type')
+            profile.stage(profile.panel_changes())
+            self.assertEqual(panel.get_string('type'), 'none')
+            self.assertFalse(other.values)
+            profile.revert_trial()
+            self.assertEqual(panel.values, original)
+            panel.locked.add('type')
+            self.assertNotIn('background/test', profile.panel_changes())
+
+    def test_restoring_respects_manual_background_change(self):
+        profile = NoIO()
+        base = Memory({'type': 'image'})
+        profile.keys['background/test'] = (base, 'type')
+        profile.stage(profile.panel_changes())
+        profile.keep()
+        base.set_string('type', 'color')
+        profile.restore()
+        self.assertEqual(base.get_string('type'), 'color')
+
     def test_height_respects_compact_and_accessible_panels(self):
         self.assertEqual([compact(i) for i in (24, 32, 36, 46, 64)], [24, 32, 32, 32, 64])
 
     def test_variant_is_one_pass_even_on_white(self):
-        data = '#10161d #d2dce5 #141e27'
-        self.assertEqual(palette(data, 'white'), '#edf1f3 #21313d #e4eaee')
-        self.assertEqual(palette(data, 'Trinity-blue-31a'), '#0d1c30 #d7e4ef #10233b')
+        data = '#10171e #d9e6e9 #15202a'
+        self.assertEqual(palette(data, 'white'), '#f0f4f4 #203147 #e3ecf0')
+        self.assertEqual(palette(data, 'Trinity-blue-31a'), '#111526 #e0e4fa #171d33')
         self.assertEqual(palette(data, 'Trinity'), data)
         self.assertEqual(variant('none'), 'black')
 

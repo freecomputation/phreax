@@ -58,19 +58,22 @@ the working system. Neither command touches the boot configuration.
 ## Work on the desktop
 
 Try a live foreground Bash workspace as your usual user in MATE on X11.
-The preview leaves panel and login settings alone. Shell commands are real.
+A shell opens beside the ridge observatory. The preview leaves panel and
+login settings alone. Shell commands are real.
 
 ```sh
 ./desktop-terminal --preview blue
 ```
 
-Use **Ctrl+Shift+Enter** to branch at the same directory. The trace below
-the prompt aligns changes in the three shells with CPU load. **Ctrl+Shift+I**
-toggles a plain terminal and **Ctrl+Shift+T** cycles the palettes. Type
+Use **Ctrl+Shift+P** to search apps and actions inside the workspace.
+**Ctrl+Shift+Enter** branches in the current directory. **Ctrl+Shift+G**
+shows live instruments. **Ctrl+Shift+I** toggles a plain terminal and
+**Ctrl+Shift+T** cycles the palettes. Type
 `exit` in each shell to leave the preview.
 
-From that prompt try `desk --plan files + write`. The [desktop guide](docs/desktop.md)
-covers the panel, task switching, timed theme trial and optional MATE login setup.
+For the bottom MATE panel too, use `./desktop-hub --preview blue`.
+It temporarily applies the desktop palette and panel settings for 30 seconds.
+The [desktop guide](docs/desktop.md) covers task switching, rollback and login setup.
 
 ## One system, six projects
 
