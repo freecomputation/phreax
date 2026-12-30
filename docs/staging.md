@@ -1,6 +1,7 @@
 # P1 staging publication and recovery
 
-This design covers publication of the [three P1 payload files](plan.md#p1--inspectable-staging)
+Run `make stage` as a regular user. It checks the project and builds a local
+package in a private workspace. This design covers publication of the [three P1 payload files](plan.md#p1--inspectable-staging)
 and their manifest. The unit of publication is the whole `build/stage/` directory.
 
 | Destination at publication | Result |
@@ -22,15 +23,13 @@ a matching manifest alone or the presence of an old temporary directory.
 ## Implementation contract
 
 1. Reject root before processing packages. Run the package checks first.
-   Validate `build/` **before any builder writes there**. The current
-   `build.py` accepts an existing symlink to a directory via `mkdir(exist_ok=True)`.
-   Guard that entry point too if it runs as a prerequisite. Create a missing
+   Both entry points validate `build/` before writing there. Create a missing
    parent privately, open it relative to the trusted checkout with
    `O_DIRECTORY | O_NOFOLLOW`, and require developer ownership and no world
    write permission. Fail on errors without changing existing permissions.
 2. Give each run its own mode 0700 temporary workspace under that parent.
-   For example, `stage: check` can call `build.build()` in the workspace
-   and consume that exact package without racing on the shared package name.
+   The stage target builds and consumes the package in that workspace,
+   independently of the package target’s output.
    Apply all P1 package and archive checks before writing payloads. Build a
    separate mode 0700 `candidate/` inside the workspace containing only
    `root/` and `manifest.json`. Set explicit modes (0755 for payload
@@ -70,7 +69,7 @@ and leave published output alone. For rollback stop staging, retain the
 old checkout and use a fresh clone at the prior revision. Inspect any
 leftovers manually. No host recovery action is needed.
 
-## Regression tests for implementation
+## Regression tests
 
 - Exercise the real make target with a symlinked build parent and an
   outside sentinel. Verify no package, temporary file or stage escaped.

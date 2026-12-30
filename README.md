@@ -29,6 +29,12 @@ dpkg-deb --contents build/*.deb
 ./phreax check
 ```
 
+Run `make stage` to build and inspect the package payload under
+`build/stage/root/`. The adjacent `manifest.json` lists the three files with
+their modes, sizes and SHA-256 hashes. An identical repeat succeeds without
+replacing the tree. See the [staging guide](docs/staging.md) for conflicts and
+recovery.
+
 The development package stages seven global APT authentication and freshness settings, the diagnostic tool and the license. The tests extract a package under a temporary directory, query the actual APT parser with isolated settings, test later overrides and compare two builds byte for byte on the same toolchain. The build has no installation step. Keep this unsigned preview for staging. A full build needs a maintainer contact, signed release process and clean guest tests.
 
 ## Interpret results
