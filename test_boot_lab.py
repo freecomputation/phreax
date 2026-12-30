@@ -1,7 +1,9 @@
 """Test BIOS boot commands and local disk handling without starting QEMU."""
 
+import hashlib
 from pathlib import Path
 import runpy
+import sys
 import tempfile
 import unittest
 from unittest import mock
@@ -10,6 +12,9 @@ ROOT = Path(__file__).resolve().parent
 lab = runpy.run_path(str(ROOT / 'boot-lab'))
 launch_args = lab['launch_args']
 validate_mbr = lab['validate_mbr']
+boot_status = lab['boot_status']
+MIB, amount = boot_status.MIB, boot_status.amount
+rate, describe = boot_status.rate, boot_status.describe
 
 
 class BootTests(unittest.TestCase):
@@ -61,6 +66,81 @@ class BootTests(unittest.TestCase):
         advice = lab['setup_steps'](['golang-go'], [], False)
         self.assertEqual(len(advice), 1)
         self.assertIn('sudo apt install golang-go', advice[0])
+
+
+class MeterTests(unittest.TestCase):
+    def test_transfer_sample(self):
+        total = 16 * MIB
+        old = ('TEMP', 3 * MIB, [])
+        now = ('TEMP', 8 * MIB, [])
+        line = describe(now, total, old, 5)
+        self.assertIn('50.0%', line)
+        self.assertIn('1.00 MiB/s', line)
+        self.assertIn('ETA 0:08', line)
+        self.assertFalse('100.0%' in amount(total - 1, total))
+        self.assertEqual(rate(1, 0, 2), '')
+
+    def test_stalled_partial_and_unknown(self):
+        old = ('TEMP', 10, [])
+        self.assertIn('No growth for 16s', describe(old, 100, old, 16))
+        self.assertFalse('No growth' in describe(old, 100, old, 2))
+        self.assertIn('Multiple', describe(('MULTIPLE', None, []), 100))
+        self.assertIn('No ISO', describe((None, None, []), 100))
+        self.assertIn('exceeds', describe(('TEMP', 101, []), 100))
+
+    def test_full_is_not_a_verdict(self):
+        full = ('CACHE', 100, ['control.img in use'])
+        line = describe(full, 100, full, 200)
+        self.assertIn('100.0%', line)
+        self.assertIn('Verification is separate', line)
+        self.assertIn('control.img in use', line)
+        self.assertFalse('No growth' in line)
+        self.assertFalse('ETA' in line)
+        self.assertIn('Incomplete', describe(('CACHE', 10, []), 100))
+
+
+class StatusTests(unittest.TestCase):
+    def test_status_does_not_launch_or_require_a_lab(self):
+        main = lab['main']
+        with mock.patch.object(sys, 'argv', ['boot-lab', 'status']), \
+                mock.patch.object(boot_status, 'show') as show, \
+                mock.patch.dict(main.__globals__, run=mock.Mock(side_effect=AssertionError)):
+            self.assertEqual(main(), 0)
+            show.assert_called_once_with(lab['forge'].DEPOT, lab['LAB'], False)
+
+    def test_existing_download_and_cache(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            depot = folder / 'depot'
+            work = folder / 'lab'
+            self.assertEqual(boot_status.snapshot(depot, work), (None, None, []))
+            self.assertEqual(list(folder.iterdir()), [])
+            partial = depot / 'tmpdemo' / boot_status.sources.ISO.filename
+            partial.parent.mkdir(parents=True)
+            partial.write_bytes(b'partial')
+            self.assertEqual(boot_status.snapshot(depot, work), ('TEMP', 7, []))
+            (depot / 'tmpother').symlink_to(partial.parent, target_is_directory=True)
+            self.assertEqual(boot_status.snapshot(depot, work), ('TEMP', 7, []))
+            partial.rename(depot / partial.name)
+            self.assertEqual(boot_status.snapshot(depot, work), ('CACHE', 7, []))
+
+    def test_progress_keeps_digest_check(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            src = boot_status.sources
+            item = src.Input('tiny.iso', 2, hashlib.sha256(b'OK').hexdigest())
+            target = folder / item.filename
+            target.write_bytes(b'OK')
+            seen = []
+            with mock.patch.object(src.subprocess, 'run') as curl:
+                src.download(item, 'https://example.invalid/', folder)
+                self.assertIn('--silent', curl.call_args[0][0])
+                src.download(item, 'https://example.invalid/', folder, progress=seen.append)
+                self.assertNotIn('--silent', curl.call_args[0][0])
+                self.assertEqual(seen, [0, 2])
+                target.write_bytes(b'NO')
+                with self.assertRaises(ValueError):
+                    src.download(item, 'https://example.invalid/', folder, progress=seen.append)
 
 
 class DiskTests(unittest.TestCase):

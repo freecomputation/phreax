@@ -48,6 +48,29 @@ The compiler needs to be Go 1.22 or newer. Preserve existing checkouts
 and lab disks. If the control exists, skip creation. Use a separate checkout
 for a repeat.
 
+## See what is running
+
+During `./boot-lab install --fetch` the large ISO download uses curl's
+transfer meter. It shows bytes, rate and an estimated time when the server
+reports the size. HASH counts the bytes read to check the download. CACHE
+counts the second pass over the stored image. A cached image skips the
+download and the first pass. Neither counter proves the signature is valid.
+Wait for the signer check and the QEMU window.
+
+To inspect a run already in progress, open another terminal in this checkout.
+
+```sh
+./boot-lab status
+./boot-lab status --watch
+```
+
+The first command takes one sample. The second samples every two seconds.
+Ctrl+C in the status terminal stops only the observer. This works with older
+downloads in this checkout. TEMP shows the temporary file and CACHE shows
+the saved ISO. A file that stops growing for 15 seconds can be waiting on
+the network or left over from an interruption. Check the original terminal
+before taking action. Disk activity alone cannot confirm a guest boot.
+
 ## Create the control once
 
 ```sh

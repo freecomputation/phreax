@@ -32,13 +32,13 @@ class Input:
     size: int
     sha256: str
 
-    def verify(self, folder):
+    def verify(self, folder, progress=None):
         path = folder / self.filename
         with os.fdopen(os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK), 'rb') as f:
             info = os.fstat(f.fileno())
             if not stat.S_ISREG(info.st_mode) or info.st_size != self.size:
                 raise ValueError('wrong input type or size for ' + self.filename)
-            if digest(f) != self.sha256:
+            if digest(f, progress) != self.sha256:
                 raise ValueError('wrong digest for ' + self.filename)
         return path
 
@@ -59,10 +59,16 @@ SOURCES = (
 )
 
 
-def digest(f):
+def digest(f, progress=None):
     sha = hashlib.sha256()
+    count = 0
+    if progress is not None:
+        progress(0)
     for block in iter(lambda: f.read(1024 * 1024), b''):
         sha.update(block)
+        if progress is not None:
+            count += len(block)
+            progress(count)
     return sha.hexdigest()
 
 
@@ -155,12 +161,14 @@ def apt_config(folder):
     return dict(ENV, APT_CONFIG=str(config.resolve()))
 
 
-def download(item, url, folder):
+def download(item, url, folder, progress=None):
+    # Boot-lab opts into curl's transfer meter and byte counts for the local hash.
+    quiet = ['--silent'] if progress is None else []
     subprocess.run(['curl', '-q', '--fail', '--location', '--proto', '=https',
-                    '--show-error', '--silent', '--max-filesize', str(item.size),
+                    '--show-error', *quiet, '--max-filesize', str(item.size),
                     '--output', folder / item.filename, url + item.filename],
                    check=True, env=ENV)
-    return item.verify(folder)
+    return item.verify(folder, progress)
 
 
 def acquire_debs(pins, depot, folder, env):

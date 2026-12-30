@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 
 from build import output_parent
-from image_builder import forge, sources
+from image_builder import boot_status, forge, sources
 
 LAB = ROOT / 'build/boot-lab'
 CONTROL = LAB / 'control.img'
@@ -102,6 +102,7 @@ def requirements(action):
             packages.append('curl')
     return errors + setup_steps(packages, missing, new_guest)
 
+
 def validate_mbr(sector):
     if (len(sector) != 512 or sector[510:] != b'\x55\xaa'
             or not any(sector[:440]) or not any(sector[450:510:16])):
@@ -126,12 +127,15 @@ def create_control(fetch):
                     if not shutil.which('curl'):
                         raise ValueError('Host tools    sudo apt install curl')
                     print('FETCH  %s  (%s bytes)' % (item.filename, format(item.size, ',')), flush=True)
-                    checked = sources.download(item, sources.ISO_MIRROR, Path(tmp))
+                    meter = boot_status.ReadProgress('HASH ', item.size) if item == sources.ISO else None
+                    checked = sources.download(item, sources.ISO_MIRROR, Path(tmp), progress=meter)
                     os.link(checked, forge.DEPOT / item.filename)
-    print('CHECK  Trisquel image, signature and pinned signer', flush=True)
+    print('CHECK  Recheck the cached image and detached signature', flush=True)
     signature = sources.SIGNATURE.verify(forge.DEPOT)
-    image = sources.ISO.verify(forge.DEPOT)
+    image = sources.ISO.verify(forge.DEPOT, boot_status.ReadProgress('CACHE', sources.ISO.size))
+    print('SIGN   Checking the pinned Trisquel signer with gpgv', flush=True)
     sources.signer([signature, image], sources.IMAGE_SIGNER)
+    print('DISK   Verified image. Creating the 24 GiB sparse guest disk.', flush=True)
     with CONTROL.open('xb') as disk:
         disk.truncate(SIZE)
 
@@ -163,11 +167,13 @@ def prepare_kit():
             if repo == GUARDIAN and (info.st_size != pin['bytes'] or digest != pin['sha256']):
                 raise ValueError('security-guardian differs from the pinned bundle')
             print('KIT    ' + repo.name + '   ' + digest, flush=True)
+        print('KIT    Building read-only guest media', flush=True)
         kit = scratch / 'kit.iso'
         subprocess.run(['xorriso', '-as', 'mkisofs', '-r', '-J', '-V', 'TRINITY_KIT',
                         '-o', kit, media], check=True, env=sources.ENV)
         copy = scratch / 'trial.img'
         check_disk(CONTROL)
+        print('COPY   Preparing the trial disk from the control. This can take several minutes.', flush=True)
         before = CONTROL.stat()
         subprocess.run(['cp', '--sparse=always', '--reflink=auto', '--', CONTROL, copy],
                        check=True, env=sources.ENV)
@@ -204,7 +210,7 @@ def run(action, fetch=False):
             check_disk(TRIAL)
             forge.regular(LAB / 'kit.iso')
             print('Inside the disposable guest only, follow docs/boot-lab.md.', flush=True)
-        print('BOOT   ' + action + '   QEMU guest only', flush=True)
+        print('BOOT   ' + action + '   Continue in the QEMU window. Waiting for guest shutdown.', flush=True)
         subprocess.run(launch_args(action), cwd=LAB, check=True,
                        env=dict(os.environ, TMPDIR=str(LAB)))
         print('Guest closed. Inspect the boot, session and recovery results before claiming a pass.')
@@ -212,13 +218,22 @@ def run(action, fetch=False):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action', nargs='?', choices=ACTIONS, default='check')
+    parser.add_argument('action', nargs='?', choices=ACTIONS + ('status',), default='check')
+    parser.add_argument('--watch', action='store_true', help='refresh status every two seconds')
     parser.add_argument('--fetch', action='store_true', help='obtain missing pinned ISO inputs for install')
     args = parser.parse_args()
     if args.fetch and args.action != 'install':
         parser.error('--fetch applies only to install')
+    if args.watch and args.action != 'status':
+        parser.error('--watch applies only to status')
     try:
+        if args.action == 'status':
+            boot_status.show(forge.DEPOT, LAB, args.watch)
+            return 0
         run(args.action, args.fetch)
+    except KeyboardInterrupt:
+        print(file=sys.stderr)
+        return 130
     except (OSError, ValueError, subprocess.CalledProcessError) as exc:
         print('HOLD   ' + str(exc), file=sys.stderr)
         return 1
