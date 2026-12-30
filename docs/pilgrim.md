@@ -8,7 +8,7 @@ It uses a local, unsigned package. Recovery requires a complete guest snapshot.
 ## Build and rehearse
 
 Choose a new directory. Compare the source revision with the
-[tested trial checkpoint](https://github.com/freecomputation/pilgrim/commit/9307716e25d35cfbabe5b9779ac017791bc4d2dc16bc500e65eec763c3ef9e74)
+[tested trial checkpoint](https://github.com/freecomputation/pilgrim/commit/9b844dca9ee991476c042355ee9693b1c108a7d11b59540c47f71b6cf02c335e)
 and any later changes in the draft before running the code.
 
 ```sh
@@ -53,16 +53,24 @@ does not format or encrypt volumes, upload a report or require AI credentials.
 
 ## Convert a disposable guest
 
-Follow the [acceptance and recovery checks](https://github.com/freecomputation/pilgrim/blob/9307716e25d35cfbabe5b9779ac017791bc4d2dc16bc500e65eec763c3ef9e74/TRIAL.md).
+Follow the [acceptance and recovery checks](https://github.com/freecomputation/pilgrim/blob/9b844dca9ee991476c042355ee9693b1c108a7d11b59540c47f71b6cf02c335e/TRIAL.md).
 Use synthetic files and an ordinary desktop administrator. Disconnect the
 guest network and exclude host drives, shared folders and credentials. Test
 restoration from the powered-off snapshot before proceeding. A VM marker
 alone cannot establish that a machine is safe to discard.
 
+Provide the [pinned Noqed 0.5.0 bundle](noqed.md) separately. Pilgrim uses
+the installed reference first. In a guest with no installation it can
+use `/opt/trial/noqed` on root-owned, read-only executable media. Keep
+enrollment records and credentials off that media.
+
 1. Run `./build/pilgrim init --trial` in the **guest's MATE Terminal**. Review
    the plan and proposed changes. Press Enter at confirmation to cancel.
    The guest's sudo program handles any password prompt.
-2. Pilgrim preserves the vendor identity link, installs `trinity-workstation`
+2. Watch the six stages of inspection, Noqed checks, package preparation,
+   installation, desktop activation and verification. Pilgrim compares
+   Noqed's report with the live kernel settings before package work.
+   It preserves the vendor identity link, installs `trinity-workstation`
    and activates the GTK, icon and window themes for the current account.
    It compares the existing wallpaper settings and verifies package files,
    ownership and desktop state before the film and completion message.
@@ -78,6 +86,22 @@ and uses a Trinity display name. Trisquel continues to supply the kernel,
 applications and package sources. Full system updates, developer tool
 installation, Guix, King and hardware deployment are separate work. This is
 an unsigned development trial with no claim of FSF endorsement.
+
+## Physical X200
+
+The [hardware draft](https://github.com/freecomputation/pilgrim/blob/9b844dca9ee991476c042355ee9693b1c108a7d11b59540c47f71b6cf02c335e/X200.md)
+targets the laptop's installed Ecne MATE session. Run
+`./build/pilgrim plan --x200 --plain` as the desktop user. This is also
+the default plan on the reference X200. The plan checks the installed
+Noqed reference, runtime settings, release and recovery evidence.
+Stop at any HOLD. The guest trial cannot authorize a physical installation.
+
+`GOMAXPROCS=1 make candidate` builds an unsigned candidate for review.
+The maintainer must independently authenticate the release and signing
+key. The owner must test an offline backup, rescue boot, console and restore
+on a separate target using the [recovery guide](https://github.com/freecomputation/pilgrim/blob/9b844dca9ee991476c042355ee9693b1c108a7d11b59540c47f71b6cf02c335e/RECOVERY.md).
+The local approval records that drill for the exact release. Pilgrim
+cannot perform or independently verify the drill.
 
 ## Source recovery
 

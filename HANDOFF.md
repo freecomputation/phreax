@@ -2,17 +2,19 @@
 
 **Phase** • P3 development. No signed release or hardware installation.
 
-**Next work** • Independently repeat the [Pilgrim trial](docs/pilgrim.md)
-in a disposable, offline Trisquel 12 Ecne amd64 MATE guest. Check the
-interrupted states and whole-guest recovery before considering wider tests.
-Leave the daily workstation unchanged. K0 and desktop image jobs remain
+**Next work** • Independently review the [X200 draft](docs/pilgrim.md#physical-x200)
+and repeat the [guest trial](docs/pilgrim.md#convert-a-disposable-guest)
+including interruptions. The physical installation is on hold for a
+reviewed, signed release, independent key verification and tested laptop
+recovery. Leave the daily workstation unchanged. K0 and desktop image jobs remain
 paused with local checkpoints. See [local jobs](docs/forge.md). Keep P1
 and P2 review open and coordinate in
 [issue 1](https://github.com/freecomputation/trinity/issues/1).
 
 ## Operating mode
 
-Use GPT-6.1 Terra for bounded tests within the reviewed design. Follow [the pause rules](docs/escalation.md) before advancing to work with a different risk level. If resuming after a pause, read the last checkpoint and confirm the requested model before proceeding.
+Follow [the pause rules](docs/escalation.md) and the operator's current
+instructions. On resuming, read the latest checkpoint first.
 
 **X200 claim** • [K0](docs/kernel.md), [P3](docs/plan.md) and the Castling
 prototype are in progress on `x200/p3-ecne`. Draft [#4](https://github.com/freecomputation/trinity/pull/4)
@@ -20,14 +22,45 @@ builds on the [P2 draft](https://github.com/freecomputation/trinity/pull/3).
 The current system name is Trinity GNU/Linux. The earlier command is now
 `trinityctl`. Do not install development packages on the daily host.
 
-## Go Pilgrim workstation trial
+## Pilgrim with automatic Noqed checks
 
 Use the [standalone Go draft](https://github.com/freecomputation/pilgrim/pull/1)
-on `x200/pilgrim-go`. The [tested source](https://github.com/freecomputation/pilgrim/commit/9307716e25d35cfbabe5b9779ac017791bc4d2dc16bc500e65eec763c3ef9e74)
-passed 27 Go tests with no skips and `go vet`. An offline build from a
-clean export reproduced the guest executable byte for byte. The Python
-preview in this tree is a backup. Start in the Go checkout with
-`GOMAXPROCS=1 make check build` and `./build/pilgrim preview`.
+on `x200/pilgrim-go`. In a clean Go checkout run `GOMAXPROCS=1 make candidate`.
+The [tested source](https://github.com/freecomputation/pilgrim/commit/9b844dca9ee991476c042355ee9693b1c108a7d11b59540c47f71b6cf02c335e)
+passed 44 Go tests with no skips, `go vet` and nine terminal checks.
+Rebuilding from the fetched draft reproduced the executable, workstation
+package, recovery guide and checksum file byte for byte. The Python preview
+in Trinity remains a backup.
+
+The offline Ecne MATE guest preserved the original state on cancellation.
+On confirmation, Pilgrim verified the separate Noqed 0.5.0 bundle and
+all five runtime settings before installing the workstation package.
+No settings needed repair. The original and installed Pilgrim verified
+the result before and after a cold start. The matching repeat made no
+changes. Trinity Workbench launched from its desktop entry. The wallpaper,
+synthetic development file, other packages, vendor identity, fstab and
+readable boot, APT and AppArmor files matched their original checks.
+The guest used a directly loaded control kernel. Bootloader behavior and
+a real development account remain untested.
+
+Restoring the original powered-off snapshot to a fresh guest brought
+back Trisquel with its original identity and themes and a clean package
+audit. With Noqed absent from both the guest and the test disc, Pilgrim
+stopped before confirmation or authentication. The before and after
+checks matched. Use the entire snapshot for guest recovery.
+
+On the physical X200, `./build/pilgrim plan --x200 --plain` confirmed
+the installed Noqed reference and five settings. It returned 1 with holds
+for release approval, signature and recovery. Package lock visibility
+was limited and swap protection unconfirmed. The plan made no changes.
+Use the [recovery guide](https://github.com/freecomputation/pilgrim/blob/9b844dca9ee991476c042355ee9693b1c108a7d11b59540c47f71b6cf02c335e/RECOVERY.md)
+before any physical trial. Git recovers the project source only.
+
+## Earlier guest trial and boot history
+
+The operator recorded a successful QEMU desktop boot on 30 December 2026
+UTC, before the integrated Noqed trial. The [earlier build](https://github.com/freecomputation/pilgrim/commit/9307716e25d35cfbabe5b9779ac017791bc4d2dc16bc500e65eec763c3ef9e74)
+passed 27 Go tests with no skips and `go vet`.
 
 The networkless KVM trial exercised cancellation, conversion, verification
 from MATE, a repeat with no changes and Workbench after a restart. The

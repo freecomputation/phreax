@@ -12,6 +12,23 @@
 | Coordinator and desktop monitor | `noqed.service` and `noqed-home.service` |
 | Maintenance timers | `noqed-privilege.timer` and `noqed-packages.timer` |
 
+## Automatic checks in Pilgrim
+
+The [Go installer](pilgrim.md) checks the same bundle before conversion.
+It compares Noqed's read-only `harden --json` report with five kernel
+settings covering address randomization, hard links, symlinks, regular
+files and FIFOs. Missing or inconsistent evidence stops package work.
+After a restart, `pilgrim verify` reads the live settings again.
+
+On the X200 only the installed reference is eligible. Its coordinator
+retains control of repairs. The read-only plan checks the bundle and
+kernel values without running Noqed. In an isolated guest with no installed
+copy, Pilgrim can use a separate verified bundle on read-only media.
+A partial installation blocks that fallback. Only the guest trial can
+apply explicitly approved increases for this boot when the coordinator
+is inactive. Pilgrim does not enroll users or change trusted references,
+services, firewall rules or startup policy.
+
 ## Offline test procedure
 
 Use a disposable copy of trusted sources at the reviewed revision. A local checkout may be available at `~/Clones/noqed`. Confirm provenance and inspect changes before running a build. Preserve all existing work there. In the disposable copy run these commands as a regular user.

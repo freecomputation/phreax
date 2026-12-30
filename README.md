@@ -6,13 +6,18 @@ The project command is `trinityctl`. This keeps it distinct from the existing, u
 
 ## Pilgrim
 
-[The Go installer](https://github.com/freecomputation/pilgrim/pull/1) can
-convert an offline Ecne MATE guest and verify the result after a restart.
+[Pilgrim](https://github.com/freecomputation/pilgrim/pull/1) converts a running
+Ecne MATE desktop in place. It checks five live protections with Noqed
+before installing Trinity Workbench, desktop themes and system identification.
+The unsigned trial is for disposable offline guests only.
 In the standalone Go checkout, run `GOMAXPROCS=1 make check build`, then
 `./build/pilgrim plan` and `./build/pilgrim preview` as your desktop user.
-The plan and full-screen rehearsal are read-only. The older Python preview
-in this repository remains a backup. Follow the [trial and recovery
-guide](docs/pilgrim.md) before testing in a VM. Keep daily systems unchanged.
+The plan and full-screen rehearsal are read-only. On the reference laptop,
+`./build/pilgrim plan --x200 --plain` also checks for a signed release
+and local recovery approval. See the [X200 prerequisites](docs/pilgrim.md#physical-x200).
+The older Python preview in this repository remains a backup. Follow the
+[trial and recovery guide](docs/pilgrim.md) before testing in a VM. Keep
+daily systems unchanged.
 
 ## Start here
 
