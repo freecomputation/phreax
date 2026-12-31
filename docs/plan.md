@@ -10,6 +10,21 @@ image and conversion milestones below are independent research tracks.
 
 Design for a hostile network, untrusted documents, compromised applications, removable media, package tampering, loss of a laptop and persistence across boots. Assume the operator already has legitimate local access. Document residual risks. Milestone numbers define acceptance criteria, not completion dates.
 
+## Live system conversion
+
+The [37 research objectives](../research/README.md#research-objectives) and
+[Ship of Theseus protocol](../research/manuscript.md#the-ship-of-theseus-experiment)
+define the long-term research program. Evaluate the original computation's
+lineage, behavior, state and progress separately. Treat old guest results
+as evidence only for the workloads and layers observed.
+
+The first bounded step is a handoff between two disposable decision workers.
+Run `make research`, `make book` and then `make handoff` under an ordinary
+Linux account. Recover both model records from the book and compare them.
+Collect the timing evidence and negative controls before a service experiment.
+The planned King supervisor is an open research objective. The GNU Linux-libre
+control remains a separate study.
+
 ## Kernel development
 
 The [GNU Linux-libre plan](kernel.md) runs alongside these milestones. K0 establishes the control, K1 covers configuration and packaging, K2 governs source changes and K3 qualifies deployment. An experimental kernel must pass K3 before promotion. Keep the supported distribution kernel as a fallback. Apply [model escalation rules](escalation.md) at each decision.

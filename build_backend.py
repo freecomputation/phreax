@@ -26,6 +26,8 @@ SESSION_FILES = ('desktop/system-console.desktop', 'desktop/system-coordinator.d
 PORTABLE = {
     'trinityctl': ('bin/trinityctl', '0755'),
     'trinity-coordinator.service': ('bin/trinity-coordinator.service', '0644'),
+    'backend/handoff.py': ('lib/trinity/backend/handoff.py', '0644'),
+    'backend/transfer.py': ('lib/trinity/backend/transfer.py', '0644'),
     'backend/lifecycle.py': ('lib/trinity/backend/lifecycle.py', '0644'),
     'backend/master_controller.py': ('lib/trinity/backend/master_controller.py', '0644'),
     'backend/measurement.py': ('lib/trinity/backend/measurement.py', '0644'),

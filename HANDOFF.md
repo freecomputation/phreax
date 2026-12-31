@@ -8,7 +8,45 @@ and the independent kernel study. The standalone runtime contains no
 desktop components. Keep the historical conversion kit in disposable
 guests. It changes guest identity and is unnecessary for using Trinity.
 
-## Active milestone
+## Active research / The Handoff
+
+[Free Computation's working dissertation](research/README.md) defines the
+Ship of Theseus experiment and all 37 objectives. Study 01 uses disposable
+decision workers. No host service, desktop, kernel or guest image is changed.
+The reported guest milestones remain scoped to their original evidence below.
+
+Begin at the source root under an ordinary account.
+
+```sh
+make research book
+node research/audit.js
+make handoff
+make package
+```
+
+For a machine-readable Linux report, run
+`python3 -I -B research/reproduce.py --native --json`.
+Keep the raw results apart from the fixed model data. Repeat across complete
+runs and report all failures, timings and missing observations. The separate
+read-only stream is `./trinityctl convert observe`. No deployment is required.
+
+In-memory Python ran eight model tests and reproduced all 17,401 evidence
+bytes. All 120 cut and intervention conditions produced the expected output
+routes at 3,840 positions. A separate restart counterexample matched all
+twelve planned outcomes. A direct JavaScript enumerator checked 1,572,864
+pairs at widths 19 and 20. At 19 it found four differences, at 20 none.
+A PDF readback recovered 20 files and rebuilt both editions byte for byte.
+The recovered model and identity tests reproduced both evidence records.
+Source and fixture checks covered 26 runtime inputs and ten bad manifest cases.
+
+The native command sandbox failed before startup. No CPython build, actual
+socket trial, physical timing, service retirement or host transition is
+claimed. Recheck those on Linux. The preceding backend source is
+`a67fdaacbea3457f1c94488d56807557ba3048b762617f9a592132baff0b18c1`.
+For a source rollback, use a separate checkout at that revision. There is
+no installed state from this study to reverse.
+
+## Backend qualification
 
 Qualify [Trinity Core](docs/core.md) in an ordinary Trisquel 12 account.
 The checkout and portable archive share the local management commands.
@@ -29,13 +67,13 @@ Use `./trinityctl measure --seconds 600` while awake. Removal uses
 `./trinityctl remove` from the same location and retains the history.
 For earlier desktop trials use [the separate desktop guide](docs/desktop.md).
 
-## Current verification
+## Prior backend verification
 
 In-memory fixtures exercised the service lifecycle, per-account history,
 single recovery, CPU and RSS arithmetic, package review and both runtime
 layouts. The simulated coordinator passed 8,640 decision combinations and
 all 256 eight-sample memory sequences. The 20 scenarios passed 4,416
-disconnected or expired wire injections. Source checks matched 24 backend
+disconnected or expired wire injections. The preceding revision checked 24 backend
 inputs, all 20 shared installer inputs and five kernel control files.
 The independent kernel project can audit 193 K0 inputs and compare source
 and configuration pairs. It still needs verified upstream source and real

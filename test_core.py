@@ -56,7 +56,7 @@ class AssessmentTests(unittest.TestCase):
         self.assertFalse(set(control.COORDINATOR) & set(control.CONSOLE))
         self.assertEqual(set(control.COMMANDS), set(control.COORDINATOR) | set(control.CONSOLE) |
                          set(control.ACTIONS) | {'status', 'health', 'inspect', 'kernel',
-                                                 'measure', 'history', 'repair'})
+                                                 'measure', 'history', 'repair', 'convert'})
         self.assertFalse({'session', 'install', 'upgrade', 'reboot', 'watch'} & set(control.COMMANDS))
 
 
@@ -87,7 +87,7 @@ class CoreTests(unittest.TestCase):
         return result.stdout
 
     def test_both_entry_points_default_to_trisquel_and_leave_no_state(self):
-        for command in ('simulate', 'history', 'kernel', 'repair', 'event-matrix'):
+        for command in ('simulate', 'history', 'kernel', 'repair', 'event-matrix', 'convert'):
             report = self.cli(command, '--json')
             self.assertEqual(json.loads(report), json.loads(self.cli(command, '--json',
                                                                     program='master-controller')))

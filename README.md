@@ -6,7 +6,7 @@
 
 **A local system backend for Trisquel GNU/Linux**
 
-[Run the backend](#run-the-backend) · [Core guide](docs/core.md) · [Simulation](#try-a-simulation) · [Architecture](docs/architecture.md) · [Desktop recovery](docs/desktop.md) · [Security](SECURITY.md)
+[Run the backend](#run-the-backend) · [Core guide](docs/core.md) · [Research](research/README.md) · [Simulation](#try-a-simulation) · [Architecture](docs/architecture.md) · [Desktop recovery](docs/desktop.md) · [Security](SECURITY.md)
 
 </div>
 
@@ -19,6 +19,14 @@ An operator can rehearse changes and failures with the system console.
 first target. Other distributions are a future goal. The normal backend
 does not change the host identity, desktop, bootloader, kernel, package
 sources or security policy. No signed public release is available.
+
+## Live system conversion
+
+The [Ship of Theseus experiment](research/manuscript.md#the-ship-of-theseus-experiment) asks whether the original computation can continue on one physical computer while every supporting software component is replaced.
+
+[**Read the book**](research/the-living-system.pdf) by Free Computation, or browse the [annotated code](research/the-living-system.md) and [37 research objectives](research/README.md#research-objectives).
+
+Study 01 tests a single decision engine. Run `make research` to check the model, or `./trinityctl convert` to view the procedure. The [Linux trial](research/README.md#run-the-separate-linux-experiment) uses disposable workers. No installed service or host kernel is replaced.
 
 ## Run the backend
 

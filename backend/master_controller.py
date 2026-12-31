@@ -18,6 +18,7 @@ from tuning import unique
 from wires import connections
 
 COMMANDS = {
+    'convert': 'plan or run a disposable live handoff experiment',
     'status': 'show a fresh snapshot and the managed service state',
     'health': 'check the service, journal and current conditions',
     'inspect': 'trace the six observations and explain current holds',
@@ -180,6 +181,9 @@ def render(command, report):
 
 def dispatch(directory, argv):
     command = argv[0]
+    if command == 'convert':
+        from transfer import main as convert
+        return convert(argv[1:])
     if command in CONSOLE or command in COORDINATOR:
         name = 'system-console' if command in CONSOLE else 'system-coordinator'
         path = directory / name

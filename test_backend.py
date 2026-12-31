@@ -50,6 +50,7 @@ class BackendTests(unittest.TestCase):
         for name, args in [('system-coordinator', ['event-matrix', '--json']),
                            ('system-console', ['simulate', 'all', '--json']),
                            ('trinityctl', ['simulate', '--json']),
+                           ('trinityctl', ['convert', 'plan', '--json']),
                            ('trinityctl', ['history', '--json']),
                            ('trinityctl', ['kernel', '--json']),
                            ('trinityctl', ['repair', '--json'])]:
@@ -67,6 +68,9 @@ class BackendTests(unittest.TestCase):
             elif args[0] == 'simulate':
                 self.assertEqual(report['case'], 'backend')
                 self.assertEqual(report['state']['system'], 'Trisquel')
+            elif args[0] == 'convert':
+                self.assertEqual(report['study'], 'handoff-01')
+                self.assertFalse(report['installed_services_changed'])
             elif args[0] == 'history':
                 self.assertEqual(report['events'], [])
             elif args[0] == 'kernel':
@@ -100,7 +104,7 @@ class BackendTests(unittest.TestCase):
     def test_portable_manifest_is_closed(self):
         lock = json.loads((backend.ROOT / 'backend.lock').read_text('utf-8'))
         files = lock['files']
-        self.assertEqual(len(backend.portable_plan(lock)), 6)
+        self.assertEqual(len(backend.portable_plan(lock)), 8)
         for changed in (files[:-1], files + [files[0]], files + [dict(files[0], source='desktop-hub')]):
             self.assertRaises(ValueError, backend.portable_plan, dict(lock, files=changed))
         for field, value in [('source', '../secret'), ('mode', '0777'), ('path', 'etc/os-release')]:

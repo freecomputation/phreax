@@ -28,6 +28,22 @@ For a portable copy, extract your own build into an empty directory and use
 The same commands work in the checkout. The separate development profile
 Debian package only carries the earlier diagnostic commands.
 
+## Conversion research
+
+```sh
+./trinityctl convert
+./trinityctl convert trial
+./trinityctl convert trial --cut 24 --fault wrong-delay --json
+```
+
+With no action, `convert` prints the finite procedure and exits. The trial runs two temporary child processes with the same policy. It sends synthetic frames over local sockets. Only the parent selects results. The original stays current through observation 32. A mismatch or missing replacement reply sends that observation back to the original. Loss of the original stops the experiment.
+
+The cut is the final original observation before eligibility for transfer. Choose 1 through 30. Synthetic interventions are `none`, `before-cut`, `after-cut` and `wrong-delay`. The last one adds a second to the proposed delay at the second post-cut step. A pass on that trial means the publisher detected the fault and returned to the original. A measured step includes comparison and replay at the cut. It excludes the input probe, inter-sample sleep, parent setup and cleanup. A first reply may still include child startup.
+
+For a separate read-only experiment, `./trinityctl convert observe` reads six local signals 32 times with five seconds between observations. Allow at least 155 seconds. Progress is printed as observations arrive. Add `--json` for a single final report. The procedure leaves the account journal and managed service alone. It does not install, retire or restart any existing component.
+
+The [research kit](../research/README.md) contains the model, Linux tests, evidence and annotated listings. Run those checks from the source checkout. The portable archive carries the conversion command and its two modules.
+
 ## Start once for this account
 
 Use a regular, signed-in test account. Choose a stable directory that will

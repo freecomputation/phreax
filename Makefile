@@ -1,4 +1,4 @@
-.PHONY: backend qualify check-core check package stage simulate console benchmark
+.PHONY: backend qualify check-core check package stage simulate console benchmark research handoff book
 check: check-core
 	python3 -B test_boot_lab.py -v
 	python3 -B tests.py -v
@@ -12,7 +12,7 @@ check: check-core
 	python3 -B test_forge.py -v
 	python3 -B test_workstation_preview.py -v
 
-check-core:
+check-core: research book
 	python3 -B test_lifecycle.py -v
 	python3 -B test_measurement.py -v
 	python3 -B test_core.py -v
@@ -27,6 +27,16 @@ check-core:
 qualify: check-core
 	python3 -B build_backend.py
 	@echo 'Offline backend checks passed. No service started or hardware result recorded.'
+
+research:
+	python3 -I -B research/reproduce.py
+
+handoff:
+	python3 -I -B research/test_transport.py -v
+	python3 -I -B research/reproduce.py --native
+
+book:
+	python3 -I -B research/unpack.py --check
 
 backend:
 	python3 -B build_backend.py

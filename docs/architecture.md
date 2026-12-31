@@ -19,6 +19,7 @@ a window manager or a terminal emulator. The operator console is optional.
 | Protection evidence | A separately installed security-guardian service reports its own status |
 | Package updates | The Ecne check reads distribution metadata. Trisquel performs transactions through its updater. |
 | Release tracking | The release monitor inspects metadata on request. It never executes a download. |
+| Conversion research | A serial publisher compares two disposable decision workers with an uninterrupted control. See [Study 01](../research/README.md). |
 | Diagnostics and simulation | `system-console` on demand, with no automatic changes to the running host |
 
 ## Run without the desktop
@@ -45,8 +46,8 @@ A status check reads live observations and does not start a background job.
 
 The [build](../build_backend.py) selects two commands and sixteen library
 inputs from the [workstation manifest](../workstation.lock). The
-[portable manifest](../backend.lock) adds trinityctl, four management modules
-and a user service beside the coordinator. This gives 24 checked runtime
+[portable manifest](../backend.lock) adds trinityctl, six backend modules
+and a user service beside the coordinator. This gives 26 checked runtime
 files plus the license. The separate
 guest package adds the MATE session and console menu entries. The older
 workstation conversion, APT profile, desktop recovery tool, kernel study and
@@ -107,7 +108,7 @@ signature, reviewed consistency and rollback plans, and confirmation that all
 tasks completed the transition. Never force a stuck transition. No live patch
 service or patch signing authority is included in this preview.
 
-A complete replacement of the host kernel requires a controlled boot. Even
+The supported Ecne procedure for replacing the host kernel requires a controlled boot. Even
 Linux's newer [Live Update Orchestrator](https://docs.kernel.org/core-api/liveupdate.html)
 uses kexec and preserves selected state with cooperating software. The Ecne
 6.8 baseline predates that facility. Preserve user data and a known-good

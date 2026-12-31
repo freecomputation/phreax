@@ -14,6 +14,18 @@
       "sha256": "075bacc69cf39079d259fb77466d18bd09080faf2e7a41c09c343b44b677cf24"
     },
     {
+      "source": "backend/handoff.py",
+      "path": "lib/trinity/backend/handoff.py",
+      "mode": "0644",
+      "sha256": "492f089818629600b28ea1e0a9e90212e66ef2be365daff08541174254a195b8"
+    },
+    {
+      "source": "backend/transfer.py",
+      "path": "lib/trinity/backend/transfer.py",
+      "mode": "0644",
+      "sha256": "39d8ffd80370ae506642a5e22c778590cf392c691302611b270f8a7ff7e06ba3"
+    },
+    {
       "source": "backend/lifecycle.py",
       "path": "lib/trinity/backend/lifecycle.py",
       "mode": "0644",
@@ -23,7 +35,7 @@
       "source": "backend/master_controller.py",
       "path": "lib/trinity/backend/master_controller.py",
       "mode": "0644",
-      "sha256": "423191796bddf7aedbb360cb81107565b3fd4d0aa1599a91bc312076c104f2bc"
+      "sha256": "f4ca3bdee1bc615fb4f6142962d3834ee437111fb394ec0c657a4ce7cf8004a6"
     },
     {
       "source": "backend/measurement.py",
