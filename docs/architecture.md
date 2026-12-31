@@ -1,8 +1,61 @@
-# Trinity GNU/Linux
+# Trinity backend
 
 Trinity is a Christian free software project. Its name calls for reverence and
 care. Technical roles describe the software, never persons of the Trinity.
 Keep prompts, warnings and recovery instructions clear for everyone.
+
+## Trisquel and Trinity
+
+Trisquel owns the visible MATE desktop and supplies the running system.
+Trinity coordinates work underneath it. The coordinator runs without GTK,
+a window manager or a terminal emulator. The operator console is optional.
+
+| Responsibility | Current implementation |
+| --- | --- |
+| Desktop and account preferences | Trisquel MATE, Caja, Marco and MATE Terminal |
+| Continuous observation and readiness | One unprivileged `system-coordinator session` process per account |
+| Decision history and repair | The last 32 changes in the user's state directory, with one recovery attempt from a valid previous copy |
+| Protection evidence | A separately installed security-guardian service reports its own status |
+| Package updates | The Ecne check reads distribution metadata. Trisquel performs transactions through its updater. |
+| Release tracking | The release monitor inspects metadata on request. It never executes a download. |
+| Diagnostics and simulation | `system-console` on demand, with no automatic changes to the running host |
+
+## Run without the desktop
+
+Run `make backend` from the checkout. Extract your own local build into
+an empty working directory and use the two commands under `bin`. The
+following example creates a temporary directory for this checkout.
+
+```sh
+work=$(mktemp -d) &&
+tar -xzf build/trinity-backend.tar.gz -C "$work" &&
+"$work/trinity-backend/bin/system-coordinator" status &&
+"$work/trinity-backend/bin/system-console" simulate all
+```
+
+The archive is an ordinary user build. It installs no services, starts no
+windows and needs no conversion. Run `system-coordinator watch` to record
+changes until Ctrl+C, or `system-coordinator session` for quiet operation.
+The session command stays in the foreground for its parent to supervise.
+Stop it before removing a test copy. Its private history is kept separately
+under `$XDG_STATE_HOME/system-coordinator` or `~/.local/state/system-coordinator`.
+A status check reads live observations and does not start a background job.
+
+The [build](../build_backend.py) selects two commands and sixteen library
+inputs from the [workstation manifest](../workstation.lock). The separate
+guest package adds the MATE session and console menu entries. The older
+workstation conversion, APT profile, desktop recovery tool, kernel study and
+boot lab are all outside the archive.
+
+## Supporting another distribution
+
+Keep the decision engine independent of distribution tools. The Linux
+observer currently reads procfs and sysfs and asks systemd about machine and
+guardian state. Unavailable evidence remains unknown. The package check
+recognizes Trisquel Ecne only. A new host needs tested observation sources
+and its own package manager integration. Run the same replay, missing-input
+and preservation checks before claiming support. The distribution keeps
+control of its own repositories, keys, update UI and desktop choices.
 
 ## Blocks and wires
 
@@ -12,7 +65,7 @@ conditions, explain holds and repair its own private history. Simulations
 are separate from real execution. A release listing alone grants no control
 over a machine.
 
-## Three operating environments
+## Separate kernel and guest experiments
 
 | Role | Kernel and userland | Boundary |
 | --- | --- | --- |
@@ -20,7 +73,7 @@ over a machine.
 | GNU/Linux | A supported unmodified distribution kernel with its own GNU userspace | An isolated QEMU guest for compatibility and fallback testing |
 | GNU/Hurd | The Hurd servers on GNU Mach with a matching GNU userspace | A separate experimental QEMU guest |
 
-These are target roles. Check the handoff for evidence of each working path.
+These are research targets outside the backend runtime. Check the handoff for evidence of each working path.
 system-kernel is itself a Linux kernel. Retain the standard Linux syscall ABI, ELF
 loader, glibc and GNU build tools. Test an existing binary and a new program
 built from source. Hardware, CPU features, libraries, kernel modules and policy

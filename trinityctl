@@ -153,7 +153,7 @@ def desktop_verification():
     except (OSError, subprocess.SubprocessError):
         return 'UNKNOWN', 'workstation-installer verification unavailable or timed out'
     if result.returncode == 0:
-        return 'OK', 'workstation-installer verified the workstation, themes and five live settings'
+        return 'OK', 'workstation-installer verified the workstation, MATE session and five live settings'
     if result.returncode == 1:
         return 'CHECK', 'Review workstation-installer verify in a private terminal'
     return 'UNKNOWN', 'workstation-installer verification did not complete normally'

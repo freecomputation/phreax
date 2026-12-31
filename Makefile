@@ -1,4 +1,4 @@
-.PHONY: check package stage simulate console benchmark
+.PHONY: backend check package stage simulate console benchmark
 check:
 	python3 -B test_boot_lab.py -v
 	python3 -B tests.py -v
@@ -7,6 +7,8 @@ check:
 	python3 -B test_workspace_planner.py -v
 	python3 -B test_desktop_profile.py -v
 	./desktop-hub --help
+	./system-coordinator --help
+	python3 -B test_backend.py -v
 	python3 -B test_security_patcher.py -v
 	python3 -B test_release_monitor.py -v
 	python3 -B test_assembly.py -v
@@ -16,6 +18,10 @@ check:
 	python3 -B test_image_builder.py -v
 	python3 -B test_forge.py -v
 	python3 -B test_workstation_preview.py -v
+
+backend:
+	python3 -B build_backend.py
+
 package: check
 	python3 -B build.py
 

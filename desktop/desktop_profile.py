@@ -9,6 +9,7 @@ import re
 import tempfile
 
 PANEL_ID = 'trinity-desktop-hub'
+HUB_ID = 'org.freecomputation.Trinity.DesktopHub'
 WALLPAPER_ID = 'org.freecomputation.Trinity.DesktopTerminal'
 LINKS = ('desktop-hub.desktop', 'desktop-terminal.desktop', 'desktop-session.desktop')
 TERMINAL_KEYS = ('foreground-color', 'background-color', 'palette',
@@ -231,6 +232,50 @@ class Profile:
             print('%-10s %s' % (name, setting.get_string(key)))
 
 
+def dismiss_hub(windows, owner, timestamp):
+    """Only ask the launcher's own top-level search window to close."""
+    if not owner:
+        return False
+    titles = ('Trinity  /  desktop-hub', 'desktop-hub', 'Trinity Tasks')
+    for window in windows:
+        if (window.get_pid() == owner and window.get_name() in titles
+                and window.get_transient() is None):
+            window.close(timestamp)
+            return True
+    return False
+
+
+def close_hub(gio, glib):
+    # The search window has its own application ID. The wallpaper protocol
+    # cannot reach it, and a title alone could match an unrelated window.
+    try:
+        bus = gio.bus_get_sync(gio.BusType.SESSION, None)
+        reply = bus.call_sync('org.freedesktop.DBus', '/org/freedesktop/DBus',
+                              'org.freedesktop.DBus', 'GetConnectionUnixProcessID',
+                              glib.Variant('(s)', (HUB_ID,)), glib.VariantType.new('(u)'),
+                              gio.DBusCallFlags.NONE, 1500, None)
+    except glib.Error:
+        return  # No registered launcher in this session.
+    try:
+        import gi
+        gi.require_version('Gtk', '3.0')
+        gi.require_version('Gdk', '3.0')
+        gi.require_version('Wnck', '3.0')
+        from gi.repository import Gdk, Gtk, Wnck
+
+        display = Gdk.Display.get_default()
+        screen = Wnck.Screen.get_default() if display else None
+        if screen is not None:
+            screen.force_update()
+            if dismiss_hub(screen.get_windows(), reply.unpack()[0], Gtk.get_current_event_time()):
+                display.flush()
+                print('Requested closure of the desktop-hub search window.')
+                return
+    except (ImportError, ValueError, glib.Error):
+        pass
+    print('If the desktop-hub window is open, click the search field and press Esc.')
+
+
 def wallpaper_request(gio, action):
     """Send the old single-instance protocol. Without an owner, do nothing."""
     app = gio.Application(application_id=WALLPAPER_ID,
@@ -270,6 +315,7 @@ def command(restore):
             count = profile.restore()
         print('Restored managed MATE settings. Legacy theme overrides reset: %d' % count)
         profile.report()
+        close_hub(profile.gio, GLib)
         result = stop_wallpaper(profile.gio)
         if not result:
             print('Desktop wallpaper terminal stopped or already absent.')

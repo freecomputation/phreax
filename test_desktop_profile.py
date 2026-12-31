@@ -5,7 +5,7 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / 'desktop'))
-from desktop_profile import PANEL_ID, Profile, managed_theme, stop_wallpaper
+from desktop_profile import PANEL_ID, Profile, dismiss_hub, managed_theme, stop_wallpaper
 
 
 class Value:
@@ -186,6 +186,37 @@ class ProfileTests(unittest.TestCase):
         profile.links['desktop-session.desktop'] = Link()
         profile.state = {'entries': {'desktop-session.desktop': 'saved'}}
         self.assertEqual(profile.restore(), 0)
+
+    def test_only_close_the_registered_hub_search_window(self):
+        class Window:
+            def __init__(self, pid, name, parent=None):
+                self.pid = pid
+                self.name = name
+                self.parent = parent
+                self.closed = None
+
+            def get_pid(self):
+                return self.pid
+
+            def get_name(self):
+                return self.name
+
+            def get_transient(self):
+                return self.parent
+
+            def close(self, stamp):
+                self.closed = stamp
+
+        title = 'Trinity  /  desktop-hub'
+        others = [Window(12, title), Window(9, 'desktop-terminal'),
+                  Window(9, title, 'parent'), Window(0, title)]
+        self.assertFalse(dismiss_hub(others, 0, 123))
+        self.assertFalse(dismiss_hub(others, 9, 123))
+        hub = Window(9, title)
+        self.assertTrue(dismiss_hub(others + [hub], 9, 123))
+        self.assertEqual(hub.closed, 123)
+        for window in others:
+            self.assertIsNone(window.closed)
 
     def test_wallpaper_shutdown_never_forces_a_shell_to_exit(self):
         class Session:

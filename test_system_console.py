@@ -27,6 +27,8 @@ class RehearsalTests(unittest.TestCase):
             self.assertLessEqual(result['repairs'], 1)
             for i, row in enumerate(result['steps']):
                 self.assertEqual(row['index'], i)
+                self.assertEqual(row['state']['desktop'], 'MATE')
+                self.assertNotIn('desktop', row['changed'])
                 self.assertIn(row['block'], BLOCKS)
                 if row['requires_ready'] and row['changed']:
                     self.assertEqual(row['choice']['optional_work'], 'allow')

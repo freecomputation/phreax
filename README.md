@@ -2,32 +2,49 @@
 
 <img src="desktop/seal.svg" width="108" height="108" alt="Trinity seal">
 
-# Trinity GNU/Linux
+# Trinity
 
-**An operating system built to keep working through change**
+**A local system backend for Trisquel GNU/Linux**
 
-[Try a simulation](#try-a-simulation) · [Components](docs/integration.md) · [Desktop](docs/desktop.md) · [Kernel](docs/kernel.md) · [Recovery](SECURITY.md)
+[Run the backend](#run-the-backend) · [Simulation](#try-a-simulation) · [Architecture](docs/architecture.md) · [Desktop recovery](docs/desktop.md) · [Security](SECURITY.md)
 
 </div>
 
-Trinity is an independent GNU/Linux distribution in development. Its goal
-is a computer that can explain its own condition, rehearse a change, apply
-it when the evidence supports it and recover when something fails. It is
-designed to run locally on modest hardware, starting with a Libreboot
-ThinkPad X200.
+Trisquel provides the MATE desktop, panel, applications and terminal.
+Trinity runs underneath it. A single coordinator observes the machine,
+explains when optional work should wait and maintains a small local history.
+An operator can rehearse changes and failures with the system console.
 
-The parts fit together as **blocks** with defined jobs. **Wires** carry
-observations between them. If a wire goes quiet, the system must recognize
-the missing evidence before it lets a dependent operation proceed.
+**0.1 developer preview.** Trisquel 12 Ecne on a ThinkPad X200 is the
+first target. Other distributions are a future goal. The normal backend
+does not change the host identity, desktop, bootloader, kernel, package
+sources or security policy. No signed public release is available.
 
-**0.1 developer preview.** The current starting point is an installed
-Trisquel 12 Ecne amd64 MATE system. The workstation trial preserves the
-distribution’s package sources and working boot path. Keep conversion
-tests inside a disposable offline guest. There is no signed public release,
-production update channel or replacement host kernel.
+## Run the backend
 
-For the [GRUB to MATE guest test](docs/boot-lab.md), start with `./boot-lab check`.
-It reports missing prerequisites before building the trial kit.
+From this checkout as an ordinary user, use Python 3 to read the current
+conditions. No graphical session or workstation conversion is required.
+
+```sh
+./system-coordinator status
+```
+
+Run `./system-coordinator watch` for a foreground monitor. Stop with
+Ctrl+C. The quiet `session` command supports a session manager and can
+repair its own journal once. Only one process can record changes for the
+account. A missing security observation stays unknown and can hold work.
+
+To build a standalone archive for local testing, run
+
+```sh
+make backend
+tar -tzf build/trinity-backend.tar.gz
+```
+
+The archive contains the coordinator, console, their Python modules and
+license. It installs nothing and includes no desktop or autostart files.
+See [backend operation](docs/architecture.md#run-without-the-desktop)
+for the extracted commands and current platform dependencies.
 
 ## Try a simulation
 
@@ -55,11 +72,10 @@ These are modeled operations. The first command shows a hold when security
 evidence goes missing. The second shows a failed kernel trial returning to
 the working system. Neither command touches the boot configuration.
 
-## Work on the desktop
+## Restore an earlier desktop trial
 
-Trinity leaves your Trisquel MATE desktop in place. You can open
-`./desktop-hub` to find applications and resume tasks. MATE Terminal
-handles shell tasks. The coordinator runs independently.
+The Trisquel desktop stays in place. The recovery command is available
+in the source checkout. It is separate from the backend archive.
 
 To undo an earlier desktop trial, save your work in the wallpaper shells
 and type `exit` in each. From a regular MATE Terminal in this checkout, run
@@ -75,12 +91,12 @@ older Trinity theme overrides are handled.
 
 | Project | Responsibility |
 | --- | --- |
-| **trinity** | Select exact revisions, integrate the workstation and test the full sequence. |
+| **trinity** | Assemble the backend and test its behavior against the host. |
 | [system-kernel](https://github.com/freecomputation/system-kernel) | Study the GNU Linux-libre control and qualify future changes against the Trisquel recovery kernel. |
 | [system-coordinator](https://github.com/freecomputation/system-coordinator) | Decide when optional work can run, explain holds and recover a damaged private journal once. |
 | [security-guardian](https://github.com/freecomputation/security-guardian) | Monitor protection and own the machine’s security references. |
-| [workstation-installer](https://github.com/freecomputation/workstation-installer) | Check the target, prepare the package and verify an in-place conversion. |
-| [desktop-terminal](https://github.com/freecomputation/desktop-terminal) | Separate wallpaper experiment. The workstation package excludes it. |
+| [workstation-installer](https://github.com/freecomputation/workstation-installer) | Keep the older in-place conversion experiment isolated in disposable guests. |
+| [desktop-terminal](https://github.com/freecomputation/desktop-terminal) | Independent terminal wallpaper experiment, excluded from Trinity. |
 
 GNU Linux-libre keeps its upstream version. The first deliberate source or
 effective configuration change becomes **system-kernel v0.1**. The Trisquel
@@ -93,6 +109,9 @@ checks the assembly and models staged updates offline. Continuous operation
 is a design goal. A full kernel replacement still requires a controlled boot.
 
 ## Workstation preview
+
+The earlier conversion lab changes the guest's system identity. Its
+[GRUB to MATE test](docs/boot-lab.md) is separate from ordinary backend use.
 
 > **Make sure you have backed up your files**
 
@@ -119,7 +138,7 @@ and [X200 requirements](docs/workstation-installer.md#physical-x200) first.
 | Know when Terra should pause for Sol, Astra or the operator | [Model escalation and handoff](docs/escalation.md) |
 | Develop the GNU Linux-libre kernel | [Control build, patches, tests and rollback](docs/kernel.md) |
 | Follow or resume long build jobs | [Local terminal commands](docs/forge.md) |
-| Build the distribution | [Engineering milestones and acceptance tests](docs/plan.md) |
+| Review the engineering plan | [Engineering milestones and acceptance tests](docs/plan.md) |
 | Troubleshoot after login (optional) | [workstation-installer comparison and security-guardian service checks](docs/x200.md#first-login-after-a-workstation-trial) |
 | Validate on a laptop | [X200 field guide](docs/x200.md) |
 | Launch isolated workers | [guest-launcher](docs/guest-launcher.md) and [build inputs](docs/inputs.md) |

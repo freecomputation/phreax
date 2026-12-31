@@ -15,8 +15,8 @@ def report(console, home):
         rows.append(row)
     console.say()
     console.banner('02  /  PERSONAL STAGES')
-    for stage, title in (('toolkit', 'Trinity diagnostics, system-console and terminal'),
-                         ('desktop', 'MATE theme and icons. Retain wallpaper and panel layout.')):
+    for stage, title in (('toolkit', 'Trinity backend and system-console'),
+                         ('desktop', 'Keep the MATE themes, wallpaper and panel layout.')):
         blocked = any(r.blocks(stage) for r in rows)
         console.row(probe.Finding('HOLD' if blocked else 'NOTE', stage, title))
     console.say('System packages, boot, firmware, encryption and security-guardian stay separate.', STEEL)
@@ -30,7 +30,7 @@ def preview(console):
             'Compare security-guardian with the live runtime controls.',
             'Prepare the reviewed workstation package.',
             'Preserve vendor identity and install the package.',
-            'Activate the desktop theme and retain personal settings.',
+            'Check that the MATE themes and wallpaper are unchanged.',
             'Verify files, the desktop and runtime settings.'), 1):
         console.say('%02d/06  %s' % (number, detail))
     console.say('Trial recovery requires a complete offline guest snapshot.', STEEL)

@@ -1,6 +1,7 @@
-# One Trinity workstation
+# Trinity backend and workstation lab
 
-Trinity integrates small components as one workstation payload. Keep each
+Trinity runs underneath the host desktop. The [backend archive](architecture.md#run-without-the-desktop)
+contains the coordinator and operator console. Keep each
 upstream project's `main` current and use short branches for individual
 experiments. Trinity takes explicit revisions. Moving another repository's
 branch does not change a running Trinity machine.
@@ -8,7 +9,7 @@ branch does not change a running Trinity machine.
 | Block | Location | Job |
 | --- | --- | --- |
 | `system-kernel` | [source](https://github.com/freecomputation/system-kernel) | Study the Linux-libre source control and compare against the Ecne recovery build. |
-| `workstation-installer` | [source](https://github.com/freecomputation/workstation-installer) | Prepare and verify the desktop in place. |
+| `workstation-installer` | [source](https://github.com/freecomputation/workstation-installer) | Test the separate guest conversion and check preservation of MATE. |
 | `security-guardian` | [source](https://github.com/freecomputation/security-guardian) | Own security findings and independent protection. |
 | `system-coordinator` | [source](https://github.com/freecomputation/system-coordinator) | Coordinate optional work and record changes. |
 | `event-matrix` | [observations](../console_core/event_matrix.py) | Track observations, boot boundaries and expiry. |
@@ -20,7 +21,7 @@ branch does not change a running Trinity machine.
 | `grub-boot` | [simulation](../console_core/rehearsal.py) | Model the boot menu and known default. |
 | `kernel-trial` | [study](kernel.md) | Rehearse a single candidate boot. |
 | `desktop-session` | [MATE](desktop.md) | Run the desktop and optional user tools. |
-| `desktop-hub` | [workspace planner](../desktop/workspace_planner.py) | Find applications and resume tasks on demand in MATE. |
+| `desktop-hub` | [workspace planner](../desktop/workspace_planner.py) | Checkout-only launcher and desktop recovery tool. |
 | `fault-tester` | [offline tests](../console_core/fault_tester.py) | Check each loss of evidence and explain current holds. |
 | `workstation-preview` | [technical preview](../workstation-preview) | Show the steps from a source checkout. |
 | `recovery-manager` | [simulation](../console_core/rehearsal.py) | Model recovery from a guest checkpoint. |
@@ -44,8 +45,8 @@ same name. An earlier installation needs a separate migration review. The [works
 contains explicit source paths, installation locations, modes and SHA-256
 values. The coordinator inputs are copied unchanged from their recorded
 commit under the same project license. Keep the upstream code, tests
-and license together when refreshing it. The standalone desktop-terminal
-experiment is outside the workstation payload.
+and license together when refreshing it. The desktop-terminal experiment and
+desktop-hub recovery tool are outside both payloads.
 
 ```sh
 ./master-controller check
@@ -54,7 +55,7 @@ make check
 ```
 
 The second command checks the installer's manifest, console, coordinator
-and desktop-hub files. It expects a sibling checkout of the matching
+and two MATE entries. It expects a sibling checkout of the matching
 installer. A byte mismatch stops the check. Use the matching installer
 to assemble the workstation. `make package` in Trinity still builds the
 independent diagnostic profile. Neither build installs anything.

@@ -13,8 +13,8 @@ sys.path.insert(0, str(ROOT / 'console_core'))
 
 from wires import BLOCKS, WIRES
 
-PROGRAMS = {'system-console', 'system-coordinator', 'desktop-hub'}
-TOOLS = {'trinityctl', 'workstation-preview', 'image-builder', 'boot-lab', 'guest-launcher', 'master-controller'}
+PROGRAMS = {'system-console', 'system-coordinator'}
+TOOLS = {'desktop-hub', 'trinityctl', 'workstation-preview', 'image-builder', 'boot-lab', 'guest-launcher', 'master-controller'}
 
 
 class AssemblyTests(unittest.TestCase):
@@ -56,6 +56,7 @@ class AssemblyTests(unittest.TestCase):
                          ['etc/xdg/autostart/system-coordinator.desktop'])
         for path in paths:
             self.assertNotIn('desktop-terminal', path)
+            self.assertNotIn('desktop-hub', path)
             self.assertFalse(path.endswith('.css'))
             self.assertFalse(path.startswith(('usr/share/themes/', 'usr/share/icons/',
                                               'usr/share/backgrounds/')))

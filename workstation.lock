@@ -6,13 +6,13 @@
       "source": "system-console",
       "path": "usr/bin/system-console",
       "mode": "0755",
-      "sha256": "ec14543defec8d81b289c3a4230e4a7f891095caf82996c60aa2251355538ac8"
+      "sha256": "d7617984e434c83c4adfb5a506bda38446d877426a461c0babaf111a2e9dd230"
     },
     {
       "source": "system-coordinator",
       "path": "usr/bin/system-coordinator",
       "mode": "0755",
-      "sha256": "bb220c08fa5db970b2a129281a31b90800a544e6fc91e18b2def166a296f646f"
+      "sha256": "4551e91d00f3a94ae86d7cb28a45891cf5373e59614ea2a52e89eccc1a86b6c4"
     },
     {
       "source": "desktop/system-console.desktop",
@@ -30,7 +30,7 @@
       "source": "console_core/catalog.json",
       "path": "usr/lib/trinity/system-console/catalog.json",
       "mode": "0644",
-      "sha256": "82a7ee5ebe6d0084ca6726ac2e0e3e70bfa87eb903a0d1a488df8fdb2404b715"
+      "sha256": "e2e18b31b99270a66df2982f8fec9e84be05ced3fff4adf68cadeb26e3b248a7"
     },
     {
       "source": "console_core/decision_engine.py",
@@ -78,7 +78,7 @@
       "source": "console_core/rehearsal.py",
       "path": "usr/lib/trinity/system-console/rehearsal.py",
       "mode": "0644",
-      "sha256": "d772da6f805d7c9f5a093c69d775f157d4f513b3b3cf0d3d27755f12e38fa8ae"
+      "sha256": "ac3e6dab097b32e6dc9f5de6a33379c2b1894f32433881b7b1ec8e43468b3e0e"
     },
     {
       "source": "console_core/wires.py",
@@ -117,34 +117,10 @@
       "sha256": "56b54a6e6b4c11525499c5166fe24ccac7ab957b9de99b3e8bcd6a2512540892"
     },
     {
-      "source": "desktop-hub",
-      "path": "usr/bin/desktop-hub",
-      "mode": "0755",
-      "sha256": "66f4cd31ed87bcfc42bccf4ebfafb0285b075d343b582d932c708a1f45fa5cb7"
-    },
-    {
-      "source": "desktop/desktop-hub.desktop",
-      "path": "usr/share/applications/desktop-hub.desktop",
-      "mode": "0644",
-      "sha256": "b09402507fc54db9ec68f51ba30ab5b6444d79378e5510cccde4631514670d17"
-    },
-    {
-      "source": "desktop/workspace_planner.py",
-      "path": "usr/lib/trinity/desktop-hub/workspace_planner.py",
-      "mode": "0644",
-      "sha256": "8dc83c995a788fc858ad6bcaaf3680508d43164d527dbc09e75e9f03fbd64071"
-    },
-    {
       "source": "console_core/fault_tester.py",
       "path": "usr/lib/trinity/system-console/fault_tester.py",
       "mode": "0644",
       "sha256": "9c1fd0f9f63b9f55cfcd2e28f94ff305b1261c9492cd5ea96e874e930f454a20"
-    },
-    {
-      "source": "desktop/desktop_profile.py",
-      "path": "usr/lib/trinity/desktop-hub/desktop_profile.py",
-      "mode": "0644",
-      "sha256": "5b2155c3894e2999ff8e307156d47f0b84e992a847f7febfedf36803c9c440e8"
     }
   ]
 }

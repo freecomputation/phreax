@@ -1,39 +1,41 @@
 # Current handoff · Trinity 0.1
 
-**Phase** • Workstation integration preview. No signed release.
+**Phase** • Backend on Trisquel. No signed release.
 
+Trisquel supplies the visible MATE desktop. Trinity provides the backend.
 The [assembly](docs/integration.md) pins system-coordinator, security-guardian
-and the independent kernel study. The installer consumes the workstation
-manifest and carries its own reviewed copy.
-
-## Native MATE desktop
-
-The current workstation keeps the Trisquel desktop. The wallpaper terminal
-is a separate project. Use the [desktop guide](docs/desktop.md) for recovery
-from earlier trials. The optional task launcher follows the system theme
-and the coordinator retains its own session entry.
-
-In-memory checks covered 12 desktop restore and 14 planner tests. Native
-MATE, packaging and a fresh guest session still need verification. The
-remote shell could not start. Check `./desktop-hub --check` in MATE and
-test `./desktop-hub --restore` twice in a disposable profile with the old
-trial installed. Compare the panel, terminal settings and themes on the
-next login. Use the guest snapshot to undo the trial.
+and the independent kernel study. The standalone runtime contains no
+desktop components. Keep the historical conversion kit in disposable
+guests. It changes guest identity and is unnecessary for using Trinity.
 
 ## Active milestone
 
-Run `./boot-lab check` first in an ordinary Linux desktop session.
-The [GRUB to MATE trial](docs/boot-lab.md) is open. A shell startup
-failure in the remote session prevented a native build and QEMU launch.
-The remote simulation passed all 16 cases and 4,056 fault checks.
-Two isolated tests checked boot arguments and synthetic boot sectors.
-Host file handling and actual boots still require Linux.
+Test the [headless backend](docs/architecture.md#run-without-the-desktop)
+on Trisquel 12. Check both the checkout and the extracted archive as a
+regular user. Record the first missing observation and the steady-state
+cost on the X200. Keep unknown values visible. Additional distributions
+need separate compatibility tests.
 
-Keep the next change focused on the first failed step. Report the exact
-blocker before expanding scope. Record the source revisions, verification
-command, observed result and first missing item. Review the installer
-only if the failure involves its code or pinned payload. Finish with
-a kit-free boot and recovery check before moving to the next milestone.
+```sh
+./system-coordinator status
+python3 -B test_backend.py -v
+make backend
+./system-console simulate all
+```
+
+In-memory checks covered four coordinator layouts, the ten-event replay,
+18 runtime input hashes, 16 simulation scenarios, 4,056 injected faults,
+13 desktop recovery fixtures and 14 task planner tests. Shell startup
+failed before native builds or a live MATE test. Confirm the archive
+and desktop on Linux before making hardware claims.
+
+## Native MATE desktop
+
+Use the [desktop guide](docs/desktop.md) for earlier trials. The checkout
+retains a manual launcher and restoration tool. Neither is installed by
+the workstation package. Check `./desktop-hub --restore` twice in a
+disposable profile and compare the panel, terminal and themes on login.
+Use the guest snapshot to undo the trial.
 
 ## Validation and recovery
 
@@ -49,8 +51,8 @@ make package stage
 ```
 
 In the sibling installer run `GOMAXPROCS=1 make check build`. Use a
-disposable, offline Ecne MATE guest. Confirm cancellation, single warning,
-verified installation, sign-in, unchanged MATE preferences, the desktop-hub
+verified installation, sign-in, unchanged MATE preferences, the
+system-console menu entry, the quiet coordinator,
 and system-console menu entries, the quiet coordinator,
 security-guardian status and whole-guest restoration. Preserve the installed system,
 all private build checkpoints and the working kernel.

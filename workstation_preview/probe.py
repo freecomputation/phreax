@@ -11,9 +11,8 @@ import subprocess
 
 DEVELOPMENT = ('build-essential', 'git', 'gdb', 'pkg-config', 'python3-dev',
                'cpio', 'squashfs-tools', 'xorriso')
-MATE = ('mate-session-manager', 'mate-panel', 'mate-terminal', 'python3-gi',
-        'gir1.2-gtk-3.0', 'gir1.2-vte-2.91', 'trisquel-icon-theme', 'greybird-gtk-theme',
-        'marco', 'python3', 'bash', 'libglib2.0-bin', 'dconf-gsettings-backend', 'sudo')
+MATE = ('mate-session-manager', 'mate-panel', 'mate-terminal', 'marco', 'python3',
+        'bash', 'libglib2.0-bin', 'dconf-gsettings-backend', 'sudo')
 OPTIONAL = ('qemu-system-x86', 'guix', 'cryptsetup-initramfs')
 ENV = {'PATH': '/usr/bin:/bin', 'LC_ALL': 'C'}
 
@@ -222,7 +221,7 @@ def package_rows(packages, busy, audit):
     if missing:
         yield Finding('HOLD', 'Desktop', 'Missing ' + ', '.join(missing), ('desktop',))
     else:
-        yield Finding('OK', 'Desktop', 'MATE and theme dependencies installed')
+        yield Finding('OK', 'Desktop', 'MATE and workstation dependencies installed')
     missing = sorted(set(DEVELOPMENT) - packages)
     yield Finding('NOTE' if missing else 'OK', 'Development',
                   'Optional additions  ' + ', '.join(missing) if missing else 'GNU tools installed')

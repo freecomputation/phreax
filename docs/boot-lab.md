@@ -125,7 +125,7 @@ guest. Stop on a HOLD. Review the six stage results and use both verifiers.
 /opt/trial/workstation-installer verify
 workstation-installer verify
 system-console simulate all
-desktop-hub --check
+system-coordinator status
 dpkg --audit
 ```
 
@@ -134,7 +134,7 @@ runs. The second check boots the preserved control with a temporary overlay.
 
 | Host command | Required observation |
 | --- | --- |
-| `./boot-lab resume` | The converted guest boots through GRUB without the kit. Sign into MATE. Run `workstation-installer verify` and `system-coordinator status`. Open desktop-hub, MATE Terminal and system-console. Check the kernel, panel, themes, original wallpaper and test files. |
+| `./boot-lab resume` | The converted guest boots through GRUB without the kit. Sign into MATE. Run `workstation-installer verify` and `system-coordinator status`. Open MATE Terminal and system-console. Confirm there is no desktop-hub window. Check the kernel, panel, themes, original wallpaper and test files. |
 | `./boot-lab restore` | The original Ecne installation boots, the workstation package is absent, and the original appearance and test file checksums match. |
 
 Record the three source revisions, kit digests, last verified stage and

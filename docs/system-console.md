@@ -1,8 +1,8 @@
 # system-console · Trinity system console
 
-For ordinary use, sign in and use the desktop. The system coordinator runs
-quietly as your MATE user when the new workstation payload is installed.
-system-console is the optional terminal for diagnosis and rehearsal.
+Trisquel supplies the desktop. Trinity's coordinator can run quietly without
+a graphical session. The [standalone backend](architecture.md#run-without-the-desktop)
+includes system-console as an optional tool for diagnosis and rehearsal.
 
 In a source checkout, run `./system-console`. In a packaged workstation,
 choose **system-console** in the system menu or run `system-console`. The console
@@ -100,12 +100,12 @@ The coordinator runs on fresh observations. During quiet periods it polls
 less often. Its private decision history is limited to 32 records. A first
 repair can restore an invalid coordinator history from the previous copy
 and retain the damaged bytes. Repeated damage stops the repair. The
-desktop setting and package repair cases are simulation exercises only.
+menu entry and package repair cases are simulation exercises only.
 
 Routine work should preserve the session. A kernel replacement still needs
 a controlled transition, and an essential security update can require a
-restart. Never conceal that requirement. The graphical coordinator is a
-regular XDG autostart entry. A user can disable it in MATE Startup
+restart. Never conceal that requirement. The separate workstation trial starts the
+coordinator with a MATE autostart entry. A user can disable it in MATE Startup
 Applications or override the same filename in their autostart directory.
 
 ## Cost

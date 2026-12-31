@@ -104,6 +104,7 @@ class Presentation(unittest.TestCase):
         result = subprocess.run([ROOT / 'trinityctl', 'preview', '--plain'], text=True,
                                 capture_output=True, check=True)
         self.assertIn('REHEARSAL', result.stdout)
+        self.assertIn('MATE themes and wallpaper are unchanged', result.stdout)
         self.assertNotIn('\033', result.stdout)
         self.assertNotIn('now using', result.stdout)
         self.assertEqual(result.stderr, '')

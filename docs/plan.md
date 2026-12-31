@@ -1,6 +1,14 @@
-# Engineering plan · Trinity GNU/Linux
+# Engineering plan · Trinity
 
-Build a maintainable, free GNU desktop for daily use on older computers. Design for a hostile network, untrusted documents, compromised applications, removable media, package tampering, loss of a laptop and persistence across boots. Assume the operator already has legitimate local access. Document residual risks. Milestone numbers define acceptance criteria, not completion dates.
+Build a local backend that keeps Trisquel's desktop intact on modest
+hardware. First test the [standalone runtime](architecture.md#run-without-the-desktop)
+with and without a desktop session. Verify the same decisions from the same
+input, one writer per user, a bounded history and no changes to the host
+identity, appearance, boot path or package sources. Additional distributions
+require their own observer and update tests. The kernel, diagnostic profile,
+image and conversion milestones below are independent research tracks.
+
+Design for a hostile network, untrusted documents, compromised applications, removable media, package tampering, loss of a laptop and persistence across boots. Assume the operator already has legitimate local access. Document residual risks. Milestone numbers define acceptance criteria, not completion dates.
 
 ## Kernel development
 

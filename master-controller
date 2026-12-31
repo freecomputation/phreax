@@ -13,18 +13,11 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, str(ROOT / 'console_core'))
 sys.path.insert(1, str(ROOT))
 
+from build_backend import plan as backend_plan
 from rehearsal import CASES, simulate
 from release_monitor import rollout
 from image_builder import sources
 from tuning import unique
-
-
-EXTRAS = {
-    'desktop/desktop_profile.py': ('usr/lib/trinity/desktop-hub/desktop_profile.py', '0644'),
-    'desktop-hub': ('usr/bin/desktop-hub', '0755'),
-    'desktop/desktop-hub.desktop': ('usr/share/applications/desktop-hub.desktop', '0644'),
-    'desktop/workspace_planner.py': ('usr/lib/trinity/desktop-hub/workspace_planner.py', '0644'),
-}
 
 
 def document(path):
@@ -54,9 +47,7 @@ def validate_workstation(lock, installer=None):
     for entry in lock['files']:
         path, source = entry['path'], entry['source']
         verify(path not in seen and source not in sources_seen, 'duplicate component')
-        if source in EXTRAS:
-            destination, mode = EXTRAS[source]
-        elif source in ('system-console', 'system-coordinator'):
+        if source in ('system-console', 'system-coordinator'):
             destination, mode = 'usr/bin/' + source, '0755'
         elif source == 'desktop/system-console.desktop':
             destination, mode = 'usr/share/applications/system-console.desktop', '0644'
@@ -80,7 +71,6 @@ def validate_workstation(lock, installer=None):
     verify({'system-console', 'system-coordinator', 'desktop/system-console.desktop',
             'desktop/system-coordinator.desktop', 'console_core/catalog.json'} <= sources_seen,
            'incomplete workstation')
-    verify(set(EXTRAS) <= sources_seen, 'missing desktop component')
     if installer:
         present = {str(p.relative_to(installed)) for p in installed.rglob('*') if p.is_file()}
         verify(present == sources_seen | {'workstation.lock'}, 'unexpected installer files')
@@ -120,7 +110,9 @@ def check_kernel(catalog):
 
 
 def check(installer=None):
-    count = validate_workstation(document('workstation.lock'), installer)
+    lock = document('workstation.lock')
+    count = validate_workstation(lock, installer)
+    backend_plan(lock)
     catalog = document('console_core/catalog.json')
     for name in ('system-kernel', 'system-coordinator', 'security-guardian'):
         verify(re.fullmatch('[a-f0-9]{40}|[a-f0-9]{64}', catalog[name]['revision']),

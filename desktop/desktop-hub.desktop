@@ -7,6 +7,7 @@ Exec=/usr/bin/desktop-hub
 TryExec=/usr/bin/desktop-hub
 Icon=system-run
 Terminal=false
+NoDisplay=true
 Categories=Utility;
 Keywords=Trinity;workspace;tasks;launcher;search;
 StartupNotify=true
