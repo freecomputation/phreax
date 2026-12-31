@@ -23,6 +23,34 @@ MODULES = (
 )
 SESSION_FILES = ('desktop/system-console.desktop', 'desktop/system-coordinator.desktop')
 
+PORTABLE = {
+    'trinityctl': ('bin/trinityctl', '0755'),
+    'trinity-coordinator.service': ('bin/trinity-coordinator.service', '0644'),
+    'backend/lifecycle.py': ('lib/trinity/backend/lifecycle.py', '0644'),
+    'backend/master_controller.py': ('lib/trinity/backend/master_controller.py', '0644'),
+    'backend/measurement.py': ('lib/trinity/backend/measurement.py', '0644'),
+    'backend/recovery.py': ('lib/trinity/backend/recovery.py', '0644'),
+}
+
+
+def portable_plan(lock):
+    if (not isinstance(lock, dict) or lock.get('format') != 1
+            or not isinstance(lock.get('files'), list)):
+        raise ValueError('unexpected portable manifest')
+    expected = PORTABLE.copy()
+    result = []
+    for row in lock['files']:
+        source = row['source']
+        if source not in expected:
+            raise ValueError('unexpected or duplicate portable source')
+        path, mode = expected.pop(source)
+        if row['path'] != path or row['mode'] != mode:
+            raise ValueError('unexpected portable destination or mode')
+        result.append((source, path, int(mode, 8), row['sha256']))
+    if expected:
+        raise ValueError('missing portable input')
+    return sorted(result)
+
 
 def plan(lock):
     """Select only fixed backend paths. Never copy directories from a checkout."""
@@ -54,15 +82,19 @@ def plan(lock):
 
 
 def inputs(root):
-    lock = json.loads((root / 'workstation.lock').read_text('utf-8'), object_pairs_hook=unique)
-    for source, path, mode, expected in plan(lock):
-        item = root / source
-        if item.is_symlink() or item.parent.is_symlink() or not item.is_file():
-            raise ValueError('missing or linked backend input')
-        data = item.read_bytes()
-        if hashlib.sha256(data).hexdigest() != expected:
-            raise ValueError('backend input differs from manifest')
-        yield path, mode, data
+    for name, select in (('workstation.lock', plan), ('backend.lock', portable_plan)):
+        manifest = root / name
+        if manifest.is_symlink() or not manifest.is_file():
+            raise ValueError('missing or linked backend manifest')
+        lock = json.loads(manifest.read_text('utf-8'), object_pairs_hook=unique)
+        for source, path, mode, expected in select(lock):
+            item = root / source
+            if item.is_symlink() or item.parent.is_symlink() or not item.is_file():
+                raise ValueError('missing or linked backend input')
+            data = item.read_bytes()
+            if hashlib.sha256(data).hexdigest() != expected:
+                raise ValueError('backend input differs from manifest')
+            yield path, mode, data
     license_file = root / 'LICENSE'
     if license_file.is_symlink() or not license_file.is_file():
         raise ValueError('missing or linked license')

@@ -33,6 +33,28 @@ class RehearsalTests(unittest.TestCase):
                 if row['requires_ready'] and row['changed']:
                     self.assertEqual(row['choice']['optional_work'], 'allow')
 
+    def test_backend_without_conversion_or_desktop_actions(self):
+        for case in ('backend', 'suspend', 'history-repair', 'history-hold'):
+            result = simulate(case)
+            for row in result['steps']:
+                self.assertNotIn(row['block'], ('grub-boot', 'desktop-session', 'workstation-installer'))
+                self.assertEqual(row['state']['system'], 'Trisquel')
+                self.assertEqual(row['state']['package'], 'absent')
+                self.assertEqual(row['state']['running'], 'Linux-libre')
+                self.assertFalse(set(row['changed']) - {'history'})
+        self.assertEqual(simulate('history-repair')['repairs'], 1)
+        self.assertEqual(simulate('history-repair')['state']['history'], 'restored')
+        self.assertEqual(simulate('history-hold')['repairs'], 0)
+        self.assertEqual(simulate('history-hold')['state']['history'], 'damaged')
+
+    def test_wake_requires_new_readings(self):
+        rows = simulate('suspend')['steps']
+        self.assertEqual(rows[4]['choice']['reasons'], ['settling'])
+        self.assertEqual(rows[5]['event'], 'resume')
+        interrupted = simulate('suspend', injection('power', 4, 'stale'))
+        self.assertEqual(interrupted['outcome'], 'held')
+        self.assertEqual(interrupted['steps'][-1]['choice']['reasons'], ['power-unknown'])
+
     def test_recovery_and_cancellation(self):
         for case in ('bad-package', 'persistent'):
             self.assertEqual(simulate(case)['state']['system'], 'Trisquel')
@@ -75,8 +97,20 @@ class RehearsalTests(unittest.TestCase):
         self.assertEqual(view.run['outcome'], 'trial')
         self.assertFalse(view.diff())
 
-    def test_step_by_instruction_block_and_breakpoint(self):
+    def test_default_case_and_private_recovery_display(self):
+        self.assertEqual(simulate()['case'], 'backend')
         view = Debugger()
+        self.assertEqual(view.case, 'backend')
+        view.load('history-repair')
+        view.handle('end')
+        view.handle('4')
+        screen = '\n'.join(text for style, text in layout(view, 80, 24))
+        self.assertIn('Private history', screen)
+        self.assertIn('restored', screen)
+        self.assertNotIn('Guest checkpoint', screen)
+
+    def test_step_by_instruction_block_and_breakpoint(self):
+        view = Debugger('conversion')
         view.handle('b')
         self.assertEqual(view.index, 2)
         view.handle('B')

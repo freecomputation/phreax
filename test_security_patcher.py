@@ -5,7 +5,7 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / 'console_core'))
-from security_patcher import ecne, package_row, report_lines
+from security_patcher import assessment, ecne, package_row, report_lines
 
 
 class Origin:
@@ -34,6 +34,25 @@ def compare(left, right):
 
 
 class PatchTests(unittest.TestCase):
+    def test_review_counts_and_incomplete_evidence(self):
+        clear = {'status': 'cached index', 'audit': 'no issues reported',
+                 'reboot_marker': False, 'packages': []}
+        self.assertFalse(assessment(clear)['review'])
+        for field, value in [('status', 'security index unconfirmed'), ('audit', 'review'),
+                             ('reboot_marker', True)]:
+            changed = clear.copy()
+            changed[field] = value
+            self.assertTrue(assessment(changed)['review'])
+        missing = {'status': 'package evidence unavailable', 'packages': []}
+        self.assertTrue(assessment(missing)['review'])
+        self.assertIsNone(assessment(missing)['reboot_marker'])
+        clear['packages'] = [{'state': status, 'name': 'private'}
+                             for status in ('held', 'held', 'deferred', 'available')]
+        result = assessment(clear)
+        self.assertEqual(result['counts'], {'held': 2, 'deferred': 1, 'available': 1})
+        self.assertTrue(result['review'])
+        self.assertNotIn('private', str(result))
+
     def test_identify_ecne(self):
         release = "ID=trisquel\nVERSION_ID='12.0'\nVERSION_CODENAME=ecne\n"
         self.assertTrue(ecne(release))

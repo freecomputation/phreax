@@ -6,7 +6,8 @@ includes system-console as an optional tool for diagnosis and rehearsal.
 
 In a source checkout, run `./system-console`. In a packaged workstation,
 choose **system-console** in the system menu or run `system-console`. The console
-fits an 80 by 24 terminal. The first view is always a simulation.
+fits an 80 by 24 terminal. The first view rehearses a running Trisquel session.
+[trinityctl](core.md) exposes the same simulations without curses.
 
 ## Debug a proposed change
 
@@ -40,11 +41,19 @@ Plain output and JSON work without curses or a graphical session.
 
 ```sh
 make simulate
+./trinityctl simulate suspend --wire power --at 5 --value stale
+./trinityctl simulate history-repair
+./trinityctl simulate history-hold
 ./system-console simulate kernel-trial --wire security-guardian --at 22
 ./system-console simulate conversion --wire power --at 2 --value battery --duration 2 --json
 ./system-console simulate persistent
 ./system-console simulate patch-failed
 ```
+
+The default `backend` case stays on Trisquel. The `suspend` case models a
+wake and new confirmations. The two history cases cover a successful
+restore and a hold when there is already a damaged generation. Use
+`simulate conversion` explicitly for the older guest sequence.
 
 The rehearsal uses the pinned coordinator's actual observation and decision
 logic. Inputs are synthetic. A modeled checkpoint restore is a test of the

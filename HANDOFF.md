@@ -10,62 +10,56 @@ guests. It changes guest identity and is unnecessary for using Trinity.
 
 ## Active milestone
 
-Test the [headless backend](docs/architecture.md#run-without-the-desktop)
-on Trisquel 12. Check both the checkout and the extracted archive as a
-regular user. Record the first missing observation and the steady-state
-cost on the X200. Keep unknown values visible. Additional distributions
-need separate compatibility tests.
+Qualify [Trinity Core](docs/core.md) in an ordinary Trisquel 12 account.
+The checkout and portable archive share the local management commands.
+The existing Trisquel desktop, kernel, security policy and package manager
+remain in place. Source publication does not deploy anything.
 
 ```sh
-./system-coordinator status
-python3 -B test_backend.py -v
-make backend
-./system-console simulate all
+make qualify
+./trinityctl status
+./trinityctl inspect
+./trinityctl simulate suspend
 ```
 
-In-memory checks covered four coordinator layouts, the ten-event replay,
-18 runtime input hashes, 16 simulation scenarios, 4,056 injected faults,
-13 desktop recovery fixtures and 14 task planner tests. Shell startup
-failed before native builds or a live MATE test. Confirm the archive
-and desktop on Linux before making hardware claims.
+In a stable test directory, run `./trinityctl init`. Check the service after
+closing the terminal and logging in again. Check wake recovery, the private
+journal and power changes using [the X200 procedure](docs/x200.md).
+Use `./trinityctl measure --seconds 600` while awake. Removal uses
+`./trinityctl remove` from the same location and retains the history.
+For earlier desktop trials use [the separate desktop guide](docs/desktop.md).
 
-## Native MATE desktop
+## Current verification
 
-Use the [desktop guide](docs/desktop.md) for earlier trials. The checkout
-retains a manual launcher and restoration tool. Neither is installed by
-the workstation package. Check `./desktop-hub --restore` twice in a
-disposable profile and compare the panel, terminal and themes on login.
-Use the guest snapshot to undo the trial.
+In-memory fixtures exercised the service lifecycle, per-account history,
+single recovery, CPU and RSS arithmetic, package review and both runtime
+layouts. The simulated coordinator passed 8,640 decision combinations and
+all 256 eight-sample memory sequences. The 20 scenarios passed 4,416
+disconnected or expired wire injections. Source checks matched 24 backend
+inputs, all 20 shared installer inputs and five kernel control files.
+The independent kernel project can audit 193 K0 inputs and compare source
+and configuration pairs. It still needs verified upstream source and real
+build evidence.
 
-## Validation and recovery
+The local command sandbox failed during startup, before CPython, systemd,
+Go, package building or hardware tests could run. The fixtures used an
+in-memory Python interpreter with simulated OS interfaces. No native build,
+running service, X200 result, real recovery or release approval is claimed.
+Use the pre-Core Trinity revision `87530290ba580e57d89cd678569ac853d22c8f51edf1ff7c2b318681b2914fba`
+for a source comparison or a separate rollback checkout.
 
-Run the following as an ordinary user from a clean checkout before guest
-qualification.
+## Additional validation
 
 ```sh
-./master-controller check
-make simulate
-./system-console fault-test all
+./master-controller check --installer ../workstation-installer --kernel ../system-kernel
 make package stage
-./master-controller check --installer ../workstation-installer
 ```
 
-In the sibling installer run `GOMAXPROCS=1 make check build`. Use a
-verified installation, sign-in, unchanged MATE preferences, the
-system-console menu entry, the quiet coordinator,
-and system-console menu entries, the quiet coordinator,
-security-guardian status and whole-guest restoration. Preserve the installed system,
-all private build checkpoints and the working kernel.
-
-The remote in-memory Python checks covered eleven rehearsal and display tests,
-thirteen workspace planner tests,
-4,056 injected wire faults, seven package inventory tests and six release
-metadata tests. Separate source comparisons checked the package inputs and
-the upstream tree objects. Native commands were blocked at sandbox startup
-before execution. No new CPython, Go, dpkg, real GRUB, desktop, boot timing
-or hardware result is claimed. For source rollback use the pre-integration
-revision `00f507c49882693c496127346c5d45c7f592025f912a7b1ebb8d0b81de6a7dc4`.
-No system rollback was needed for this source work.
+Run `make check` in each independent coordinator and kernel checkout.
+In the matching installer run `GOMAXPROCS=1 make check build`. Keep the
+earlier workstation conversion and GRUB tests isolated in disposable guests.
+Preserve the original security-guardian installation, private references,
+boot settings and all previous build checkpoints.
 
 ## Earlier checkpoints
 

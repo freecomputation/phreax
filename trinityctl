@@ -1,5 +1,5 @@
 #!/usr/bin/python3 -I
-"""Trinity 0.1 local diagnostics. No persistent data collection."""
+"""Trinity Core 0.1 development. Local backend commands and diagnostics."""
 import argparse
 import hashlib
 import os
@@ -282,13 +282,41 @@ def journey():
     return pilot(sys.argv[1:])
 
 
+def controller(directory):
+    if directory.name == 'bin':
+        root = directory.parent / 'lib/trinity'
+        core = root / 'system-console'
+    else:
+        root = directory
+        core = root / 'console_core'
+    backend = root / 'backend'
+    if not (backend / 'master_controller.py').is_file():
+        return None  # Standalone profile diagnostics have no service payload.
+    sys.dont_write_bytecode = True
+    sys.path[:0] = [str(backend), str(core)]
+    import master_controller
+    return master_controller
+
+
 def main():
     if len(sys.argv) > 1 and sys.argv[1] in PREVIEW:
         return journey()
+    directory = Path(__file__).resolve().parent
+    try:
+        control = controller(directory)
+    except ImportError:
+        print('Incomplete Trinity backend. Check the runtime files.', file=sys.stderr)
+        return 2
+    if control and len(sys.argv) > 1 and sys.argv[1] in control.COMMANDS:
+        return control.main(directory, sys.argv[1:])
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest='command', required=True)
-    for cmd, help_text in PREVIEW.items():
-        commands.add_parser(cmd, help=help_text)
+    if control:
+        for cmd, help_text in control.COMMANDS.items():
+            commands.add_parser(cmd, help=help_text)
+    if (directory / 'workstation_preview').is_dir():
+        for cmd, help_text in PREVIEW.items():
+            commands.add_parser(cmd, help=help_text)
     commands.add_parser('check', help='check local settings and installed security-guardian')
     commands.add_parser('browser', help='inspect visible Abrowser processes')
     bundle = commands.add_parser('verify-security-guardian', help='verify an offline security-guardian 0.5.0 bundle')

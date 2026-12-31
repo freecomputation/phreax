@@ -1,0 +1,41 @@
+{
+  "format": 1,
+  "files": [
+    {
+      "source": "trinityctl",
+      "path": "bin/trinityctl",
+      "mode": "0755",
+      "sha256": "c138155333c4379fde225604a184a46b7741e6ff6de8df7e2df7da23413efa2e"
+    },
+    {
+      "source": "trinity-coordinator.service",
+      "path": "bin/trinity-coordinator.service",
+      "mode": "0644",
+      "sha256": "075bacc69cf39079d259fb77466d18bd09080faf2e7a41c09c343b44b677cf24"
+    },
+    {
+      "source": "backend/lifecycle.py",
+      "path": "lib/trinity/backend/lifecycle.py",
+      "mode": "0644",
+      "sha256": "a255b5f1a9386fd964bf35b4f92cd106b009e22ab2b57373b74cfa01bc20d129"
+    },
+    {
+      "source": "backend/master_controller.py",
+      "path": "lib/trinity/backend/master_controller.py",
+      "mode": "0644",
+      "sha256": "423191796bddf7aedbb360cb81107565b3fd4d0aa1599a91bc312076c104f2bc"
+    },
+    {
+      "source": "backend/measurement.py",
+      "path": "lib/trinity/backend/measurement.py",
+      "mode": "0644",
+      "sha256": "7971569da01fe75f6f943d625b61d357e610bab2ee1b158f74c7dea7abba6e91"
+    },
+    {
+      "source": "backend/recovery.py",
+      "path": "lib/trinity/backend/recovery.py",
+      "mode": "0644",
+      "sha256": "b8bd41f155923c8b8be34e6d24315b4ba807c446f4e3875f924510282579ceb6"
+    }
+  ]
+}

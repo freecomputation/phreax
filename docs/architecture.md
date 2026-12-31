@@ -13,6 +13,7 @@ a window manager or a terminal emulator. The operator console is optional.
 | Responsibility | Current implementation |
 | --- | --- |
 | Desktop and account preferences | Trisquel MATE, Caja, Marco and MATE Terminal |
+| Local control and health checks | [trinityctl](core.md) and the master-controller command routes |
 | Continuous observation and readiness | One unprivileged `system-coordinator session` process per account |
 | Decision history and repair | The last 32 changes in the user's state directory, with one recovery attempt from a valid previous copy |
 | Protection evidence | A separately installed security-guardian service reports its own status |
@@ -23,18 +24,19 @@ a window manager or a terminal emulator. The operator console is optional.
 ## Run without the desktop
 
 Run `make backend` from the checkout. Extract your own local build into
-an empty working directory and use the two commands under `bin`. The
+an empty working directory and use the three commands under `bin`. The
 following example creates a temporary directory for this checkout.
 
 ```sh
 work=$(mktemp -d) &&
 tar -xzf build/trinity-backend.tar.gz -C "$work" &&
-"$work/trinity-backend/bin/system-coordinator" status &&
+"$work/trinity-backend/bin/trinityctl" status &&
 "$work/trinity-backend/bin/system-console" simulate all
 ```
 
-The archive is an ordinary user build. It installs no services, starts no
-windows and needs no conversion. Run `system-coordinator watch` to record
+Extracting the archive starts nothing. [Trinity Core](core.md) supports
+optional startup through the systemd user manager. Initialize from a stable
+directory, outside the temporary extraction above. Run `system-coordinator watch` to record
 changes until Ctrl+C, or `system-coordinator session` for quiet operation.
 The session command stays in the foreground for its parent to supervise.
 Stop it before removing a test copy. Its private history is kept separately
@@ -42,7 +44,10 @@ under `$XDG_STATE_HOME/system-coordinator` or `~/.local/state/system-coordinator
 A status check reads live observations and does not start a background job.
 
 The [build](../build_backend.py) selects two commands and sixteen library
-inputs from the [workstation manifest](../workstation.lock). The separate
+inputs from the [workstation manifest](../workstation.lock). The
+[portable manifest](../backend.lock) adds trinityctl, four management modules
+and a user service beside the coordinator. This gives 24 checked runtime
+files plus the license. The separate
 guest package adds the MATE session and console menu entries. The older
 workstation conversion, APT profile, desktop recovery tool, kernel study and
 boot lab are all outside the archive.

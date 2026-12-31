@@ -1,7 +1,7 @@
 # Trinity backend and workstation lab
 
 Trinity runs underneath the host desktop. The [backend archive](architecture.md#run-without-the-desktop)
-contains the coordinator and operator console. Keep each
+contains [trinityctl](core.md), the coordinator and operator console. Keep each
 upstream project's `main` current and use short branches for individual
 experiments. Trinity takes explicit revisions. Moving another repository's
 branch does not change a running Trinity machine.
@@ -28,7 +28,7 @@ branch does not change a running Trinity machine.
 | `image-builder` | [build guide](forge.md) | Prepare isolated control jobs with [image-builder](../image-builder). |
 | `guest-launcher` | [guest workers](guest-launcher.md) | Supervise isolated workers. |
 | `evidence-verifier` | [assembly code](../master-controller) | Compare the source and package records. |
-| `master-controller` | [Maintainer command](../master-controller) | Check assembly inputs and rehearse a staged rollout. |
+| `master-controller` | [Runtime](../backend/master_controller.py) and [maintainer command](../master-controller) | Manage this account, check assembly inputs and rehearse a staged rollout. |
 
 The names in the console describe responsibilities. Several blocks share
 one small Python process. Wires carry typed evidence within that process.
@@ -46,17 +46,19 @@ contains explicit source paths, installation locations, modes and SHA-256
 values. The coordinator inputs are copied unchanged from their recorded
 commit under the same project license. Keep the upstream code, tests
 and license together when refreshing it. The desktop-terminal experiment and
-desktop-hub recovery tool are outside both payloads.
+desktop-hub recovery tool are outside both payloads. The [portable
+manifest](../backend.lock) pins the management files separately. The
+guest kit has its own startup method. It omits the user service.
 
 ```sh
 ./master-controller check
-./master-controller check --installer ../workstation-installer
-make check
+./master-controller check --installer ../workstation-installer --kernel ../system-kernel
+make qualify
 ```
 
 The second command checks the installer's manifest, console, coordinator
-and two MATE entries. It expects a sibling checkout of the matching
-installer. A byte mismatch stops the check. Use the matching installer
+and two MATE entries, then compares all five kernel control inputs.
+The two optional paths refer to matching sibling checkouts. A byte mismatch stops the check. Use the matching installer
 to assemble the workstation. `make package` in Trinity still builds the
 independent diagnostic profile. Neither build installs anything.
 

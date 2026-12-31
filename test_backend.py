@@ -1,5 +1,6 @@
 """Check the portable backend using a disposable tree and no live desktop."""
 
+from configparser import ConfigParser
 import hashlib
 import json
 from pathlib import Path
@@ -29,7 +30,9 @@ class BackendTests(unittest.TestCase):
                           'trinity-backend/bin/system-coordinator'}
         expected_paths.update('trinity-backend/lib/trinity/system-console/' + name
                               for name in backend.MODULES)
+        expected_paths.update('trinity-backend/' + path for path, _ in backend.PORTABLE.values())
         self.assertEqual(set(expected), expected_paths)
+        self.assertFalse(any(name.endswith('.desktop') or '/etc/' in name for name in expected))
         with tarfile.open(path, 'r:gz') as archive:
             for entry in archive:
                 self.assertTrue(entry.isfile())
@@ -45,7 +48,11 @@ class BackendTests(unittest.TestCase):
         home = self.root / 'home'
         home.mkdir()
         for name, args in [('system-coordinator', ['event-matrix', '--json']),
-                           ('system-console', ['simulate', 'all', '--json'])]:
+                           ('system-console', ['simulate', 'all', '--json']),
+                           ('trinityctl', ['simulate', '--json']),
+                           ('trinityctl', ['history', '--json']),
+                           ('trinityctl', ['kernel', '--json']),
+                           ('trinityctl', ['repair', '--json'])]:
             cmd = self.root / 'trinity-backend' / 'bin' / name
             run = subprocess.run([sys.executable, '-I', cmd] + args, cwd=home,
                                  env={'HOME': str(home), 'LC_ALL': 'C', 'PATH': '/usr/bin:/bin'},
@@ -55,8 +62,17 @@ class BackendTests(unittest.TestCase):
             if name == 'system-console':
                 self.assertTrue(report['cases'])
                 self.assertTrue(all(case['matches'] for case in report['cases']))
-            else:
+            elif name == 'system-coordinator':
                 self.assertIn('origins', report)
+            elif args[0] == 'simulate':
+                self.assertEqual(report['case'], 'backend')
+                self.assertEqual(report['state']['system'], 'Trisquel')
+            elif args[0] == 'history':
+                self.assertEqual(report['events'], [])
+            elif args[0] == 'kernel':
+                self.assertIsNone(report['candidate'])
+            else:
+                self.assertEqual(report['action'], 'none')
         self.assertFalse(list(home.iterdir()))
 
     def test_manifest_rejects_drift_and_extra_files(self):
@@ -66,6 +82,30 @@ class BackendTests(unittest.TestCase):
             self.assertRaises(ValueError, backend.plan, dict(self.lock, files=changed))
         for changed in (files[1:], files + [files[0]], files + [dict(files[0], source='desktop-hub')]):
             self.assertRaises(ValueError, backend.plan, dict(self.lock, files=changed))
+
+    def test_user_unit_runs_only_the_adjacent_quiet_coordinator(self):
+        unit = ConfigParser(interpolation=None, strict=True)
+        unit.read_string((backend.ROOT / 'trinity-coordinator.service').read_text('utf-8'))
+        self.assertEqual(unit['Install']['WantedBy'], 'default.target')
+        service = unit['Service']
+        self.assertEqual(service['ExecStart'], '/usr/bin/python3 -I -B "%Y/system-coordinator" session')
+        self.assertEqual(service['Type'], 'exec')
+        self.assertEqual(service['RestartPreventExitStatus'], '2')
+        self.assertEqual(service['KillSignal'], 'SIGINT')
+        self.assertEqual([key for key in service if key.startswith('exec')], ['execstart'])
+        self.assertNotIn('User', service)
+        self.assertEqual(backend.PORTABLE['trinity-coordinator.service'],
+                         ('bin/trinity-coordinator.service', '0644'))
+
+    def test_portable_manifest_is_closed(self):
+        lock = json.loads((backend.ROOT / 'backend.lock').read_text('utf-8'))
+        files = lock['files']
+        self.assertEqual(len(backend.portable_plan(lock)), 6)
+        for changed in (files[:-1], files + [files[0]], files + [dict(files[0], source='desktop-hub')]):
+            self.assertRaises(ValueError, backend.portable_plan, dict(lock, files=changed))
+        for field, value in [('source', '../secret'), ('mode', '0777'), ('path', 'etc/os-release')]:
+            changed = [dict(files[0], **{field: value})] + files[1:]
+            self.assertRaises(ValueError, backend.portable_plan, dict(lock, files=changed))
 
     def test_changed_input_preserves_previous_output(self):
         path = backend.build(self.root / 'out')

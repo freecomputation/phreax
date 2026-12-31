@@ -12,6 +12,14 @@ reference. Its [pinned inputs](../kernel/system-kernel.lock) are checked with
 `./master-controller check`. The existing K0 job and its historical file
 names remain compatible. Never replace a running job's inputs.
 
+Run `./trinityctl kernel --json` for the pinned study state. Compare a
+sibling checkout with `./master-controller check --kernel ../system-kernel`.
+In the independent project, `./system-kernel audit DEPOT --json` checks
+two source inputs and 191 package files. The [study guide](https://github.com/freecomputation/system-kernel/blob/main/docs/study.md)
+covers the offline source and configuration comparison. A matching
+release string cannot verify a running binary. The upstream archive
+still needs independent verification.
+
 Substantial kernel customization is a project goal. This is an engineering plan. No custom kernel is shipped in this revision. Start alongside P1 with isolated measurement work. Keep a supported Trisquel kernel available for comparison and recovery.
 
 ## K0 · Establish the control build — Terra

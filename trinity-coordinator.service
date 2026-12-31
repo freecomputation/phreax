@@ -1,0 +1,17 @@
+[Unit]
+Description=Trinity background coordinator
+StartLimitIntervalSec=180
+StartLimitBurst=3
+
+[Service]
+Type=exec
+ExecStart=/usr/bin/python3 -I -B "%Y/system-coordinator" session
+Nice=10
+Restart=on-failure
+RestartSec=15s
+RestartPreventExitStatus=2
+KillSignal=SIGINT
+TimeoutStopSec=15s
+
+[Install]
+WantedBy=default.target

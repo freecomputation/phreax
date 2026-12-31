@@ -6,7 +6,7 @@
 
 **A local system backend for Trisquel GNU/Linux**
 
-[Run the backend](#run-the-backend) · [Simulation](#try-a-simulation) · [Architecture](docs/architecture.md) · [Desktop recovery](docs/desktop.md) · [Security](SECURITY.md)
+[Run the backend](#run-the-backend) · [Core guide](docs/core.md) · [Simulation](#try-a-simulation) · [Architecture](docs/architecture.md) · [Desktop recovery](docs/desktop.md) · [Security](SECURITY.md)
 
 </div>
 
@@ -22,29 +22,28 @@ sources or security policy. No signed public release is available.
 
 ## Run the backend
 
-From this checkout as an ordinary user, use Python 3 to read the current
-conditions. No graphical session or workstation conversion is required.
+Start with the offline tests and one read-only sample. Use your ordinary
+account in the Trinity checkout. No graphical session or conversion is needed.
 
 ```sh
-./system-coordinator status
+make qualify
+./trinityctl status
+./trinityctl inspect
+./trinityctl simulate
 ```
 
-Run `./system-coordinator watch` for a foreground monitor. Stop with
-Ctrl+C. The quiet `session` command supports a session manager and can
-repair its own journal once. Only one process can record changes for the
-account. A missing security observation stays unknown and can hold work.
+To run the service at login, choose a stable checkout or extracted build
+in a test account and run `./trinityctl init` once. Close the terminal and
+check it later with `./trinityctl health` and `./trinityctl history`.
+Use `./trinityctl remove` from the same directory to stop and unlink the
+service. The private history stays in place. The [Core guide](docs/core.md)
+covers conflicts with earlier login entries, recovery, package review and
+X200 measurements.
 
-To build a standalone archive for local testing, run
-
-```sh
-make backend
-tar -tzf build/trinity-backend.tar.gz
-```
-
-The archive contains the coordinator, console, their Python modules and
-license. It installs nothing and includes no desktop or autostart files.
-See [backend operation](docs/architecture.md#run-without-the-desktop)
-for the extracted commands and current platform dependencies.
+`make backend` builds `build/trinity-backend.tar.gz` without installing
+anything. The archive contains three commands, their libraries, the
+optional user service and the license. It has no MATE autostart entry,
+wallpaper, panel or desktop launcher. See [the archive layout](docs/architecture.md#run-without-the-desktop).
 
 ## Try a simulation
 
@@ -105,7 +104,8 @@ kernel remains the working default and recovery reference.
 Routine coordination runs in the user session. The current repair mechanism
 is limited to its own observation history. Desktop repairs, kernel trials
 and group updates can be rehearsed. The [master-controller](master-controller)
-checks the assembly and models staged updates offline. Continuous operation
+shares the runtime commands with `trinityctl`, checks the assembly and
+models staged updates offline. Continuous operation
 is a design goal. A full kernel replacement still requires a controlled boot.
 
 ## Workstation preview

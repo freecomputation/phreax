@@ -1,5 +1,5 @@
 #!/usr/bin/python3 -I
-"""Inspect the Trinity assembly and rehearse a release. No publication commands."""
+"""Manage the Trinity backend, check its assembly or rehearse a rollout."""
 
 import argparse
 import hashlib
@@ -12,8 +12,10 @@ ROOT = Path(__file__).resolve().parent
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(ROOT / 'console_core'))
 sys.path.insert(1, str(ROOT))
+sys.path.insert(2, str(ROOT / 'backend'))
 
-from build_backend import plan as backend_plan
+import master_controller
+from build_backend import inputs as backend_inputs
 from rehearsal import CASES, simulate
 from release_monitor import rollout
 from image_builder import sources
@@ -80,7 +82,7 @@ def validate_workstation(lock, installer=None):
     return len(seen)
 
 
-def check_kernel(catalog):
+def check_kernel(catalog, checkout=None):
     pin = document('kernel/system-kernel.lock')
     verify(catalog['revision'] == pin['revision'], 'kernel revision drift')
     verify(pin['control'] == catalog['control'] == 'GNU Linux-libre', 'unexpected reference')
@@ -89,6 +91,19 @@ def check_kernel(catalog):
     verify(pin['reference'] == sources.VERSION == catalog['reference']
            and pin['release'] == sources.KERNEL == catalog['release'], 'Ecne reference drift')
     expected = {item['file']: item['sha256'] for item in pin['inputs']}
+    required = {'control/ecne.json', 'control/linux-libre.json', 'control/build.lock',
+                'builder/control.sh', 'builder/build-kernel.sh'}
+    verify(set(expected) == required and len(pin['inputs']) == len(required),
+           'unexpected kernel control files')
+    if checkout:
+        for name in sorted(required):
+            item = checkout / name
+            verify(not item.is_symlink() and not item.parent.is_symlink() and item.is_file()
+                   and digest(item.read_bytes()) == expected[name], 'kernel control drift for ' + name)
+        upstream = document(checkout.resolve() / 'control/linux-libre.json')
+        for key in ('study_target', 'verified_archive', 'first_version'):
+            verify(upstream[key] == catalog[key], 'kernel study drift')
+        verify(upstream['local_version'] == catalog['candidate'], 'unexpected kernel candidate')
     for name in ('control.sh', 'build-kernel.sh'):
         data = (ROOT / 'kernel' / name).read_bytes()
         verify(digest(data) == expected['builder/' + name], 'kernel recipe drift')
@@ -109,10 +124,11 @@ def check_kernel(catalog):
     return len(rows)
 
 
-def check(installer=None):
+def check(installer=None, kernel_checkout=None):
     lock = document('workstation.lock')
     count = validate_workstation(lock, installer)
-    backend_plan(lock)
+    for _ in backend_inputs(ROOT):
+        pass
     catalog = document('console_core/catalog.json')
     for name in ('system-kernel', 'system-coordinator', 'security-guardian'):
         verify(re.fullmatch('[a-f0-9]{40}|[a-f0-9]{64}', catalog[name]['revision']),
@@ -131,17 +147,22 @@ def check(installer=None):
     tool = (ROOT / 'trinityctl').read_text('utf-8')
     verify(("PIN = '%s'" % guardian['sha256']) in tool
            and ('BUNDLE_BYTES = %d' % guardian['bytes']) in tool, 'security bundle drift')
-    kernel = check_kernel(catalog['system-kernel'])
+    kernel = check_kernel(catalog['system-kernel'], kernel_checkout)
     for case, (_, outcome) in CASES.items():
         verify(simulate(case)['outcome'] == outcome, 'unexpected simulation result')
     return count, kernel, len(CASES)
 
 
 def main():
+    if len(sys.argv) > 1 and sys.argv[1] in master_controller.COMMANDS:
+        return master_controller.main(ROOT, sys.argv[1:])
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest='command', required=True)
+    for name, meaning in master_controller.COMMANDS.items():
+        commands.add_parser(name, help=meaning)
     inspect = commands.add_parser('check', help='verify local pins and all rehearsal outcomes')
     inspect.add_argument('--installer', type=Path, help='also compare a local installer checkout')
+    inspect.add_argument('--kernel', type=Path, help='also compare the independent system-kernel control')
     demo = commands.add_parser('rehearse', help='simulate rollout counts without contacting machines')
     demo.add_argument('--eligible', type=int, default=100)
     demo.add_argument('--group', type=int, default=5)
@@ -151,7 +172,7 @@ def main():
     args = parser.parse_args()
     try:
         if args.command == 'check':
-            count, kernel, cases = check(args.installer)
+            count, kernel, cases = check(args.installer, args.kernel)
             print('Matched %d workstation inputs, %d kernel package pins and %d simulations.' %
                   (count, kernel, cases))
             print('Source checks only. No release or hardware approval.')
