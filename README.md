@@ -28,6 +28,8 @@ The [Ship of Theseus experiment](research/manuscript.md#the-ship-of-theseus-expe
 
 Study 01 tests a single decision engine. Run `make research` to check the model, or `./trinityctl convert` to view the procedure. The [Linux trial](research/README.md#run-the-separate-linux-experiment) uses disposable workers. No installed service or host kernel is replaced.
 
+[Study 02](research/retirement/README.md) kept an unlinked file open in a single Linux guest client through 1,000 service replacements. Run `make retirement` to check all seven guest recordings and sixteen negative controls offline.
+
 ## Run the backend
 
 Start with the offline tests and one read-only sample. Use your ordinary

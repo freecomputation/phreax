@@ -1,0 +1,1150 @@
+{
+  "cycle-1": [
+    {
+      "name": "steady",
+      "requests": 32,
+      "generations": 1,
+      "failed_workers": 0,
+      "effect_bytes": 569,
+      "input_offset": 87,
+      "gaps": {
+        "n": 31,
+        "median_ms": 19,
+        "p95_ms": 47,
+        "p99_ms": 47,
+        "max_ms": 47
+      },
+      "span_ms": 589,
+      "gap_24_to_25_ms": 47,
+      "recovery_gap_ms": null,
+      "cpu_ticks": 44,
+      "resident_pages": [
+        70,
+        72
+      ],
+      "descriptors": [
+        9,
+        9
+      ]
+    },
+    {
+      "name": "same",
+      "requests": 32,
+      "generations": 2,
+      "failed_workers": 0,
+      "effect_bytes": 569,
+      "input_offset": 87,
+      "gaps": {
+        "n": 31,
+        "median_ms": 19,
+        "p95_ms": 48,
+        "p99_ms": 142,
+        "max_ms": 142
+      },
+      "span_ms": 719,
+      "gap_24_to_25_ms": 142,
+      "recovery_gap_ms": null,
+      "cpu_ticks": 64,
+      "resident_pages": [
+        72,
+        72
+      ],
+      "descriptors": [
+        9,
+        9
+      ]
+    },
+    {
+      "name": "retire",
+      "requests": 32,
+      "generations": 2,
+      "failed_workers": 0,
+      "effect_bytes": 569,
+      "input_offset": 87,
+      "gaps": {
+        "n": 31,
+        "median_ms": 20,
+        "p95_ms": 40,
+        "p99_ms": 150,
+        "max_ms": 150
+      },
+      "span_ms": 737,
+      "gap_24_to_25_ms": 150,
+      "recovery_gap_ms": null,
+      "cpu_ticks": 78,
+      "resident_pages": [
+        72,
+        72
+      ],
+      "descriptors": [
+        9,
+        9
+      ]
+    },
+    {
+      "name": "before",
+      "requests": 32,
+      "generations": 3,
+      "failed_workers": 1,
+      "effect_bytes": 569,
+      "input_offset": 87,
+      "gaps": {
+        "n": 31,
+        "median_ms": 19,
+        "p95_ms": 147,
+        "p99_ms": 153,
+        "max_ms": 153
+      },
+      "span_ms": 804,
+      "gap_24_to_25_ms": 153,
+      "recovery_gap_ms": 147,
+      "cpu_ticks": 70,
+      "resident_pages": [
+        72,
+        72
+      ],
+      "descriptors": [
+        9,
+        9
+      ]
+    },
+    {
+      "name": "after",
+      "requests": 32,
+      "generations": 3,
+      "failed_workers": 1,
+      "effect_bytes": 569,
+      "input_offset": 87,
+      "gaps": {
+        "n": 31,
+        "median_ms": 20,
+        "p95_ms": 138,
+        "p99_ms": 160,
+        "max_ms": 160
+      },
+      "span_ms": 827,
+      "gap_24_to_25_ms": 160,
+      "recovery_gap_ms": 138,
+      "cpu_ticks": 80,
+      "resident_pages": [
+        72,
+        72
+      ],
+      "descriptors": [
+        9,
+        9
+      ]
+    }
+  ],
+  "cycle-2": [
+    {
+      "name": "same",
+      "requests": 32,
+      "generations": 2,
+      "failed_workers": 0,
+      "effect_bytes": 569,
+      "input_offset": 87,
+      "gaps": {
+        "n": 31,
+        "median_ms": 20,
+        "p95_ms": 54,
+        "p99_ms": 205,
+        "max_ms": 205
+      },
+      "span_ms": 824,
+      "gap_24_to_25_ms": 205,
+      "recovery_gap_ms": null,
+      "cpu_ticks": 58,
+      "resident_pages": [
+        70,
+        72
+      ],
+      "descriptors": [
+        9,
+        9
+      ]
+    },
+    {
+      "name": "retire",
+      "requests": 32,
+      "generations": 2,
+      "failed_workers": 0,
+      "effect_bytes": 569,
+      "input_offset": 87,
+      "gaps": {
+        "n": 31,
+        "median_ms": 20,
+        "p95_ms": 49,
+        "p99_ms": 156,
+        "max_ms": 156
+      },
+      "span_ms": 783,
+      "gap_24_to_25_ms": 156,
+      "recovery_gap_ms": null,
+      "cpu_ticks": 64,
+      "resident_pages": [
+        72,
+        72
+      ],
+      "descriptors": [
+        9,
+        9
+      ]
+    },
+    {
+      "name": "before",
+      "requests": 32,
+      "generations": 3,
+      "failed_workers": 1,
+      "effect_bytes": 569,
+      "input_offset": 87,
+      "gaps": {
+        "n": 31,
+        "median_ms": 19,
+        "p95_ms": 158,
+        "p99_ms": 167,
+        "max_ms": 167
+      },
+      "span_ms": 892,
+      "gap_24_to_25_ms": 158,
+      "recovery_gap_ms": 167,
+      "cpu_ticks": 76,
+      "resident_pages": [
+        72,
+        72
+      ],
+      "descriptors": [
+        9,
+        9
+      ]
+    },
+    {
+      "name": "after",
+      "requests": 32,
+      "generations": 3,
+      "failed_workers": 1,
+      "effect_bytes": 569,
+      "input_offset": 87,
+      "gaps": {
+        "n": 31,
+        "median_ms": 20,
+        "p95_ms": 159,
+        "p99_ms": 161,
+        "max_ms": 161
+      },
+      "span_ms": 867,
+      "gap_24_to_25_ms": 159,
+      "recovery_gap_ms": 161,
+      "cpu_ticks": 76,
+      "resident_pages": [
+        72,
+        72
+      ],
+      "descriptors": [
+        9,
+        9
+      ]
+    },
+    {
+      "name": "steady",
+      "requests": 32,
+      "generations": 1,
+      "failed_workers": 0,
+      "effect_bytes": 569,
+      "input_offset": 87,
+      "gaps": {
+        "n": 31,
+        "median_ms": 19,
+        "p95_ms": 48,
+        "p99_ms": 51,
+        "max_ms": 51
+      },
+      "span_ms": 588,
+      "gap_24_to_25_ms": 51,
+      "recovery_gap_ms": null,
+      "cpu_ticks": 44,
+      "resident_pages": [
+        72,
+        72
+      ],
+      "descriptors": [
+        9,
+        9
+      ]
+    }
+  ],
+  "cycle-3": [
+    {
+      "name": "retire",
+      "requests": 32,
+      "generations": 2,
+      "failed_workers": 0,
+      "effect_bytes": 569,
+      "input_offset": 87,
+      "gaps": {
+        "n": 31,
+        "median_ms": 20,
+        "p95_ms": 48,
+        "p99_ms": 156,
+        "max_ms": 156
+      },
+      "span_ms": 779,
+      "gap_24_to_25_ms": 156,
+      "recovery_gap_ms": null,
+      "cpu_ticks": 72,
+      "resident_pages": [
+        70,
+        72
+      ],
+      "descriptors": [
+        9,
+        9
+      ]
+    },
+    {
+      "name": "before",
+      "requests": 32,
+      "generations": 3,
+      "failed_workers": 1,
+      "effect_bytes": 569,
+      "input_offset": 87,
+      "gaps": {
+        "n": 31,
+        "median_ms": 20,
+        "p95_ms": 158,
+        "p99_ms": 165,
+        "max_ms": 165
+      },
+      "span_ms": 866,
+      "gap_24_to_25_ms": 165,
+      "recovery_gap_ms": 158,
+      "cpu_ticks": 80,
+      "resident_pages": [
+        72,
+        72
+      ],
+      "descriptors": [
+        9,
+        9
+      ]
+    },
+    {
+      "name": "after",
+      "requests": 32,
+      "generations": 3,
+      "failed_workers": 1,
+      "effect_bytes": 569,
+      "input_offset": 87,
+      "gaps": {
+        "n": 31,
+        "median_ms": 25,
+        "p95_ms": 148,
+        "p99_ms": 214,
+        "max_ms": 214
+      },
+      "span_ms": 1057,
+      "gap_24_to_25_ms": 148,
+      "recovery_gap_ms": 214,
+      "cpu_ticks": 98,
+      "resident_pages": [
+        72,
+        72
+      ],
+      "descriptors": [
+        9,
+        9
+      ]
+    },
+    {
+      "name": "steady",
+      "requests": 32,
+      "generations": 1,
+      "failed_workers": 0,
+      "effect_bytes": 569,
+      "input_offset": 87,
+      "gaps": {
+        "n": 31,
+        "median_ms": 20,
+        "p95_ms": 52,
+        "p99_ms": 58,
+        "max_ms": 58
+      },
+      "span_ms": 720,
+      "gap_24_to_25_ms": 52,
+      "recovery_gap_ms": null,
+      "cpu_ticks": 56,
+      "resident_pages": [
+        72,
+        72
+      ],
+      "descriptors": [
+        9,
+        9
+      ]
+    },
+    {
+      "name": "same",
+      "requests": 32,
+      "generations": 2,
+      "failed_workers": 0,
+      "effect_bytes": 569,
+      "input_offset": 87,
+      "gaps": {
+        "n": 31,
+        "median_ms": 19,
+        "p95_ms": 49,
+        "p99_ms": 152,
+        "max_ms": 152
+      },
+      "span_ms": 718,
+      "gap_24_to_25_ms": 152,
+      "recovery_gap_ms": null,
+      "cpu_ticks": 74,
+      "resident_pages": [
+        72,
+        72
+      ],
+      "descriptors": [
+        9,
+        9
+      ]
+    }
+  ],
+  "cycle-4": [
+    {
+      "name": "before",
+      "requests": 32,
+      "generations": 3,
+      "failed_workers": 1,
+      "effect_bytes": 569,
+      "input_offset": 87,
+      "gaps": {
+        "n": 31,
+        "median_ms": 20,
+        "p95_ms": 187,
+        "p99_ms": 208,
+        "max_ms": 208
+      },
+      "span_ms": 1050,
+      "gap_24_to_25_ms": 208,
+      "recovery_gap_ms": 187,
+      "cpu_ticks": 82,
+      "resident_pages": [
+        70,
+        72
+      ],
+      "descriptors": [
+        9,
+        9
+      ]
+    },
+    {
+      "name": "after",
+      "requests": 32,
+      "generations": 3,
+      "failed_workers": 1,
+      "effect_bytes": 569,
+      "input_offset": 87,
+      "gaps": {
+        "n": 31,
+        "median_ms": 23,
+        "p95_ms": 196,
+        "p99_ms": 201,
+        "max_ms": 201
+      },
+      "span_ms": 1103,
+      "gap_24_to_25_ms": 196,
+      "recovery_gap_ms": 201,
+      "cpu_ticks": 96,
+      "resident_pages": [
+        72,
+        72
+      ],
+      "descriptors": [
+        9,
+        9
+      ]
+    },
+    {
+      "name": "steady",
+      "requests": 32,
+      "generations": 1,
+      "failed_workers": 0,
+      "effect_bytes": 569,
+      "input_offset": 87,
+      "gaps": {
+        "n": 31,
+        "median_ms": 20,
+        "p95_ms": 57,
+        "p99_ms": 61,
+        "max_ms": 61
+      },
+      "span_ms": 750,
+      "gap_24_to_25_ms": 61,
+      "recovery_gap_ms": null,
+      "cpu_ticks": 40,
+      "resident_pages": [
+        72,
+        72
+      ],
+      "descriptors": [
+        9,
+        9
+      ]
+    },
+    {
+      "name": "same",
+      "requests": 32,
+      "generations": 2,
+      "failed_workers": 0,
+      "effect_bytes": 569,
+      "input_offset": 87,
+      "gaps": {
+        "n": 31,
+        "median_ms": 20,
+        "p95_ms": 63,
+        "p99_ms": 187,
+        "max_ms": 187
+      },
+      "span_ms": 904,
+      "gap_24_to_25_ms": 187,
+      "recovery_gap_ms": null,
+      "cpu_ticks": 90,
+      "resident_pages": [
+        72,
+        72
+      ],
+      "descriptors": [
+        9,
+        9
+      ]
+    },
+    {
+      "name": "retire",
+      "requests": 32,
+      "generations": 2,
+      "failed_workers": 0,
+      "effect_bytes": 569,
+      "input_offset": 87,
+      "gaps": {
+        "n": 31,
+        "median_ms": 20,
+        "p95_ms": 49,
+        "p99_ms": 173,
+        "max_ms": 173
+      },
+      "span_ms": 786,
+      "gap_24_to_25_ms": 173,
+      "recovery_gap_ms": null,
+      "cpu_ticks": 78,
+      "resident_pages": [
+        72,
+        72
+      ],
+      "descriptors": [
+        9,
+        9
+      ]
+    }
+  ],
+  "cycle-5": [
+    {
+      "name": "after",
+      "requests": 32,
+      "generations": 3,
+      "failed_workers": 1,
+      "effect_bytes": 569,
+      "input_offset": 87,
+      "gaps": {
+        "n": 31,
+        "median_ms": 19,
+        "p95_ms": 150,
+        "p99_ms": 158,
+        "max_ms": 158
+      },
+      "span_ms": 835,
+      "gap_24_to_25_ms": 150,
+      "recovery_gap_ms": 158,
+      "cpu_ticks": 78,
+      "resident_pages": [
+        70,
+        72
+      ],
+      "descriptors": [
+        9,
+        9
+      ]
+    },
+    {
+      "name": "steady",
+      "requests": 32,
+      "generations": 1,
+      "failed_workers": 0,
+      "effect_bytes": 569,
+      "input_offset": 87,
+      "gaps": {
+        "n": 31,
+        "median_ms": 19,
+        "p95_ms": 39,
+        "p99_ms": 41,
+        "max_ms": 41
+      },
+      "span_ms": 564,
+      "gap_24_to_25_ms": 41,
+      "recovery_gap_ms": null,
+      "cpu_ticks": 42,
+      "resident_pages": [
+        72,
+        72
+      ],
+      "descriptors": [
+        9,
+        9
+      ]
+    },
+    {
+      "name": "same",
+      "requests": 32,
+      "generations": 2,
+      "failed_workers": 0,
+      "effect_bytes": 569,
+      "input_offset": 87,
+      "gaps": {
+        "n": 31,
+        "median_ms": 20,
+        "p95_ms": 39,
+        "p99_ms": 151,
+        "max_ms": 151
+      },
+      "span_ms": 680,
+      "gap_24_to_25_ms": 151,
+      "recovery_gap_ms": null,
+      "cpu_ticks": 62,
+      "resident_pages": [
+        72,
+        72
+      ],
+      "descriptors": [
+        9,
+        9
+      ]
+    },
+    {
+      "name": "retire",
+      "requests": 32,
+      "generations": 2,
+      "failed_workers": 0,
+      "effect_bytes": 569,
+      "input_offset": 87,
+      "gaps": {
+        "n": 31,
+        "median_ms": 19,
+        "p95_ms": 55,
+        "p99_ms": 141,
+        "max_ms": 141
+      },
+      "span_ms": 689,
+      "gap_24_to_25_ms": 141,
+      "recovery_gap_ms": null,
+      "cpu_ticks": 60,
+      "resident_pages": [
+        72,
+        72
+      ],
+      "descriptors": [
+        9,
+        9
+      ]
+    },
+    {
+      "name": "before",
+      "requests": 32,
+      "generations": 3,
+      "failed_workers": 1,
+      "effect_bytes": 569,
+      "input_offset": 87,
+      "gaps": {
+        "n": 31,
+        "median_ms": 20,
+        "p95_ms": 147,
+        "p99_ms": 151,
+        "max_ms": 151
+      },
+      "span_ms": 797,
+      "gap_24_to_25_ms": 151,
+      "recovery_gap_ms": 147,
+      "cpu_ticks": 72,
+      "resident_pages": [
+        72,
+        72
+      ],
+      "descriptors": [
+        9,
+        9
+      ]
+    }
+  ],
+  "recovery": [
+    {
+      "name": "before-25",
+      "requests": 32,
+      "generations": 3,
+      "failed_workers": 1,
+      "effect_bytes": 569,
+      "input_offset": 87,
+      "gaps": {
+        "n": 31,
+        "median_ms": 21,
+        "p95_ms": 81,
+        "p99_ms": 356,
+        "max_ms": 356
+      },
+      "span_ms": 1095,
+      "gap_24_to_25_ms": 356,
+      "recovery_gap_ms": 356,
+      "cpu_ticks": 82,
+      "resident_pages": [
+        70,
+        72
+      ],
+      "descriptors": [
+        9,
+        9
+      ]
+    },
+    {
+      "name": "after-25",
+      "requests": 32,
+      "generations": 3,
+      "failed_workers": 1,
+      "effect_bytes": 569,
+      "input_offset": 87,
+      "gaps": {
+        "n": 31,
+        "median_ms": 19,
+        "p95_ms": 53,
+        "p99_ms": 268,
+        "max_ms": 268
+      },
+      "span_ms": 855,
+      "gap_24_to_25_ms": 268,
+      "recovery_gap_ms": 268,
+      "cpu_ticks": 80,
+      "resident_pages": [
+        72,
+        72
+      ],
+      "descriptors": [
+        9,
+        9
+      ]
+    },
+    {
+      "name": "before-26",
+      "requests": 32,
+      "generations": 3,
+      "failed_workers": 1,
+      "effect_bytes": 569,
+      "input_offset": 87,
+      "gaps": {
+        "n": 31,
+        "median_ms": 20,
+        "p95_ms": 149,
+        "p99_ms": 152,
+        "max_ms": 152
+      },
+      "span_ms": 831,
+      "gap_24_to_25_ms": 149,
+      "recovery_gap_ms": 152,
+      "cpu_ticks": 84,
+      "resident_pages": [
+        72,
+        72
+      ],
+      "descriptors": [
+        9,
+        9
+      ]
+    },
+    {
+      "name": "after-26",
+      "requests": 32,
+      "generations": 3,
+      "failed_workers": 1,
+      "effect_bytes": 569,
+      "input_offset": 87,
+      "gaps": {
+        "n": 31,
+        "median_ms": 20,
+        "p95_ms": 160,
+        "p99_ms": 160,
+        "max_ms": 160
+      },
+      "span_ms": 887,
+      "gap_24_to_25_ms": 160,
+      "recovery_gap_ms": 160,
+      "cpu_ticks": 78,
+      "resident_pages": [
+        72,
+        72
+      ],
+      "descriptors": [
+        9,
+        9
+      ]
+    },
+    {
+      "name": "before-27",
+      "requests": 32,
+      "generations": 3,
+      "failed_workers": 1,
+      "effect_bytes": 569,
+      "input_offset": 87,
+      "gaps": {
+        "n": 31,
+        "median_ms": 20,
+        "p95_ms": 135,
+        "p99_ms": 165,
+        "max_ms": 165
+      },
+      "span_ms": 890,
+      "gap_24_to_25_ms": 165,
+      "recovery_gap_ms": 135,
+      "cpu_ticks": 76,
+      "resident_pages": [
+        72,
+        72
+      ],
+      "descriptors": [
+        9,
+        9
+      ]
+    },
+    {
+      "name": "after-27",
+      "requests": 32,
+      "generations": 3,
+      "failed_workers": 1,
+      "effect_bytes": 569,
+      "input_offset": 87,
+      "gaps": {
+        "n": 31,
+        "median_ms": 20,
+        "p95_ms": 128,
+        "p99_ms": 159,
+        "max_ms": 159
+      },
+      "span_ms": 850,
+      "gap_24_to_25_ms": 159,
+      "recovery_gap_ms": 128,
+      "cpu_ticks": 76,
+      "resident_pages": [
+        72,
+        72
+      ],
+      "descriptors": [
+        9,
+        9
+      ]
+    },
+    {
+      "name": "before-28",
+      "requests": 32,
+      "generations": 3,
+      "failed_workers": 1,
+      "effect_bytes": 569,
+      "input_offset": 87,
+      "gaps": {
+        "n": 31,
+        "median_ms": 20,
+        "p95_ms": 130,
+        "p99_ms": 152,
+        "max_ms": 152
+      },
+      "span_ms": 876,
+      "gap_24_to_25_ms": 152,
+      "recovery_gap_ms": 130,
+      "cpu_ticks": 90,
+      "resident_pages": [
+        72,
+        72
+      ],
+      "descriptors": [
+        9,
+        9
+      ]
+    },
+    {
+      "name": "after-28",
+      "requests": 32,
+      "generations": 3,
+      "failed_workers": 1,
+      "effect_bytes": 601,
+      "input_offset": 87,
+      "gaps": {
+        "n": 31,
+        "median_ms": 20,
+        "p95_ms": 123,
+        "p99_ms": 160,
+        "max_ms": 160
+      },
+      "span_ms": 846,
+      "gap_24_to_25_ms": 160,
+      "recovery_gap_ms": 123,
+      "cpu_ticks": 76,
+      "resident_pages": [
+        72,
+        72
+      ],
+      "descriptors": [
+        9,
+        9
+      ]
+    },
+    {
+      "name": "before-29",
+      "requests": 32,
+      "generations": 3,
+      "failed_workers": 1,
+      "effect_bytes": 601,
+      "input_offset": 87,
+      "gaps": {
+        "n": 31,
+        "median_ms": 20,
+        "p95_ms": 129,
+        "p99_ms": 149,
+        "max_ms": 149
+      },
+      "span_ms": 838,
+      "gap_24_to_25_ms": 149,
+      "recovery_gap_ms": 129,
+      "cpu_ticks": 85,
+      "resident_pages": [
+        72,
+        72
+      ],
+      "descriptors": [
+        9,
+        9
+      ]
+    },
+    {
+      "name": "after-29",
+      "requests": 32,
+      "generations": 3,
+      "failed_workers": 1,
+      "effect_bytes": 601,
+      "input_offset": 87,
+      "gaps": {
+        "n": 31,
+        "median_ms": 19,
+        "p95_ms": 129,
+        "p99_ms": 157,
+        "max_ms": 157
+      },
+      "span_ms": 867,
+      "gap_24_to_25_ms": 157,
+      "recovery_gap_ms": 129,
+      "cpu_ticks": 82,
+      "resident_pages": [
+        72,
+        72
+      ],
+      "descriptors": [
+        9,
+        9
+      ]
+    },
+    {
+      "name": "before-30",
+      "requests": 32,
+      "generations": 3,
+      "failed_workers": 1,
+      "effect_bytes": 601,
+      "input_offset": 87,
+      "gaps": {
+        "n": 31,
+        "median_ms": 20,
+        "p95_ms": 130,
+        "p99_ms": 161,
+        "max_ms": 161
+      },
+      "span_ms": 865,
+      "gap_24_to_25_ms": 161,
+      "recovery_gap_ms": 130,
+      "cpu_ticks": 82,
+      "resident_pages": [
+        72,
+        72
+      ],
+      "descriptors": [
+        9,
+        9
+      ]
+    },
+    {
+      "name": "after-30",
+      "requests": 32,
+      "generations": 3,
+      "failed_workers": 1,
+      "effect_bytes": 601,
+      "input_offset": 87,
+      "gaps": {
+        "n": 31,
+        "median_ms": 23,
+        "p95_ms": 134,
+        "p99_ms": 203,
+        "max_ms": 203
+      },
+      "span_ms": 1023,
+      "gap_24_to_25_ms": 203,
+      "recovery_gap_ms": 134,
+      "cpu_ticks": 112,
+      "resident_pages": [
+        72,
+        72
+      ],
+      "descriptors": [
+        9,
+        9
+      ]
+    },
+    {
+      "name": "before-31",
+      "requests": 32,
+      "generations": 3,
+      "failed_workers": 1,
+      "effect_bytes": 601,
+      "input_offset": 87,
+      "gaps": {
+        "n": 31,
+        "median_ms": 20,
+        "p95_ms": 155,
+        "p99_ms": 185,
+        "max_ms": 185
+      },
+      "span_ms": 983,
+      "gap_24_to_25_ms": 155,
+      "recovery_gap_ms": 185,
+      "cpu_ticks": 86,
+      "resident_pages": [
+        72,
+        72
+      ],
+      "descriptors": [
+        9,
+        9
+      ]
+    },
+    {
+      "name": "after-31",
+      "requests": 32,
+      "generations": 3,
+      "failed_workers": 1,
+      "effect_bytes": 601,
+      "input_offset": 87,
+      "gaps": {
+        "n": 31,
+        "median_ms": 20,
+        "p95_ms": 141,
+        "p99_ms": 172,
+        "max_ms": 172
+      },
+      "span_ms": 889,
+      "gap_24_to_25_ms": 172,
+      "recovery_gap_ms": 141,
+      "cpu_ticks": 88,
+      "resident_pages": [
+        72,
+        72
+      ],
+      "descriptors": [
+        9,
+        9
+      ]
+    },
+    {
+      "name": "before-32",
+      "requests": 32,
+      "generations": 3,
+      "failed_workers": 1,
+      "effect_bytes": 601,
+      "input_offset": 87,
+      "gaps": {
+        "n": 31,
+        "median_ms": 20,
+        "p95_ms": 128,
+        "p99_ms": 166,
+        "max_ms": 166
+      },
+      "span_ms": 899,
+      "gap_24_to_25_ms": 166,
+      "recovery_gap_ms": 128,
+      "cpu_ticks": 90,
+      "resident_pages": [
+        72,
+        72
+      ],
+      "descriptors": [
+        9,
+        9
+      ]
+    },
+    {
+      "name": "after-32",
+      "requests": 32,
+      "generations": 3,
+      "failed_workers": 1,
+      "effect_bytes": 601,
+      "input_offset": 87,
+      "gaps": {
+        "n": 31,
+        "median_ms": 20,
+        "p95_ms": 140,
+        "p99_ms": 201,
+        "max_ms": 201
+      },
+      "span_ms": 950,
+      "gap_24_to_25_ms": 201,
+      "recovery_gap_ms": 140,
+      "cpu_ticks": 96,
+      "resident_pages": [
+        72,
+        72
+      ],
+      "descriptors": [
+        9,
+        9
+      ]
+    }
+  ],
+  "streak": [
+    {
+      "name": "streak",
+      "requests": 1001,
+      "generations": 1001,
+      "failed_workers": 0,
+      "effect_bytes": 29612,
+      "input_offset": 3898,
+      "gaps": {
+        "n": 1000,
+        "median_ms": 140,
+        "p95_ms": 246,
+        "p99_ms": 375,
+        "max_ms": 561
+      },
+      "span_ms": 158147,
+      "gap_24_to_25_ms": 145,
+      "recovery_gap_ms": null,
+      "cpu_ticks": 15582,
+      "resident_pages": [
+        70,
+        72
+      ],
+      "descriptors": [
+        9,
+        9
+      ]
+    }
+  ]
+}

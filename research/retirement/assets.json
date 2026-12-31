@@ -1,0 +1,34 @@
+{
+  "model": "or1k",
+  "cpu": "asm",
+  "mib": 32,
+  "files": [
+    {
+      "role": "worker",
+      "name": "jor1k-worker-min.js",
+      "repository": "s-macke/jor1k",
+      "commit": "3c7103badda04aa899df779a258b7f2c22f04b95",
+      "source": "demos/jor1k-worker-min.js",
+      "bytes": 621947,
+      "sha256": "2da351d7d9a3b43a7fb77d4f5f46d1479063118115667e4efd8aa67ac9a88d00"
+    },
+    {
+      "role": "kernel",
+      "name": "vmlinux.bin.bz2",
+      "repository": "s-macke/jor1k-sysroot",
+      "commit": "4c4219592a7ea3c9c8510ec00801c24c01f25cc0",
+      "source": "kernel/vmlinux.bin.bz2",
+      "bytes": 2209473,
+      "sha256": "ef948b268e4b1211a88c8e4603aedc499e7d621d288ede6886cff99d55d2edfb"
+    },
+    {
+      "role": "busybox",
+      "name": "busybox.bz2",
+      "repository": "s-macke/jor1k-sysroot",
+      "commit": "4c4219592a7ea3c9c8510ec00801c24c01f25cc0",
+      "source": "basefs/bin/busybox.bz2",
+      "bytes": 659184,
+      "sha256": "209506f45a90e6625b0f4e18e2808c2849498408eaf5baf9e07cb72580494716"
+    }
+  ]
+}

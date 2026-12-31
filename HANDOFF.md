@@ -8,7 +8,24 @@ and the independent kernel study. The standalone runtime contains no
 desktop components. Keep the historical conversion kit in disposable
 guests. It changes guest identity and is unnecessary for using Trinity.
 
-## Active research / The Handoff
+## Active research / The retiring service
+
+Study 02 ran seven fresh OpenRISC Linux guest boots under Jor1k in V8.
+All 42 trials passed. A single guest client completed 1,001 requests while
+1,000 workers were replaced in order. Separate trials exercised 26
+injected failures before or after append. The observer saw gaps up to
+561 ms in the streak. The guest kernel remained in place.
+
+Run `make retirement` with Node.js 20 or later, then follow the
+[replication procedure](research/retirement/README.md) in isolation.
+All seven traces and sixteen negative controls were checked in V8.
+The native command sandbox still prevented the Node CLI and `make package`.
+A new physical run and independent replication remain outstanding.
+For source rollback use a separate checkout at
+`604be0cc0c7ef735ca67c625adc8d30f10b2f46f2a6e8a2d908f4014af5e82d6`.
+No package, service or desktop setting was installed.
+
+## Study 01 / The Handoff
 
 [Free Computation's working dissertation](research/README.md) defines the
 Ship of Theseus experiment and all 37 objectives. Study 01 uses disposable

@@ -1,4 +1,4 @@
-.PHONY: backend qualify check-core check package stage simulate console benchmark research handoff book
+.PHONY: backend qualify check-core check package stage simulate console benchmark research handoff book retirement
 check: check-core
 	python3 -B test_boot_lab.py -v
 	python3 -B tests.py -v
@@ -37,6 +37,9 @@ handoff:
 
 book:
 	python3 -I -B research/unpack.py --check
+
+retirement:
+	node research/retirement/test.js
 
 backend:
 	python3 -B build_backend.py

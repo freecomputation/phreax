@@ -8,7 +8,11 @@
 
 Can every layer supporting one computation change while that particular execution continues? The [Ship of Theseus experiment](manuscript.md#the-ship-of-theseus-experiment) asks for a single physical machine, no conventional reboot, no application restart, no migration away and an independent record of useful progress. This working dissertation sets out the test. Whole-system replacement remains open.
 
-## Scope of the evidence
+## Further experiments
+
+[Study 02 / The retiring service](retirement/README.md) tests process retirement, an unlinked input descriptor and recovery on either side of a completed append. Its seven Linux guest recordings are separate from the first volume. Check them with `make retirement`.
+
+## Scope of the Volume I evidence
 
 | Claim | Result | Inspect |
 | --- | --- | --- |
@@ -16,7 +20,7 @@ Can every layer supporting one computation change while that particular executio
 | How far back must the fixed Trinity decision policy look? | Twenty complete input frames suffice for the full response at the cut. Nineteen can produce a 60-second scheduling error. | [Proof](manuscript.md#the-twenty-frame-bound) and [separating histories](manuscript.md#why-nineteen-can-fail) |
 | Can the publisher reject a faulty replacement? | In memory, 30 cuts under four conditions produced all 3,840 expected positions. The original stayed current. | [Evidence](evidence.json) and [model](study01.py) |
 | Does another implementation agree? | A separate binary evaluator checked 1,572,864 pairs of histories with one earlier bit. Four pairs differed at width 19. All agreed at width 20. | [Direct enumeration](audit.js) |
-| What remains unmeasured? | Native worker timings, the full Linux procedure, live service retirement, application and kernel continuity on the X200. | [Field protocol](manuscript.md#the-next-physical-experiment) |
+| What was unmeasured in Volume I? | Native worker timings, the full Linux procedure, live service retirement, application and kernel continuity on the X200. | [Field protocol](manuscript.md#the-next-physical-experiment) |
 
 The first three objectives are [historical project reports](manuscript.md#what-the-earlier-experiments-establish). They concern guest preservation, bidirectional worker computation and a Linux guest replacement. The report includes two interrupted guest trials. This edition records no independent hardware reproduction, peer review or historical priority claim.
 
